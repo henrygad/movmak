@@ -6,11 +6,11 @@ import { PasswordField } from "@/components/password-field";
 
 const initialState: LoginState = { error: null };
 
-export function LoginForm({ nextPath }: { nextPath: string }) {
+export function LoginForm({ nextPath, compact = false }: { nextPath: string; compact?: boolean }) {
   const [state, action, pending] = useActionState(login, initialState);
 
   return (
-    <form action={action} className="mt-8 space-y-5">
+    <form action={action} className={compact ? "space-y-5" : "mt-8 space-y-5"}>
       <input type="hidden" name="next" value={nextPath} />
       <div>
         <label className="text-sm font-medium text-slate-800" htmlFor="email">

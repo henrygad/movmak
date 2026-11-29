@@ -29,7 +29,7 @@ export function RequestReviewForm({
   const roleLabel = role === "host"
     ? "resident"
     : role === "security"
-      ? "security or reception"
+      ? "security"
       : "administrator";
 
   function submitDecision() {

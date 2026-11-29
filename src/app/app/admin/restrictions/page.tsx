@@ -1,0 +1,14 @@
+import { requireActiveMembership } from "@/lib/auth/dal";
+import { createClient } from "@/lib/supabase/server";
+import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
+import { RestrictionForm } from "./restriction-form";
+import { updateRestrictionStatus } from "./actions";
+
+export default async function RestrictionsPage() {
+  const context = await requireActiveMembership(["admin"]);
+  const supabase = await createClient<DatabaseWithPendingOnboarding>();
+  const { data: restrictions, error } = await supabase.rpc("list_access_restrictions");
+  if (error) throw new Error("Unable to load access restrictions.");
+  const format = (value: string) => new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: context.organization.timezone }).format(new Date(value));
+  return <main className="content-shell"><section className="card"><p className="eyebrow">Controlled access review</p><h1 className="title">Access restrictions</h1><p className="copy">Maintain reviewed records that can warn Security about a possible match. Only administrators can see confidential notes.</p></section><RestrictionForm /><section className="mt-6 grid gap-4">{restrictions.map((item) => <article className="card" key={item.restriction_id}><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-xl font-bold">{item.full_name}</h2><p className="mt-1 text-sm text-slate-500">{item.normalized_phone ?? "No phone supplied"} · Created {format(item.created_at)}</p></div><span className={`status-badge status-${item.restriction_status === "active" ? "suspended" : "left"}`}>{item.restriction_status.replace("_", " ")}</span></div><dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2"><div><dt className="font-semibold text-slate-500">Reason</dt><dd className="capitalize">{item.reason_category.replaceAll("_", " ")}</dd></div><div><dt className="font-semibold text-slate-500">Expiry</dt><dd>{item.expires_at ? format(item.expires_at) : "No automatic expiry"}</dd></div><div className="sm:col-span-2"><dt className="font-semibold text-slate-500">Confidential note</dt><dd className="mt-1 whitespace-pre-wrap">{item.confidential_note}</dd></div></dl><form action={updateRestrictionStatus} className="mt-5 flex flex-wrap items-end gap-3"><input type="hidden" name="restrictionId" value={item.restriction_id} /><label className="text-sm font-semibold">Review status<select className="field min-w-44 font-normal" name="status" defaultValue={item.restriction_status}><option value="active">Active</option><option value="under_review">Under review</option><option value="cleared">Cleared</option></select></label><button className="button-secondary">Update</button></form></article>)}{!restrictions.length ? <section className="card"><p className="text-sm text-slate-600">No access restrictions have been recorded.</p></section> : null}</section></main>;
+}

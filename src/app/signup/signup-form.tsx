@@ -12,7 +12,6 @@ export function SignupForm({ nextPath, accountLabel, accountType }: { nextPath: 
   return <form action={action} className="mt-8 space-y-5">
     <input type="hidden" name="next" value={nextPath} />
     <input type="hidden" name="accountType" value={accountType} />
-    <div><label className="text-sm font-medium text-slate-800" htmlFor="fullName">Full name</label><input className="field" id="fullName" name="fullName" minLength={2} maxLength={160} autoComplete="name" required /></div>
     <div><label className="text-sm font-medium text-slate-800" htmlFor="email">Email address</label><input className="field" id="email" name="email" type="email" autoComplete="email" required /></div>
     <div><label className="text-sm font-medium text-slate-800" htmlFor="password">Password</label><PasswordField autoComplete="new-password" minLength={12} /><p className="mt-2 text-xs text-slate-500">Use at least 12 characters.</p></div>
     {state.error ? <p className="alert-error" role="alert">{state.error}</p> : null}

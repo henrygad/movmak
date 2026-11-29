@@ -4,6 +4,21 @@ type PublicSchema = Database["public"];
 type OrganizationTable = PublicSchema["Tables"]["organizations"];
 type ProfileTable = PublicSchema["Tables"]["user_profiles"];
 type MembershipTable = PublicSchema["Tables"]["organization_memberships"];
+type InvitationTable = PublicSchema["Tables"]["invitation_credentials"];
+
+type InvitationsWithAuthorization = {
+  Row: InvitationTable["Row"] & { purpose: string | null; max_companion_count: number | null; invitation_kind: string };
+  Insert: InvitationTable["Insert"] & { purpose?: string | null; max_companion_count?: number | null; invitation_kind?: string };
+  Update: InvitationTable["Update"] & { purpose?: string | null; max_companion_count?: number | null; invitation_kind?: string };
+  Relationships: InvitationTable["Relationships"];
+};
+
+type ResidentNotificationsTable = {
+  Row: { id: string; organization_id: string; resident_membership_id: string; visit_id: string; event_type: string; message: string; read_at: string | null; created_at: string };
+  Insert: { id?: string; organization_id: string; resident_membership_id: string; visit_id: string; event_type: string; message: string; read_at?: string | null; created_at?: string };
+  Update: { read_at?: string | null };
+  Relationships: [];
+};
 
 type OrganizationsWithWebsite = {
   Row: OrganizationTable["Row"] & { website_url: string | null; physical_address: string | null };
@@ -67,6 +82,11 @@ type PendingFunctions = Omit<
       visit_status: PublicSchema["Enums"]["visit_status"];
       visitor_name: string;
       visitor_phone: string;
+      authorization_source: "legacy" | "public_link" | "resident_direct" | "security_gate";
+      authorized_companion_count: number;
+      declared_companion_count: number;
+      admitted_companion_count: number | null;
+      possible_restriction_match: boolean;
     }[];
   };
   get_currently_inside: {
@@ -81,6 +101,10 @@ type PendingFunctions = Omit<
       visit_id: string;
       visit_reference: string;
       visitor_name: string;
+      authorization_source: "legacy" | "public_link" | "resident_direct" | "security_gate";
+      authorized_companion_count: number;
+      declared_companion_count: number;
+      admitted_companion_count: number | null;
     }[];
   };
   update_visit_companions: {
@@ -112,6 +136,36 @@ type PendingFunctions = Omit<
       replayed: boolean;
     }[];
   };
+  issue_host_credentials_v2: {
+    Args: { p_invitation_token_hash: string; p_host_code_hash: string; p_purpose: string; p_max_companion_count: number };
+    Returns: { invitation_expires_at: string; host_code_expires_at: string }[];
+  };
+  register_invited_visit_v2: {
+    Args: { p_invitation_token_hash: string; p_full_name: string; p_phone: string; p_qr_token_hash: string; p_idempotency_key_hash: string; p_input_fingerprint: string; p_declared_companion_count: number };
+    Returns: { registered_visit_id: string; registered_visit_reference: string; replayed: boolean }[];
+  };
+  register_resident_expected_visit_v2: {
+    Args: { p_full_name: string; p_phone: string; p_purpose: string; p_qr_token_hash: string; p_idempotency_key_hash: string; p_input_fingerprint: string; p_companion_count: number };
+    Returns: { registered_visit_id: string; registered_visit_reference: string; replayed: boolean }[];
+  };
+  record_visitor_arrival: { Args: { p_qr_token_hash: string }; Returns: boolean };
+  decide_visit_by_qr: {
+    Args: { p_qr_token_hash: string; p_decision: "allowed" | "denied" | "contact_resident"; p_admitted_companion_count?: number; p_reason_category?: string; p_confidential_note?: string };
+    Returns: { decided_visit_id: string; decided_visit_reference: string; resulting_status: "expected" | "inside" | "left" | "denied" }[];
+  };
+  check_out_visit_v2: {
+    Args: { p_visit_id: string };
+    Returns: { checked_out_visit_id: string; checked_out_visit_reference: string }[];
+  };
+  list_access_restrictions: {
+    Args: never;
+    Returns: { restriction_id: string; full_name: string; normalized_phone: string | null; reason_category: string; confidential_note: string | null; restriction_status: string; starts_at: string; expires_at: string | null; created_at: string; created_by_name: string; approved_by_name: string | null }[];
+  };
+  create_access_restriction: {
+    Args: { p_full_name: string; p_normalized_phone: string; p_reason_category: string; p_confidential_note: string; p_expires_at?: string };
+    Returns: string;
+  };
+  update_access_restriction_status: { Args: { p_restriction_id: string; p_status: string }; Returns: boolean };
   sync_my_verified_phone: { Args: never; Returns: string };
   update_my_primary_resident_profile: {
     Args: {
@@ -204,10 +258,12 @@ type PendingFunctions = Omit<
 
 export type DatabaseWithPendingOnboarding = Omit<Database, "public"> & {
   public: Omit<PublicSchema, "Tables" | "Functions"> & {
-    Tables: Omit<PublicSchema["Tables"], "organizations" | "organization_memberships" | "user_profiles"> & {
+    Tables: Omit<PublicSchema["Tables"], "organizations" | "organization_memberships" | "user_profiles" | "invitation_credentials"> & {
       organizations: OrganizationsWithWebsite;
       organization_memberships: MembershipsWithVerification;
       user_profiles: ProfilesWithAddress;
+      invitation_credentials: InvitationsWithAuthorization;
+      resident_notifications: ResidentNotificationsTable;
     };
     Functions: PendingFunctions;
   };

@@ -8,7 +8,7 @@ const links = {
   admin: [
     ["Overview", "/app/admin"], ["Visitors", "/app/admin/visits"],
     ["Reports", "/app/admin/reports"], ["Security reports", "/app/admin/security-reports"], ["Audit", "/app/admin/audit"],
-    ["Members", "/app/admin/invitations"], ["Settings", "/app/admin/settings"],
+    ["Members", "/app/admin/invitations"], ["Restrictions", "/app/admin/restrictions"], ["Settings", "/app/admin/settings"],
   ],
   host: [["Resident home", "/app/resident"], ["New visitor", "/app/resident/visitors/new"], ["Family members", "/app/resident/family"], ["Security reports", "/app/resident/reports"]],
   security: [

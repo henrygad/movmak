@@ -41,7 +41,7 @@ export default async function SecurityAccessPage() {
     <section className="card">
       <div className="flex items-center gap-4">
         {profilePhotoUrl ? <Image unoptimized src={profilePhotoUrl} alt="Security profile" width={56} height={56} className="size-14 rounded-full object-cover" /> : <span className="flex size-14 items-center justify-center rounded-full bg-emerald-100 text-xl font-black text-emerald-800">{profile?.full_name?.charAt(0) ?? "S"}</span>}
-        <div><p className="eyebrow">Security and reception</p><h1 className="title mt-1">Gate desk</h1></div>
+        <div><p className="eyebrow">Security</p><h1 className="title mt-1">Gate desk</h1></div>
       </div>
       <p className="copy">Manage visitor entry and exit for {context.organization.name}.</p>
       {!profile?.full_name || !profile.phone ? <p className="alert-error mt-5">Add your full name and phone number below.</p> : null}

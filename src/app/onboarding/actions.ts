@@ -20,9 +20,12 @@ export async function createOrganization(_previousState: OnboardingState, formDa
   if (accountType === "host" || accountType === "security") redirect(workspacePathForRole(accountType));
 
   const name = formData.get("name")?.toString().trim() ?? "";
+  const firstName = formData.get("firstName")?.toString().trim() ?? "";
+  const lastName = formData.get("lastName")?.toString().trim() ?? "";
   const website = normalizeOrganizationWebsite(formData.get("website")?.toString() ?? "");
   const physicalAddress = formData.get("physicalAddress")?.toString().trim() ?? "";
   const validationError = validateOrganizationName(name);
+  if (firstName.length < 2 || firstName.length > 80 || lastName.length < 2 || lastName.length > 80) return { error: "Enter your first and last name." };
   if (validationError) return { error: validationError };
   if (!website) return { error: "Enter a valid organization website, such as example.com." };
   if (physicalAddress.length < 5 || physicalAddress.length > 500) return { error: "Enter the organization's physical address." };
@@ -34,6 +37,12 @@ export async function createOrganization(_previousState: OnboardingState, formDa
   }
 
   const supabase = await createClient<DatabaseWithPendingOnboarding>();
+  const { data: verifiedProfile, error: profileError } = await supabase.from("user_profiles")
+    .update({ full_name: `${firstName} ${lastName}` })
+    .eq("user_id", context.user.id)
+    .not("phone_verified_at", "is", null)
+    .select("user_id").maybeSingle();
+  if (profileError || !verifiedProfile) return { error: "Verify your contact phone before creating the organization." };
   const { data, error } = await supabase.rpc("create_organization_with_admin_v2", {
     p_name: name,
     p_physical_address: physicalAddress,

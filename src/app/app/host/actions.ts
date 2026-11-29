@@ -10,7 +10,7 @@ import { cookies } from "next/headers";
 
 export type { HostCredentialState } from "@/lib/host/current-credentials";
 
-export async function getHostCredentials(refresh = false): Promise<HostCredentialState> {
+export async function getHostCredentials(refresh = false, purpose = "", maxCompanionCount = 0): Promise<HostCredentialState> {
   const context = await requireActiveMembership(["host"]);
 
   const serverSecret = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -22,12 +22,18 @@ export async function getHostCredentials(refresh = false): Promise<HostCredentia
     const identity = { userId: context.user.id, membershipId: context.membership.id, organizationId: context.organization.id };
     const current = await readCurrentHostCredentials(identity, serverSecret);
     if (current && !refresh) return current;
+    if (purpose.trim().length < 2 || purpose.trim().length > 500
+      || !Number.isInteger(maxCompanionCount) || maxCompanionCount < 0 || maxCompanionCount > 99) {
+      return { ...(current ?? emptyHostCredentialState), error: "Choose the visit reason and companion limit first." };
+    }
     const supabase = await createClient<DatabaseWithPendingOnboarding>();
     for (let attempt = 0; attempt < 3; attempt += 1) {
       const credential = createHostCredentials(serverSecret);
-      const { data, error } = await supabase.rpc("issue_host_credentials", {
+      const { data, error } = await supabase.rpc("issue_host_credentials_v2", {
         p_host_code_hash: credential.hostCodeHash,
         p_invitation_token_hash: credential.invitationTokenHash,
+        p_purpose: purpose.trim(),
+        p_max_companion_count: maxCompanionCount,
       });
       const result = data?.[0];
       if (error?.code === "23505" && attempt < 2) continue;
@@ -44,6 +50,8 @@ export async function getHostCredentials(refresh = false): Promise<HostCredentia
         invitationToken: credential.invitationToken,
         hostCode: credential.hostCode,
         expiresAt,
+        purpose: purpose.trim(),
+        maxCompanionCount,
       }, serverSecret), {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
@@ -56,6 +64,8 @@ export async function getHostCredentials(refresh = false): Promise<HostCredentia
         invitationPath: `/visit/register?token=${encodeURIComponent(credential.invitationToken)}`,
         hostCode: credential.hostCode,
         expiresAt,
+        purpose: purpose.trim(),
+        maxCompanionCount,
       };
     }
     return { ...(current ?? emptyHostCredentialState), error: "Fresh credentials could not be created. Please try again." };

@@ -9,6 +9,8 @@ export type StoredHostCredentials = {
   invitationToken: string;
   hostCode: string;
   expiresAt: string;
+  purpose?: string;
+  maxCompanionCount?: number;
 };
 
 export function hostCredentialsBelongTo(value: StoredHostCredentials, identity: {
@@ -41,7 +43,9 @@ export function unsealHostCredentials(raw: string, serverSecret: string, now = D
     if (!value || typeof value !== "object") return null;
     const record = value as Record<string, unknown>;
     if (typeof record.userId !== "string" || typeof record.membershipId !== "string" || typeof record.organizationId !== "string"
-      || typeof record.invitationToken !== "string" || typeof record.hostCode !== "string" || typeof record.expiresAt !== "string") return null;
+      || typeof record.invitationToken !== "string" || typeof record.hostCode !== "string" || typeof record.expiresAt !== "string"
+      || (record.purpose !== undefined && typeof record.purpose !== "string")
+      || (record.maxCompanionCount !== undefined && typeof record.maxCompanionCount !== "number")) return null;
     const expiry = Date.parse(record.expiresAt);
     // Legacy six-digit credentials can survive for only the existing
     // five-minute expiry window. Newly issued credentials are four digits.
@@ -54,6 +58,8 @@ export function unsealHostCredentials(raw: string, serverSecret: string, now = D
       invitationToken: record.invitationToken,
       hostCode: record.hostCode,
       expiresAt: record.expiresAt,
+      ...(typeof record.purpose === "string" ? { purpose: record.purpose } : {}),
+      ...(typeof record.maxCompanionCount === "number" ? { maxCompanionCount: record.maxCompanionCount } : {}),
     };
   } catch {
     return null;

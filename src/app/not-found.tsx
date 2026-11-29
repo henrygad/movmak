@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function NotFound() { return <main className="page-shell"><section className="card w-full max-w-lg text-center"><p className="eyebrow">404</p><h1 className="title">Page not found</h1><p className="copy mx-auto">The page may have moved or the link may no longer be available.</p><Link className="button-primary mt-6" href="/">Go to Movmak</Link></section></main>; }

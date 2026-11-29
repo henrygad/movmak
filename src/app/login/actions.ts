@@ -36,6 +36,16 @@ export async function login(
     return { error: "The email or password is incorrect." };
   }
 
+  const { data: memberships, error: membershipError } = await supabase
+    .from("organization_memberships").select("role");
+  const accountType = data.user?.user_metadata.account_type;
+  const isAdministrator = memberships?.some((membership) => membership.role === "admin")
+    || (!memberships?.length && (accountType === "admin" || accountType === undefined));
+  if (membershipError || !isAdministrator) {
+    await supabase.auth.signOut();
+    return { error: "This sign-in page is only for organization administrators." };
+  }
+
   redirect(await resolvePostAuthPath(next, data.user?.user_metadata));
 }
 

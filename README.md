@@ -1,5 +1,16 @@
 # Movmak
 
+Movmak is a visitor-management and front-desk accountability system for Nigerian estates and organizations.
+
+## Authentication
+
+- Administrator: email/password or Google. A verified contact phone is required during organization onboarding but is not an Admin login method.
+- Resident: organization join link, phone number, and OTP.
+- Security: administrator invitation, phone number, and OTP.
+- `/login` lets the user choose the correct account type. Database membership remains authoritative for access.
+
+Google authentication must be enabled in the Supabase dashboard before its button can be used. Development phone OTP may use configured Supabase test numbers; production requires a funded SMS provider and removal of fixed test OTPs.
+
 Movmak is Zeerol's visitor-management and front-desk operating system. The V1
 scope and security requirements are defined in `MOVMAK_PROJECT_SPEC.md`.
 

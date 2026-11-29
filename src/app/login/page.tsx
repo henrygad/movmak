@@ -1,27 +1,15 @@
-import { redirect } from "next/navigation";
-import { LoginForm } from "./login-form";
-import { getAccessContext } from "@/lib/auth/dal";
-import { safeNextPath } from "@/lib/auth/access";
 import Link from "next/link";
-import { PhoneLoginForm } from "./phone-login-form";
+import { redirect } from "next/navigation";
+import { getAccessContext } from "@/lib/auth/dal";
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; phoneVerification?: string }> }) {
+const options = [
+  { href: "/login/admin", label: "Administrator", copy: "Email, password, or Google", mark: "A" },
+  { href: "/login/resident", label: "Resident", copy: "Phone number and OTP", mark: "R" },
+  { href: "/login/security", label: "Security", copy: "Phone number and OTP", mark: "S" },
+];
+
+export default async function LoginPage() {
   const context = await getAccessContext();
   if (context.kind !== "unauthenticated") redirect("/app");
-  const params = await searchParams;
-
-  return (
-    <main className="page-shell">
-      <section className="card w-full max-w-md" aria-labelledby="login-title">
-        <div className="wordmark"><span className="wordmark-mark">M</span><span>Movmak</span></div>
-        <p className="eyebrow mt-8">Sign in</p>
-        <h1 id="login-title" className="title">Welcome back</h1>
-        <p className="copy">Use your Movmak email and password. We will open the correct workspace.</p>
-        {params.phoneVerification === "session-expired" ? <p className="alert-success mt-5" role="status">Your phone was accepted, but the previous session expired. Sign in with that phone below to finish updating your profile.</p> : null}
-        <LoginForm nextPath={safeNextPath(params.next ?? null)} />
-        <PhoneLoginForm nextPath={safeNextPath(params.next ?? null)} />
-        <p className="mt-6 text-center text-sm text-slate-600">Need an account? <Link className="link-button" href={{ pathname: "/signup", query: { next: safeNextPath(params.next ?? null) } }}>Register</Link></p>
-      </section>
-    </main>
-  );
+  return <main className="page-shell"><section className="w-full max-w-4xl"><div className="text-center"><Link className="wordmark" href="/"><span className="wordmark-mark">M</span><span>Movmak</span></Link><p className="eyebrow mt-8">Sign in</p><h1 className="title">Choose your account</h1><p className="copy mx-auto">Each account uses the simplest sign-in method for its role.</p></div><div className="mt-9 grid gap-4 md:grid-cols-3">{options.map((option) => <Link className="card group text-left transition hover:-translate-y-1 hover:border-emerald-300" href={option.href} key={option.href}><span className="flex size-12 items-center justify-center rounded-2xl bg-emerald-100 text-lg font-black text-emerald-800">{option.mark}</span><h2 className="mt-6 text-xl font-bold group-hover:text-emerald-800">{option.label}</h2><p className="mt-2 text-sm text-slate-500">{option.copy}</p><span className="mt-6 inline-block text-sm font-bold text-emerald-700">Continue →</span></Link>)}</div><p className="mt-8 text-center text-sm text-slate-600">New organization? <Link className="link-button" href="/signup/admin">Create an administrator account</Link></p></section></main>;
 }

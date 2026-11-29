@@ -2,6 +2,18 @@
 
 **Product:** Movmak | **Company:** Zeerol | **Status:** Locked V1 scope; implementation in progress
 
+## Approved V1 updates — 29 November 2026
+
+These approved rules replace any older conflicting text later in this document:
+
+- `/` is the public Movmak landing page. `/login` is the account chooser.
+- Administrators authenticate with email/password or Google. Their verified phone is contact information only and is required during organization onboarding.
+- Residents and Security authenticate with phone number and OTP for both registration and login. Personal details are collected during onboarding. Resident signup requires an organization link; Security signup is invitation-only.
+- A QR scan previews the visit only. Security manually chooses Allow entry, Contact resident, Deny entry, Cancel, or Checkout. A scan never silently changes visit status.
+- The resident chooses the visit reason before sharing a link or QR.
+- Resident authorization, visitor-declared companions, and Security-admitted companions are stored separately. Security may admit fewer companions but cannot exceed the resident limit. Resident-created QR authorization cannot be edited.
+- Controlled denial reasons, confidential gate notes, resident gate notifications, and reviewed access-restriction warnings are part of V1.
+
 ## Current implementation status (29 October 2026)
 
 On 21 October 2026, local onboarding code gained separate owner, host, and

@@ -11,7 +11,7 @@ import {
   idempotencyKeyPattern,
 } from "@/lib/visits/idempotency";
 import { readSavedVisitQr } from "@/lib/visits/saved-visit";
-import { phoneNumbersMatch, totalGroupSize, validateVisitorDetails } from "@/lib/visits/validation";
+import { phoneNumbersMatch, validateVisitorDetails } from "@/lib/visits/validation";
 import { sealVisitQr, visitQrCookieName } from "@/lib/visits/visit-qr-cookie";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
 import { cookies } from "next/headers";
@@ -38,7 +38,9 @@ export async function registerVisitor(_state: RegistrationState, formData: FormD
   const details = {
     fullName: formData.get("fullName")?.toString() ?? "",
     phone: formData.get("phone")?.toString() ?? "",
-    purpose: formData.get("purpose")?.toString() ?? "",
+    // The database replaces this validation placeholder with the immutable
+    // purpose stored on the resident-issued invitation.
+    purpose: "Other",
     companionCount: Number(formData.get("companionCount") ?? 0),
   };
   const validationError = validateVisitorDetails(details);
@@ -69,15 +71,14 @@ export async function registerVisitor(_state: RegistrationState, formData: FormD
   let organization: RegistrationState["organization"] = null;
   try {
     const supabase = createServiceClient<DatabaseWithPendingOnboarding>();
-    const { data, error } = await supabase.rpc("register_invited_visit_idempotent", {
+    const { data, error } = await supabase.rpc("register_invited_visit_v2", {
       p_full_name: details.fullName.trim(),
-      p_group_size: totalGroupSize(details.companionCount),
       p_idempotency_key_hash: hashIdempotencyKey(idempotencyKey),
       p_input_fingerprint: fingerprintVisitInput({ ...details, phone: normalizedPhone.value }),
       p_invitation_token_hash: invitationHash,
       p_phone: normalizedPhone.value,
-      p_purpose: details.purpose.trim(),
       p_qr_token_hash: qr.tokenHash,
+      p_declared_companion_count: details.companionCount,
     });
     const visit = data?.[0];
     if (error || !visit) {

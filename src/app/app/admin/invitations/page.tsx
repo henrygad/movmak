@@ -104,7 +104,7 @@ export default async function InvitationsPage() {
                     </span>
                   </div>
                   <p className="mt-1 text-sm text-slate-600">
-                    Requested <span className="font-semibold capitalize">{displayRole(request.role)}</span> · {request.email_verified ? "Email verified" : "Email not verified"} · {formatTime(request.created_at)}
+                    Requested <span className="font-semibold capitalize">{displayRole(request.role)}</span> · {request.email_verified ? "Identity verified" : "Identity not verified"} · {formatTime(request.created_at)}
                   </p>
                   <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                     <Detail label="Phone" value={details?.phone ?? "Not provided"} />

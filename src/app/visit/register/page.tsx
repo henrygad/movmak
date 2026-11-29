@@ -25,7 +25,7 @@ export default async function VisitorRegistrationPage({ searchParams }: { search
         {preview.logoUrl ? <Image unoptimized src={preview.logoUrl} alt={`${preview.organizationName} logo`} width={48} height={48} className="size-12 rounded-xl object-contain" /> : <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-xl bg-emerald-100 text-lg font-black text-emerald-800">{preview.organizationName.charAt(0)}</span>}
         <div><p className="eyebrow">Invited to visit</p><p className="text-lg font-bold text-slate-950">{preview.organizationName}</p>{preview.hostName ? <p className="text-sm text-slate-600">Resident: {preview.hostName}</p> : null}</div>
       </div></section>
-      <RegistrationForm token={token} idempotencyKey={randomUUID()} />
+      <RegistrationForm token={token} idempotencyKey={randomUUID()} purpose={preview.purpose} maxCompanionCount={preview.maxCompanionCount} />
     </> :
       <section className="card"><p className="eyebrow">Visitor registration</p><h1 className="title">{preview.kind === "invalid" ? "Invitation unavailable" : "Could not check this invitation"}</h1><p className="copy">{preview.kind === "invalid" ? "This link is missing, expired, used, or revoked. Ask your resident for a new link." : "Please try again shortly. If the problem continues, ask your resident for a new link."}</p>{preview.kind === "unavailable" ? <a className="button-secondary mt-6 inline-flex" href="">Try again</a> : null}</section>}
   </div></main>;

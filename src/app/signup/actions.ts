@@ -11,15 +11,13 @@ import { resolveRequestOrigin } from "@/lib/auth/request-origin";
 export type SignupState = { error: string | null; submitted: boolean };
 
 export async function signup(_state: SignupState, formData: FormData): Promise<SignupState> {
-  const fullName = formData.get("fullName")?.toString().trim() ?? "";
   const email = formData.get("email")?.toString().trim().toLowerCase() ?? "";
   const password = formData.get("password")?.toString() ?? "";
   const accountType = formData.get("accountType")?.toString() ?? "";
   const next = safeNextPath(formData.get("next")?.toString() ?? null);
-  if (fullName.length < 2 || fullName.length > 160) return { error: "Enter your full name.", submitted: false };
   if (!email.includes("@") || email.length > 320) return { error: "Enter a valid email address.", submitted: false };
   if (password.length < 12) return { error: "Use at least 12 characters for your password.", submitted: false };
-  if (!isOrganizationRole(accountType)) return { error: "Choose a valid account type.", submitted: false };
+  if (!isOrganizationRole(accountType) || accountType !== "admin") return { error: "Email registration is available only to administrators.", submitted: false };
 
   const supabase = await createClient();
   const requestHeaders = await headers();
@@ -34,7 +32,6 @@ export async function signup(_state: SignupState, formData: FormData): Promise<S
     password,
     options: {
       data: {
-        full_name: fullName,
         account_type: accountType,
         ...(sealedJoinIntent ? { [joinIntentMetadataKey]: sealedJoinIntent } : {}),
       },

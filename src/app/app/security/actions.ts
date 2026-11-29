@@ -16,8 +16,9 @@ export type QrProcessResult = {
   error: string | null;
   message: string | null;
   visit: QrPreview["visit"];
-  resultingStatus: "inside" | "left" | null;
+  resultingStatus: "inside" | "left" | "denied" | null;
 };
+export type GateDecision = "allowed" | "denied" | "contact_resident";
 export type HostVerification = { error: string | null; hostMembershipId: string | null; hostName: string | null; attemptId: number | null };
 export type LocationVerificationState = { error: string | null; message: string | null };
 
@@ -49,25 +50,40 @@ export async function processQr(payload: string): Promise<QrProcessResult> {
     return { error: "This visit QR is invalid, closed, or unavailable.", message: null, visit: null, resultingStatus: null };
   }
 
-  if (visit.visit_status === "expected") {
-    const { data, error } = await supabase.rpc("check_in_visit_by_qr", {
-      p_qr_token_hash: qrTokenHash,
-    });
-    if (error || !data?.[0]) {
-      return { error: "This visit could not be checked in. It may already be inside or closed.", message: null, visit, resultingStatus: null };
-    }
-    revalidatePath("/app/security/inside");
-    return { error: null, message: `${data[0].checked_in_visit_reference} verified and checked in.`, visit, resultingStatus: "inside" };
-  }
+  if (visit.visit_status === "expected") await supabase.rpc("record_visitor_arrival", { p_qr_token_hash: qrTokenHash });
+  return { error: null, message: "QR verified. Review the details and choose the gate action.", visit, resultingStatus: null };
+}
 
-  const { data, error } = await supabase.rpc("check_out_visit", {
-    p_visit_id: visit.visit_id,
+export async function decideQrVisit(input: {
+  payload: string;
+  decision: GateDecision;
+  admittedCompanionCount?: number;
+  reasonCategory?: string;
+  confidentialNote?: string;
+}): Promise<QrProcessResult> {
+  const token = parseVisitQrPayload(input.payload);
+  if (!token) return { error: "Scan a valid Movmak visit QR.", message: null, visit: null, resultingStatus: null };
+  const { supabase } = await securityClient();
+  const qrTokenHash = hashVisitQrToken(token);
+  const { data: previewData } = await supabase.rpc("preview_visit_by_qr", { p_qr_token_hash: qrTokenHash });
+  const visit = previewData?.[0] ?? null;
+  if (!visit) return { error: "This visit is no longer available.", message: null, visit: null, resultingStatus: null };
+  const { data, error } = await supabase.rpc("decide_visit_by_qr", {
+    p_qr_token_hash: qrTokenHash,
+    p_decision: input.decision,
+    p_admitted_companion_count: input.admittedCompanionCount,
+    p_reason_category: input.reasonCategory,
+    p_confidential_note: input.confidentialNote,
   });
-  if (error || !data?.[0]) {
-    return { error: "This visit could not be checked out. It may already be closed.", message: null, visit, resultingStatus: null };
+  const result = data?.[0];
+  if (error || !result) {
+    return { error: error?.message.includes("review note") ? "A possible restriction match requires a short review note." : "The gate decision could not be saved. Refresh the QR and try again.", message: null, visit, resultingStatus: null };
   }
   revalidatePath("/app/security/inside");
-  return { error: null, message: `${data[0].checked_out_visit_reference} verified and checked out.`, visit, resultingStatus: "left" };
+  const message = input.decision === "allowed" ? `${result.decided_visit_reference} checked in.`
+    : input.decision === "denied" ? `${result.decided_visit_reference} denied entry.`
+      : `The resident was notified about ${result.decided_visit_reference}.`;
+  return { error: null, message, visit, resultingStatus: result.resulting_status === "inside" ? "inside" : result.resulting_status === "denied" ? "denied" : null };
 }
 
 export async function checkInByQr(payload: string): Promise<GateResult> {
@@ -82,7 +98,7 @@ export async function checkInByQr(payload: string): Promise<GateResult> {
 
 export async function checkOutVisit(visitId: string): Promise<GateResult> {
   const { supabase } = await securityClient();
-  const { data, error } = await supabase.rpc("check_out_visit", { p_visit_id: visitId });
+  const { data, error } = await supabase.rpc("check_out_visit_v2", { p_visit_id: visitId });
   if (error || !data?.[0]) return { error: "This visit cannot be checked out. It may already be closed.", message: null };
   revalidatePath("/app/security/inside");
   return { error: null, message: `${data[0].checked_out_visit_reference} checked out.` };

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { getHostCredentials } from "./actions";
 import type { HostCredentialState } from "@/lib/host/current-credentials";
+import { VISIT_PURPOSES } from "@/lib/visits/validation";
 
 const subscribeToOrigin = () => () => {};
 const getBrowserOrigin = (): string | null => window.location.origin;
@@ -14,10 +15,25 @@ export function CredentialPanel({ initialState }: { initialState: HostCredential
   const [feedback, setFeedback] = useState<string | null>(null);
   const [copied, setCopied] = useState<"code" | "link" | null>(null);
   const [replaceConfirmOpen, setReplaceConfirmOpen] = useState(false);
+  const [purpose, setPurpose] = useState(initialState.purpose ?? "");
+  const [maxCompanionCount, setMaxCompanionCount] = useState(initialState.maxCompanionCount ?? 0);
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const [pending, startTransition] = useTransition();
   const origin = useSyncExternalStore(subscribeToOrigin, getBrowserOrigin, getServerOrigin);
   const invitationUrl = state.invitationPath && origin ? new URL(state.invitationPath, origin).toString() : null;
+
+  const load = useCallback((refresh: boolean) => {
+    setFeedback(null);
+    startTransition(async () => {
+      try {
+        const next = await getHostCredentials(refresh, purpose, maxCompanionCount);
+        setState(next);
+        if (!next.error) setFeedback(refresh ? "New credentials are ready. The previous pair is no longer valid." : "Your invitation and code are ready.");
+      } catch {
+        setState((previous) => ({ ...previous, error: "Your session may have expired. Sign in again and retry." }));
+      }
+    });
+  }, [maxCompanionCount, purpose]);
 
   useEffect(() => {
     if (!state.expiresAt) return;
@@ -32,20 +48,7 @@ export function CredentialPanel({ initialState }: { initialState: HostCredential
     if (!state.expiresAt || state.error || pending) return;
     const timeout = window.setTimeout(() => load(false), Math.max(1000, Date.parse(state.expiresAt) - Date.now() + 1000));
     return () => window.clearTimeout(timeout);
-  }, [state.expiresAt, state.error, pending]);
-
-  function load(refresh: boolean) {
-    setFeedback(null);
-    startTransition(async () => {
-      try {
-        const next = await getHostCredentials(refresh);
-        setState(next);
-        if (!next.error) setFeedback(refresh ? "New credentials are ready. The previous pair is no longer valid." : "Your invitation and code are ready.");
-      } catch {
-        setState((previous) => ({ ...previous, error: "Your session may have expired. Sign in again and retry." }));
-      }
-    });
-  }
+  }, [state.expiresAt, state.error, pending, load]);
 
   async function copy(target: "code" | "link", label: string, value: string) {
     try { await navigator.clipboard.writeText(value); setCopied(target); setFeedback(`${label} copied.`); window.setTimeout(() => setCopied((current) => current === target ? null : current), 2000); }
@@ -66,14 +69,18 @@ export function CredentialPanel({ initialState }: { initialState: HostCredential
   return <section className="card mt-6" aria-labelledby="host-credentials-heading">
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
       <div><p className="eyebrow">Temporary visitor access</p><h2 id="host-credentials-heading" className="section-heading mt-2">Your invitation and resident code</h2><p className="copy">This link and code are valid for five minutes. Refreshing revokes the old pair.</p></div>
-      <button className="button-primary shrink-0" type="button" onClick={() => state.hostCode ? setReplaceConfirmOpen(true) : load(false)} disabled={pending}>{pending ? "Preparing…" : state.hostCode ? "Replace link and code" : "Get invitation and code"}</button>
+      <button className="button-primary shrink-0" type="button" onClick={() => state.hostCode ? setReplaceConfirmOpen(true) : load(false)} disabled={pending || !purpose}>{pending ? "Preparing…" : state.hostCode ? "Replace link and code" : "Get invitation and code"}</button>
+    </div>
+    <div className="mt-5 grid gap-4 sm:grid-cols-2">
+      <label className="text-sm font-semibold">Reason for visit<select className="field font-normal" value={purpose} onChange={(event) => setPurpose(event.target.value)} disabled={pending}><option value="" disabled>Choose a reason</option>{VISIT_PURPOSES.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+      <label className="text-sm font-semibold">Maximum companions<input className="field font-normal" type="number" min={0} max={99} value={maxCompanionCount} onChange={(event) => setMaxCompanionCount(Number(event.target.value))} disabled={pending} /></label>
     </div>
     {state.error ? <p className="alert-error mt-5" role="alert">{state.error}</p> : null}
     {feedback ? <p className="alert-success mt-5" role="status">{feedback}</p> : null}
     {state.hostCode && invitationUrl ? <div className="mt-6 grid gap-4 lg:grid-cols-[0.75fr_1.25fr]">
       <div className="rounded-2xl bg-slate-950 p-5 text-white"><p className="text-xs font-bold uppercase tracking-widest text-emerald-300">Four-digit resident code</p><p className="mt-4 font-mono text-4xl font-black tracking-[0.22em]">{state.hostCode}</p><button className="mt-5 text-sm font-bold text-emerald-300 hover:text-emerald-200 disabled:opacity-50" type="button" disabled={!usable || pending} onClick={() => copy("code", "Resident code", state.hostCode ?? "")}>{copied === "code" ? "Copied" : "Copy code"}</button></div>
       <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5"><p className="text-xs font-bold uppercase tracking-widest text-slate-500">Visitor invitation link</p><p className="mt-3 break-all text-sm leading-6 text-slate-700">{invitationUrl}</p><div className="mt-5 flex flex-wrap gap-2"><button className="button-secondary" type="button" disabled={!usable || pending} onClick={() => copy("link", "Invitation link", invitationUrl)}>{copied === "link" ? "Copied" : "Copy link"}</button><button className="button-secondary" type="button" disabled={!usable || pending} onClick={share}>Share link</button></div></div>
-      <p className="text-sm font-medium text-amber-800 lg:col-span-2" role="status">{usable ? `Expires in ${countdown}.` : "This pair has expired. Refresh it before sharing."} A visitor&apos;s QR remains separate from this temporary invitation.</p>
+      <p className="text-sm font-medium text-amber-800 lg:col-span-2" role="status">Reason: {state.purpose}. Maximum companions: {state.maxCompanionCount}. {usable ? `Expires in ${countdown}.` : "This pair has expired. Refresh it before sharing."} A visitor&apos;s QR remains separate from this temporary invitation.</p>
     </div> : <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center"><p className="font-semibold text-slate-800">No current credentials on this device</p><p className="mt-1 text-sm text-slate-500">Get a pair when you are ready to invite a visitor. A new pair revokes one made on another device.</p></div>}
     <ConfirmDialog
       open={replaceConfirmOpen}

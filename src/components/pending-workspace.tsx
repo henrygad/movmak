@@ -17,7 +17,7 @@ export function PendingWorkspace({ role, request, children }: { role: "host" | "
   return (
     <main className="content-shell">
       <section className="card mx-auto max-w-2xl">
-        <p className="eyebrow">{isHost ? "Resident home" : "Security and reception"}</p>
+        <p className="eyebrow">{isHost ? "Resident home" : "Security"}</p>
         <h1 className="title">{isHost ? "Resident dashboard" : "Gate desk"}</h1>
         <p className={`mt-5 rounded-lg border p-4 font-semibold ${rejected ? "border-red-200 bg-red-50 text-red-900" : "border-amber-200 bg-amber-50 text-amber-900"}`} role="status">
           {rejected ? "Your membership request was not approved" : pending ? "Waiting for administrator approval" : "Organization request not submitted"}

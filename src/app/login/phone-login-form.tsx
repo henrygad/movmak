@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 
 const resendDelaySeconds = 60;
 
-export function PhoneLoginForm({ nextPath }: { nextPath: string }) {
+export function PhoneLoginForm({ nextPath, expectedRole }: { nextPath: string; expectedRole: "host" | "security" }) {
   const [phoneInput, setPhoneInput] = useState("");
   const [phone, setPhone] = useState<string | null>(null);
   const [code, setCode] = useState("");
@@ -74,6 +74,17 @@ export function PhoneLoginForm({ nextPath }: { nextPath: string }) {
       return;
     }
 
+    const { data: memberships } = await supabase.from("organization_memberships").select("role");
+    const metadataRole = data.user?.user_metadata.account_type;
+    const matchesRole = memberships?.some((membership) => membership.role === expectedRole)
+      || (!memberships?.length && metadataRole === expectedRole);
+    if (!matchesRole) {
+      await supabase.auth.signOut();
+      setBusy(false);
+      setError(`This phone number is not registered as ${expectedRole === "host" ? "a resident" : "Security"}.`);
+      return;
+    }
+
     const synced = await syncVerifiedPhoneWithSession(data.session.access_token);
     if (!synced.phone) {
       setBusy(false);
@@ -94,9 +105,8 @@ export function PhoneLoginForm({ nextPath }: { nextPath: string }) {
   }
 
   return (
-    <section className="mt-8 border-t border-slate-200 pt-8" aria-labelledby="phone-login-title">
-      <h2 id="phone-login-title" className="text-lg font-bold text-slate-950">Sign in with phone</h2>
-      <p className="mt-1 text-sm text-slate-600">Use a phone number already verified on your Movmak account.</p>
+    <section className="mt-8" aria-labelledby="phone-login-title">
+      <h2 id="phone-login-title" className="sr-only">Sign in with phone</h2>
       {!phone ? (
         <div className="mt-4 space-y-4">
           <label className="block text-sm font-medium text-slate-800" htmlFor="login-phone">

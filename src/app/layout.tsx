@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Movmak",
-  description: "Simple visitor management for organizations.",
+  title: { default: "Movmak — Visitor management for estates", template: "%s | Movmak" },
+  description: "Know who is expected, who is inside, and who has left with simple, accountable visitor management.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
