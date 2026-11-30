@@ -1,38 +1,193 @@
-import Image from "next/image";
 import Link from "next/link";
 
-const steps = [
-  { number: "01", title: "Resident invites", copy: "The resident chooses the visit reason and how many companions are allowed." },
-  { number: "02", title: "Visitor gets a QR", copy: "The visitor registers from the shared link or receives a QR created by the resident." },
-  { number: "03", title: "Security decides", copy: "Security scans, reviews the details, and manually allows or denies entry." },
+const journey = [
+  { time: "8:31 AM", title: "Ada sends an invite", detail: "Delivery - up to 1 companion" },
+  { time: "8:39 AM", title: "Chinedu gets his QR", detail: "No app or visitor account needed" },
+  { time: "8:42 AM", title: "Security reviews the visit", detail: "Entry is allowed by a person, not a scan" },
+  { time: "9:18 AM", title: "Checkout is recorded", detail: "The estate knows he has left" },
 ];
 
+const roleRows = [
+  ["Resident", "Sends the invitation, chooses the reason, and sets the companion limit."],
+  ["Security", "Reviews each arrival, makes the gate decision, and records entry and exit."],
+  ["Administrator", "Manages access and sees the organization-wide visitor history."],
+];
+
+function Mark() {
+  return (
+    <span className="landing-brand-mark" aria-hidden="true">
+      <span />
+      <span />
+    </span>
+  );
+}
+
 export default function Home() {
-  return <main className="overflow-hidden bg-[#f8faf8] text-slate-950">
-    <header className="landing-nav">
-      <Link className="wordmark" href="/"><span className="wordmark-mark">M</span><span>Movmak</span></Link>
-      <nav className="hidden items-center gap-7 text-sm font-semibold text-slate-600 md:flex" aria-label="Main navigation"><a href="#how-it-works">How it works</a><a href="#for-everyone">Who it helps</a><a href="#security">Security</a></nav>
-      <div className="flex items-center gap-2"><Link className="button-ghost" href="/login">Sign in</Link><Link className="button-primary" href="/signup/admin">Get started</Link></div>
-    </header>
+  return (
+    <main className="landing-page">
+      <header className="landing-nav">
+        <Link className="landing-wordmark" href="/" aria-label="Movmak home">
+          <Mark />
+          <span>Movmak</span>
+        </Link>
+        <nav className="hidden items-center gap-8 text-sm font-semibold text-stone-600 md:flex" aria-label="Main navigation">
+          <a href="#how-it-works">How it works</a>
+          <a href="#roles">Who it is for</a>
+          <a href="#accountability">Accountability</a>
+        </nav>
+        <div className="flex items-center gap-2">
+          <Link className="button-ghost" href="/login">Sign in</Link>
+          <Link className="landing-nav-action" href="/signup/admin">Set up Movmak</Link>
+        </div>
+      </header>
 
-    <section className="relative mx-auto grid min-h-[720px] max-w-[1440px] items-center gap-10 px-5 pb-16 pt-20 sm:px-8 lg:grid-cols-[0.82fr_1.18fr] lg:px-12 lg:pt-12">
-      <div className="relative z-10 max-w-xl landing-rise">
-        <p className="landing-pill"><span className="size-2 rounded-full bg-emerald-500" />Simple for people. Strict behind the scenes.</p>
-        <h1 className="mt-7 text-5xl font-black leading-[0.98] tracking-[-0.055em] text-slate-950 sm:text-6xl lg:text-7xl">Know who is coming. Know who is inside.</h1>
-        <p className="mt-7 max-w-lg text-lg leading-8 text-slate-600">Movmak gives estates and organizations a clear visitor journey—from invitation to gate decision, check-in, and checkout.</p>
-        <div className="mt-9 flex flex-col gap-3 sm:flex-row"><Link className="button-primary px-7" href="/signup/admin">Set up your estate</Link><a className="button-secondary px-7" href="#how-it-works">See how it works</a></div>
-        <div className="mt-10 grid grid-cols-3 gap-4 border-t border-slate-200 pt-6 text-sm"><div><strong className="block text-2xl text-slate-950">3</strong><span className="text-slate-500">clear roles</span></div><div><strong className="block text-2xl text-slate-950">1</strong><span className="text-slate-500">live record</span></div><div><strong className="block text-2xl text-slate-950">24/7</strong><span className="text-slate-500">gate visibility</span></div></div>
-      </div>
-      <div className="relative lg:-mr-20 landing-float"><div className="absolute -inset-8 rounded-full bg-emerald-200/40 blur-3xl" /><Image priority className="relative w-full rounded-[2rem] border border-white/80 object-cover shadow-[0_35px_100px_-38px_rgba(4,47,35,0.45)]" src="/images/movmak-estate-hero.png" width={1672} height={941} alt="A visitor presenting a Movmak QR while estate Security reviews the visit" /><div className="landing-status-card bottom-5 left-5"><span className="flex size-10 items-center justify-center rounded-full bg-emerald-100 text-lg">✓</span><div><p className="text-xs font-bold uppercase tracking-wider text-emerald-700">Gate decision</p><p className="font-bold">Entry recorded</p></div></div></div>
-    </section>
+      <section className="landing-hero">
+        <div className="landing-hero-copy">
+          <p className="landing-kicker">Visitor management for estates and workplaces</p>
+          <h1>The visitor book your gate can actually use.</h1>
+          <p className="landing-lede">
+            Know who came in, who approved them, and when they left - without searching through pages of handwriting.
+          </p>
+          <div className="landing-actions">
+            <Link className="landing-primary-action" href="/signup/admin">Create your organization</Link>
+            <a className="landing-text-action" href="#how-it-works">See a visit from start to finish <span aria-hidden="true">-&gt;</span></a>
+          </div>
+          <div className="landing-practical-note">
+            <p>Built for the way visits really happen</p>
+            <ul>
+              <li>Invited visitors</li>
+              <li>Walk-ins at the gate</li>
+              <li>Visitors without smartphones</li>
+            </ul>
+          </div>
+        </div>
 
-    <section id="how-it-works" className="bg-slate-950 px-5 py-24 text-white sm:px-8"><div className="mx-auto max-w-6xl"><p className="eyebrow text-emerald-300">One accountable flow</p><h2 className="mt-4 max-w-2xl text-4xl font-black tracking-tight sm:text-5xl">From “I am expecting someone” to a complete visit record.</h2><div className="mt-14 grid gap-5 md:grid-cols-3">{steps.map((step) => <article className="rounded-3xl border border-white/10 bg-white/[0.05] p-7 transition hover:-translate-y-1 hover:border-emerald-400/40" key={step.number}><span className="font-mono text-sm text-emerald-300">{step.number}</span><h3 className="mt-8 text-2xl font-bold">{step.title}</h3><p className="mt-3 leading-7 text-slate-300">{step.copy}</p></article>)}</div></div></section>
+        <div className="landing-gate-demo" aria-label="Example Movmak gate decision screen">
+          <div className="landing-demo-topbar">
+            <div>
+              <p className="landing-demo-place">Pine Court Estate</p>
+              <p>Gate desk</p>
+            </div>
+            <div className="landing-demo-time"><span /> 8:42 AM</div>
+          </div>
+          <div className="landing-demo-body">
+            <div className="landing-demo-label-row">
+              <span>Visitor at the gate</span>
+              <span className="landing-expected">Expected</span>
+            </div>
+            <div className="landing-person-row">
+              <div className="landing-avatar" aria-hidden="true">CO</div>
+              <div>
+                <h2>Chinedu Okafor</h2>
+                <p>Visiting Ada Nwosu - House 14B</p>
+              </div>
+            </div>
+            <dl className="landing-demo-details">
+              <div><dt>Reason</dt><dd>Delivery</dd></div>
+              <div><dt>Companions</dt><dd>1 approved</dd></div>
+              <div><dt>Invitation</dt><dd>Confirmed by resident</dd></div>
+            </dl>
+            <div className="landing-demo-reminder">
+              <span aria-hidden="true">i</span>
+              <p>A QR confirms the visit. Security still decides who enters.</p>
+            </div>
+            <div className="landing-demo-actions" aria-hidden="true">
+              <span className="landing-call-action">Contact resident</span>
+              <span className="landing-allow-action">Allow entry</span>
+            </div>
+          </div>
+          <p className="landing-demo-caption">A realistic product view, not a promise that scanning opens the gate.</p>
+        </div>
+      </section>
 
-    <section id="for-everyone" className="mx-auto max-w-6xl px-5 py-24 sm:px-8"><div className="text-center"><p className="eyebrow">Built around real estate life</p><h2 className="mx-auto mt-3 max-w-3xl text-4xl font-black tracking-tight sm:text-5xl">The right experience for every person at the gate.</h2></div><div className="mt-14 grid gap-6 md:grid-cols-3"><article className="landing-role-card"><span className="landing-role-icon">⌂</span><h3>Residents</h3><p>Invite a visitor in seconds, set the reason and companion limit, then receive gate updates.</p></article><article className="landing-role-card"><span className="landing-role-icon">◇</span><h3>Security</h3><p>Review QR details, contact the resident, record the gate decision, and see everyone inside.</p></article><article className="landing-role-card"><span className="landing-role-icon">▦</span><h3>Administrators</h3><p>Manage approved members, view visitor history, print reports, and maintain accountability.</p></article></div></section>
+      <section className="landing-story" id="how-it-works">
+        <div className="landing-section-intro">
+          <p className="landing-kicker">One visit, clearly accounted for</p>
+          <h2>Ada is expecting Chinedu.</h2>
+          <p>This is what everyone needs to know - and nothing more.</p>
+        </div>
+        <ol className="landing-journey">
+          {journey.map((item, index) => (
+            <li key={item.time}>
+              <div className="landing-journey-marker"><span>{index + 1}</span></div>
+              <p className="landing-journey-time">{item.time}</p>
+              <h3>{item.title}</h3>
+              <p>{item.detail}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-    <section id="security" className="px-5 pb-24 sm:px-8"><div className="mx-auto grid max-w-6xl gap-10 rounded-[2rem] bg-emerald-800 p-8 text-white sm:p-12 lg:grid-cols-2 lg:items-center"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-200">Designed for accountability</p><h2 className="mt-4 text-4xl font-black tracking-tight">A digital register that supports—not replaces—human judgment.</h2></div><ul className="grid gap-4 text-emerald-50"><li className="landing-check">Organization-level access controls</li><li className="landing-check">Manual Security decision after every QR scan</li><li className="landing-check">Recorded check-in, checkout, and corrections</li><li className="landing-check">No personal details inside QR codes</li></ul></div></section>
+      <section className="landing-paper-section">
+        <div className="landing-paper-copy">
+          <p className="landing-kicker">The useful parts of a register</p>
+          <h2>Keep the record. Lose the guesswork.</h2>
+          <p>
+            Movmak keeps a clear history of the visit while leaving the final gate decision with your Security team.
+            Corrections and important actions remain attributable to the person who made them.
+          </p>
+          <ul>
+            <li><span>01</span> Who the visitor came to see</li>
+            <li><span>02</span> Who allowed entry and recorded exit</li>
+            <li><span>03</span> How many people actually entered</li>
+          </ul>
+        </div>
+        <div className="landing-register" aria-label="Example digital visitor register">
+          <div className="landing-register-heading">
+            <div><span>Visitor register</span><strong>Monday, 30 November</strong></div>
+            <span className="landing-live-mark"><i /> Live</span>
+          </div>
+          <div className="landing-register-columns"><span>Visitor</span><span>Host</span><span>Status</span></div>
+          <div className="landing-register-row"><span><strong>Chinedu O.</strong><small>Delivery</small></span><span>Ada N.</span><span className="landing-status-inside">Inside</span></div>
+          <div className="landing-register-row"><span><strong>Bola A.</strong><small>Personal visit</small></span><span>Femi K.</span><span className="landing-status-expected">Expected</span></div>
+          <div className="landing-register-row"><span><strong>Grace E.</strong><small>Maintenance</small></span><span>Estate office</span><span className="landing-status-left">Left 8:16</span></div>
+          <p className="landing-register-footnote">Every status change has a time and an authorized user behind it.</p>
+        </div>
+      </section>
 
-    <section className="border-y border-slate-200 bg-white px-5 py-20 text-center sm:px-8"><p className="eyebrow">Ready to leave the paper register behind?</p><h2 className="mx-auto mt-4 max-w-3xl text-4xl font-black tracking-tight sm:text-5xl">Give your estate a clearer front desk.</h2><div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row"><Link className="button-primary px-8" href="/signup/admin">Create an organization</Link><Link className="button-secondary px-8" href="/login">Sign in to Movmak</Link></div></section>
-    <footer className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-8"><div className="wordmark"><span className="wordmark-mark">M</span><span>Movmak</span></div><div className="flex flex-wrap items-center gap-5"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><p>Visitor management by Zeerol.</p></div></footer>
-  </main>;
+      <section className="landing-roles" id="roles">
+        <div className="landing-section-intro">
+          <p className="landing-kicker">Different jobs. One shared record.</p>
+          <h2>Each person sees what they need.</h2>
+        </div>
+        <div className="landing-role-list">
+          {roleRows.map(([role, description], index) => (
+            <article key={role}>
+              <span>0{index + 1}</span>
+              <h3>{role}</h3>
+              <p>{description}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="landing-accountability" id="accountability">
+        <div>
+          <p className="landing-kicker">Simple for people. Strict behind the scenes.</p>
+          <h2>Technology supports the gate. It does not replace judgment.</h2>
+        </div>
+        <ul>
+          <li><span aria-hidden="true">01</span> A scan shows the visit; Security chooses the next action.</li>
+          <li><span aria-hidden="true">02</span> Access is limited by organization and account role.</li>
+          <li><span aria-hidden="true">03</span> Check-in, checkout, denials, and corrections are recorded.</li>
+          <li><span aria-hidden="true">04</span> QR credentials do not display personal details.</li>
+        </ul>
+      </section>
+
+      <section className="landing-final-cta">
+        <p className="landing-kicker">Start with one gate</p>
+        <h2>Make the next visitor easier to account for.</h2>
+        <div>
+          <Link className="landing-primary-action" href="/signup/admin">Create your organization</Link>
+          <Link className="landing-text-action" href="/login">Already use Movmak? Sign in</Link>
+        </div>
+      </section>
+
+      <footer className="landing-footer">
+        <div className="landing-wordmark"><Mark /><span>Movmak</span></div>
+        <p>A visitor-management system by Zeerol.</p>
+        <div><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></div>
+      </footer>
+    </main>
+  );
 }
