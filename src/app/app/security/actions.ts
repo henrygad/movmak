@@ -9,6 +9,7 @@ import { totalGroupSize, validateVisitorDetails } from "@/lib/visits/validation"
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
 import { normalizePhoneNumber } from "@/lib/phones/normalize";
 import { fingerprintGateVisitInput, hashIdempotencyKey, idempotencyKeyPattern } from "@/lib/visits/idempotency";
+import { hashResidentAccessCode, hashResidentAccessToken, parseResidentAccessQr } from "@/lib/resident-access/credentials";
 
 export type GateResult = { error: string | null; message: string | null };
 export type QrPreview = { error: string | null; visit: DatabaseWithPendingOnboarding["public"]["Functions"]["preview_visit_by_qr"]["Returns"][number] | null; payload: string | null };
@@ -19,8 +20,11 @@ export type QrProcessResult = {
   resultingStatus: "inside" | "left" | "denied" | null;
 };
 export type GateDecision = "allowed" | "denied" | "contact_resident";
+export type VisitorArrivalMode = "on_foot" | "vehicle";
 export type HostVerification = { error: string | null; hostMembershipId: string | null; hostName: string | null; attemptId: number | null };
 export type LocationVerificationState = { error: string | null; message: string | null };
+export type ResidentAccessPreview = DatabaseWithPendingOnboarding["public"]["Functions"]["preview_resident_access_by_qr"]["Returns"][number];
+export type ResidentAccessPreviewResult = { error: string | null; resident: ResidentAccessPreview | null };
 
 async function securityClient() {
   const context = await requireActiveMembership(["security"]);
@@ -60,6 +64,7 @@ export async function decideQrVisit(input: {
   admittedCompanionCount?: number;
   reasonCategory?: string;
   confidentialNote?: string;
+  arrivalMode?: VisitorArrivalMode;
 }): Promise<QrProcessResult> {
   const token = parseVisitQrPayload(input.payload);
   if (!token) return { error: "Scan a valid Movmak visit QR.", message: null, visit: null, resultingStatus: null };
@@ -68,12 +73,16 @@ export async function decideQrVisit(input: {
   const { data: previewData } = await supabase.rpc("preview_visit_by_qr", { p_qr_token_hash: qrTokenHash });
   const visit = previewData?.[0] ?? null;
   if (!visit) return { error: "This visit is no longer available.", message: null, visit: null, resultingStatus: null };
-  const { data, error } = await supabase.rpc("decide_visit_by_qr", {
+  if (input.decision === "allowed" && input.arrivalMode !== "on_foot" && input.arrivalMode !== "vehicle") {
+    return { error: "Choose whether the visitor arrived on foot or in a vehicle.", message: null, visit, resultingStatus: null };
+  }
+  const { data, error } = await supabase.rpc("decide_visit_by_qr_v2", {
     p_qr_token_hash: qrTokenHash,
     p_decision: input.decision,
     p_admitted_companion_count: input.admittedCompanionCount,
     p_reason_category: input.reasonCategory,
     p_confidential_note: input.confidentialNote,
+    p_arrival_mode: input.arrivalMode,
   });
   const result = data?.[0];
   if (error || !result) {
@@ -133,15 +142,20 @@ export async function registerGateVisitor(_state: GateResult, formData: FormData
   if (!idempotencyKeyPattern.test(idempotencyKey)) return { error: "Reload this form and try again.", message: null };
   const phone = noPhone ? { ok: true as const, value: "" } : normalizePhoneNumber(details.phone);
   if (!phone.ok) return { error: phone.error, message: null };
+  const arrivalMode = formData.get("arrivalMode")?.toString();
+  if (arrivalMode !== "on_foot" && arrivalMode !== "vehicle") {
+    return { error: "Choose whether the visitor arrived on foot or in a vehicle.", message: null };
+  }
 
   const { supabase } = await securityClient();
-  const { data, error } = await supabase.rpc("register_gate_visit_idempotent", {
+  const { data, error } = await supabase.rpc("register_gate_visit_idempotent_v2", {
     p_full_name: details.fullName.trim(), p_group_size: totalGroupSize(details.companionCount),
     p_host_code_attempt_id: attemptId ?? undefined, p_host_membership_id: hostId,
     p_phone: phone.value, p_phone_not_provided: noPhone,
     p_purpose: details.purpose.trim(),
+    p_arrival_mode: arrivalMode,
     p_idempotency_key_hash: hashIdempotencyKey(idempotencyKey),
-    p_input_fingerprint: fingerprintGateVisitInput({ ...details, phone: phone.value, hostMembershipId: hostId, hostCodeAttemptId: attemptId, phoneNotProvided: noPhone }),
+    p_input_fingerprint: fingerprintGateVisitInput({ ...details, phone: phone.value, hostMembershipId: hostId, hostCodeAttemptId: attemptId, phoneNotProvided: noPhone, arrivalMode }),
   });
   if (error || !data?.[0]) return { error: "The visitor could not be registered. Check the resident and organization entry mode.", message: null };
   revalidatePath("/app/security/inside");
@@ -191,4 +205,109 @@ export async function verifyHostLocation(_state: LocationVerificationState, form
   revalidatePath("/app/security/locations");
   revalidatePath("/app/admin/invitations");
   return { error: null, message: "Location verified. The administrator can now review this resident." };
+}
+
+export async function previewResidentAccess(value: string, method: "qr" | "code"): Promise<ResidentAccessPreviewResult> {
+  const serverSecret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serverSecret) return { error: "Resident access verification is not configured.", resident: null };
+  const { supabase } = await securityClient();
+  if (method === "code") {
+    const code = value.trim();
+    if (!/^\d{4}$/.test(code)) return { error: "Enter the four-digit resident gate code.", resident: null };
+    const { data, error } = await supabase.rpc("preview_resident_access_by_code", {
+      p_code_hash: hashResidentAccessCode(code, serverSecret),
+    });
+    if (error?.message.includes("rate limited")) return { error: "Too many code attempts. Wait five minutes and try again.", resident: null };
+    if (error || !data?.[0]) return { error: "This resident code is invalid, expired, used, or unavailable.", resident: null };
+    return { error: null, resident: data[0] };
+  }
+  const token = parseResidentAccessQr(value);
+  if (!token) return { error: "Scan a valid Movmak resident gate QR.", resident: null };
+  const { data, error } = await supabase.rpc("preview_resident_access_by_qr", {
+    p_token_hash: hashResidentAccessToken(token),
+  });
+  if (error || !data?.[0]) return { error: "This resident QR is invalid, expired, used, or unavailable.", resident: null };
+  return { error: null, resident: data[0] };
+}
+
+export async function recordResidentAccess(input: {
+  credentialId: string;
+  direction: "entry" | "exit" | "denied";
+  gateId: string;
+  reviewNote?: string;
+}): Promise<GateResult> {
+  if (!input.credentialId || !input.gateId || !new Set(["entry", "exit", "denied"]).has(input.direction)) {
+    return { error: "Choose a valid gate action.", message: null };
+  }
+  const { supabase } = await securityClient();
+  const { data, error } = await supabase.rpc("record_resident_access", {
+    p_credential_id: input.credentialId,
+    p_direction: input.direction,
+    p_gate_id: input.gateId,
+    p_review_note: input.reviewNote?.trim() || undefined,
+  });
+  if (error || !data?.[0]) {
+    const message = error?.message ?? "";
+    return {
+      error: message.includes("duplicate direction")
+        ? "This resident's last recorded movement is the same. Add a review note of at least 10 characters to continue."
+        : message.includes("restriction match")
+          ? "A possible restriction match requires a review note of at least 10 characters."
+          : message.includes("denial reason")
+            ? "Enter a reason before denying access."
+            : "This pass could not be used. It may have expired or already been used.",
+      message: null,
+    };
+  }
+  revalidatePath("/app/security/residents");
+  revalidatePath("/app/admin/resident-access");
+  return {
+    error: null,
+    message: input.direction === "entry"
+      ? "Resident entry recorded."
+      : input.direction === "exit"
+        ? "Resident exit recorded."
+        : "Access denial recorded.",
+  };
+}
+
+export async function reviewResidentVehicle(_state: GateResult, formData: FormData): Promise<GateResult> {
+  const vehicleId = formData.get("vehicleId")?.toString() ?? "";
+  const decision = formData.get("decision")?.toString() ?? "";
+  const note = formData.get("reviewNote")?.toString().trim() ?? "";
+  if (!vehicleId || (decision !== "verified" && decision !== "rejected")) {
+    return { error: "Choose a valid vehicle decision.", message: null };
+  }
+  if (decision === "rejected" && note.length < 3) return { error: "Enter a rejection reason.", message: null };
+  const { supabase } = await securityClient();
+  const { error } = await supabase.rpc("review_resident_vehicle", {
+    p_vehicle_id: vehicleId,
+    p_decision: decision,
+    p_review_note: note || undefined,
+  });
+  if (error) return { error: "The vehicle decision could not be saved.", message: null };
+  revalidatePath("/app/security/vehicles");
+  revalidatePath("/app/resident/vehicles");
+  revalidatePath("/app/admin/resident-access");
+  return { error: null, message: decision === "verified" ? "Vehicle physically verified." : "Vehicle rejected." };
+}
+
+export async function correctResidentAccess(_state: GateResult, formData: FormData): Promise<GateResult> {
+  const eventId = formData.get("eventId")?.toString() ?? "";
+  const direction = formData.get("direction")?.toString() ?? "";
+  const reason = formData.get("reason")?.toString().trim() ?? "";
+  if (!eventId || (direction !== "entry" && direction !== "exit") || reason.length < 10) {
+    return { error: "Choose the corrected movement and enter a reason of at least 10 characters.", message: null };
+  }
+  await requireActiveMembership(["admin", "security"]);
+  const supabase = await createClient<DatabaseWithPendingOnboarding>();
+  const { error } = await supabase.rpc("correct_resident_access_event", {
+    p_event_id: eventId,
+    p_corrected_direction: direction,
+    p_reason: reason,
+  });
+  if (error) return { error: "Only the latest uncorrected movement can be corrected.", message: null };
+  revalidatePath("/app/security/residents");
+  revalidatePath("/app/admin/resident-access");
+  return { error: null, message: "Correction recorded without erasing the original event." };
 }

@@ -73,6 +73,13 @@ login screen also supports passwordless phone sign-in with `signInWithOtp()` and
 unknown number cannot create a second Movmak account. Development test numbers
 and fixed OTPs belong in Supabase Auth configuration, never in application code.
 
+Resident gate access uses a personal QR and matching four-digit code that rotate
+every five minutes and are consumed when Security records entry, exit, or denial.
+Only authorized Security and administrators can review the append-only movement
+records. Residents may register vehicles for physical Security verification, but
+V1 does not use plates for automatic access. Visitor admission records only On
+foot or In a vehicle and never collects a visitor plate number.
+
 Creating an Auth account never creates an organization membership. A new user
 may either create an organization and become its first active administrator or
 request access through a reusable organization join link. A request grants no

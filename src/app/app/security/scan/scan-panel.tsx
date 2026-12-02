@@ -3,7 +3,7 @@
 import type { IScannerError } from "@yudiel/react-qr-scanner";
 import dynamic from "next/dynamic";
 import { useRef, useState, useTransition } from "react";
-import { checkOutVisit, decideQrVisit, processQr, type GateDecision, type QrProcessResult } from "../actions";
+import { checkOutVisit, decideQrVisit, processQr, type GateDecision, type QrProcessResult, type VisitorArrivalMode } from "../actions";
 import { cameraErrorMessage } from "@/lib/visits/camera-error";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 
@@ -34,6 +34,7 @@ export function ScanPanel() {
   const [admittedCompanions, setAdmittedCompanions] = useState(0);
   const [denialReason, setDenialReason] = useState("resident_unavailable");
   const [reviewNote, setReviewNote] = useState("");
+  const [arrivalMode, setArrivalMode] = useState<VisitorArrivalMode | "">("");
   const [pending, startTransition] = useTransition();
   const scanLocked = useRef(false);
 
@@ -71,6 +72,7 @@ export function ScanPanel() {
         const next = await processQr(value);
         setResult(next);
         setAdmittedCompanions(next.visit?.declared_companion_count ?? 0);
+        setArrivalMode("");
       } finally {
         scanLocked.current = false;
       }
@@ -120,7 +122,7 @@ export function ScanPanel() {
         )}
 
         <p className="mt-3 text-sm text-slate-500">
-          Camera access works on HTTPS or <span className="font-medium">http://localhost:3000</span>. Allow camera access when your browser asks.
+          Camera scanning needs a secure connection and camera permission. If it is unavailable, paste or type the QR value below.
         </p>
         <label className="mt-4 flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm font-semibold text-slate-800">
           <input type="checkbox" checked={keepCameraReady} onChange={(event) => setKeepCameraReady(event.target.checked)} />
@@ -170,9 +172,17 @@ export function ScanPanel() {
           {result.visit.possible_restriction_match ? <p className="alert-error mt-5" role="alert">Possible access-restriction match. Review carefully. This is a warning, not an identity confirmation. Add a review note before allowing entry.</p> : null}
           {result.visit.visit_status === "expected" && !result.resultingStatus ? <div className="mt-6 grid gap-4">
             <label className="text-sm font-semibold">Companions admitted<input className="field font-normal" type="number" min={0} max={result.visit.authorized_companion_count} value={admittedCompanions} onChange={(event) => setAdmittedCompanions(Number(event.target.value))} /><span className="mt-1 block text-xs font-normal text-slate-500">You may admit fewer people, but never more than the resident authorized.</span></label>
+            <fieldset>
+              <legend className="text-sm font-semibold">How did the visitor arrive?</legend>
+              <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                <label className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 text-sm font-medium"><input type="radio" name="arrival-mode" checked={arrivalMode === "on_foot"} onChange={() => setArrivalMode("on_foot")} /> On foot</label>
+                <label className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 text-sm font-medium"><input type="radio" name="arrival-mode" checked={arrivalMode === "vehicle"} onChange={() => setArrivalMode("vehicle")} /> In a vehicle</label>
+              </div>
+              <span className="mt-2 block text-xs text-slate-500">No visitor plate number is collected.</span>
+            </fieldset>
             <label className="text-sm font-semibold">Security review note {result.visit.possible_restriction_match ? "(required to allow)" : "(optional)"}<textarea className="field min-h-24 font-normal" maxLength={1000} value={reviewNote} onChange={(event) => setReviewNote(event.target.value)} /></label>
             <label className="text-sm font-semibold">Reason if denied<select className="field font-normal" value={denialReason} onChange={(event) => setDenialReason(event.target.value)}><option value="resident_unavailable">Resident unavailable</option><option value="resident_declined">Resident declined</option><option value="identity_concern">Identity concern</option><option value="access_restriction">Access restriction</option><option value="unexpected_companions">Unexpected companions</option><option value="other">Other</option></select></label>
-            <div className="flex flex-wrap gap-3"><button className="button-primary" type="button" onClick={() => setDecision("allowed")}>Allow entry</button><button className="button-secondary" type="button" onClick={() => setDecision("contact_resident")}>Contact resident</button><button className="button-secondary" type="button" onClick={() => setDecision("denied")}>Deny entry</button><button className="button-secondary" type="button" onClick={() => { setResult(emptyResult); setDecision(null); }}>Cancel</button></div>
+            <div className="flex flex-wrap gap-3"><button className="button-primary" type="button" disabled={!arrivalMode} onClick={() => setDecision("allowed")}>Allow entry</button><button className="button-secondary" type="button" onClick={() => setDecision("contact_resident")}>Contact resident</button><button className="button-secondary" type="button" onClick={() => setDecision("denied")}>Deny entry</button><button className="button-secondary" type="button" onClick={() => { setResult(emptyResult); setDecision(null); }}>Cancel</button></div>
           </div> : null}
           {result.visit.visit_status === "inside" && !result.resultingStatus ? <button className="button-primary mt-6" type="button" onClick={() => setDecision("checkout")}>Check visitor out</button> : null}
         </section>
@@ -187,7 +197,7 @@ export function ScanPanel() {
             setResult((current) => ({ ...current, error: outcome.error, message: outcome.message, resultingStatus: outcome.error ? null : "left" }));
             return;
           }
-          setResult(await decideQrVisit({ payload: activePayload, decision: chosen, admittedCompanionCount: admittedCompanions, reasonCategory: chosen === "denied" ? denialReason : undefined, confidentialNote: reviewNote }));
+          setResult(await decideQrVisit({ payload: activePayload, decision: chosen, admittedCompanionCount: admittedCompanions, reasonCategory: chosen === "denied" ? denialReason : undefined, confidentialNote: reviewNote, arrivalMode: chosen === "allowed" ? arrivalMode || undefined : undefined }));
         });
       }} />
     </div>

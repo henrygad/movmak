@@ -137,7 +137,7 @@ export default function Home() {
             <div><span>Visitor register</span><strong>Monday, 30 November</strong></div>
             <span className="landing-live-mark"><i /> Live</span>
           </div>
-          <div className="landing-register-columns"><span>Visitor</span><span>Host</span><span>Status</span></div>
+          <div className="landing-register-columns"><span>Visitor</span><span>Resident</span><span>Status</span></div>
           <div className="landing-register-row"><span><strong>Chinedu O.</strong><small>Delivery</small></span><span>Ada N.</span><span className="landing-status-inside">Inside</span></div>
           <div className="landing-register-row"><span><strong>Bola A.</strong><small>Personal visit</small></span><span>Femi K.</span><span className="landing-status-expected">Expected</span></div>
           <div className="landing-register-row"><span><strong>Grace E.</strong><small>Maintenance</small></span><span>Estate office</span><span className="landing-status-left">Left 8:16</span></div>

@@ -11,6 +11,7 @@ import { MemberProfileForm } from "@/components/member-profile-form";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
 import { recoverJoinIntentPath } from "@/lib/auth/join-intent";
 import { markAllNotificationsRead, markNotificationRead } from "./notification-actions";
+import { ResidentPassPanel } from "@/app/app/resident/resident-pass-panel";
 
 export async function ResidentAccessPage() {
   const context = await requireUser();
@@ -63,6 +64,13 @@ export async function ResidentAccessPage() {
       <p className="copy">Invite visitors with your own temporary link or code. Your account does not show visitor lists.</p>
       {profileError || !profile ? <p className="alert-error mt-5" role="alert">Your profile could not be loaded. Refresh this page or ask an administrator for help.</p> : null}
     </section>
+    {profile?.full_name && profile.area_zone && profile.house_number && verification?.location_verified_at
+      ? <ResidentPassPanel
+        residentName={profile.full_name}
+        residentAddress={[profile.house_number, profile.flat_unit, profile.area_zone].filter(Boolean).join(", ")}
+        memberKind={profile.resident_status === "primary" ? "primary" : "member"}
+      />
+      : null}
     <section className="card mt-6" aria-labelledby="resident-notifications-heading">
       <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="eyebrow">Gate updates</p><h2 id="resident-notifications-heading" className="section-heading mt-2">Visitor notifications {unreadNotifications ? <span className="status-badge status-expected align-middle">{unreadNotifications} new</span> : null}</h2></div>{unreadNotifications ? <form action={markAllNotificationsRead}><button className="button-ghost">Mark all read</button></form> : null}</div>
       {notifications?.length ? <ul className="mt-5 grid gap-3">{notifications.map((notification) => <li key={notification.id} className={`rounded-xl border p-4 ${notification.read_at ? "border-slate-200 bg-slate-50" : "border-emerald-200 bg-emerald-50"}`}><div className="flex items-start justify-between gap-3"><div><p className="font-semibold text-slate-900">{notification.message}</p><p className="mt-1 text-xs text-slate-500">{new Date(notification.created_at).toLocaleString("en-NG", { timeZone: context.organization.timezone })}</p></div>{!notification.read_at ? <form action={markNotificationRead}><input type="hidden" name="notificationId" value={notification.id} /><button className="link-button text-xs">Mark read</button></form> : null}</div></li>)}</ul> : <p className="copy">Gate updates will appear here when a visitor arrives.</p>}
@@ -74,7 +82,7 @@ export async function ResidentAccessPage() {
     <section className="card mt-6" aria-labelledby="host-help-heading">
       <p className="eyebrow">How visitor invitations work</p><h2 id="host-help-heading" className="section-heading mt-2">A simple visit from invite to exit</h2>
       <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-6 text-slate-700">
-        <li>Share your temporary invitation link with the visitor.</li>
+        <li>Share your temporary visitor invitation link or verification code.</li>
         <li>Choose the visit reason and the maximum number of companions before sharing the link.</li>
         <li>The visitor opens it and enters their name, phone number, and expected companion count.</li>
         <li>They receive a visit QR to show security at the gate.</li>

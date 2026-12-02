@@ -25,8 +25,10 @@ export function fingerprintVisitInput(input: {
 export function fingerprintGateVisitInput(input: {
   fullName: string; phone: string; purpose: string; companionCount: number;
   hostMembershipId: string; hostCodeAttemptId: number | null; phoneNotProvided: boolean;
+  arrivalMode: "on_foot" | "vehicle";
 }) {
   return `\\x${createHash("sha256").update(JSON.stringify({
+    arrivalMode: input.arrivalMode,
     companionCount: input.companionCount,
     fullName: input.fullName.trim().replace(/\s+/g, " "),
     hostCodeAttemptId: input.hostCodeAttemptId,

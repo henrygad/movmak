@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   createIdempotentVisitQrCredential,
+  fingerprintGateVisitInput,
   fingerprintVisitInput,
   hashIdempotencyKey,
   idempotencyKeyPattern,
@@ -28,5 +29,20 @@ describe("visit idempotency", () => {
     expect(retry).toBe(first);
     expect(changed).not.toBe(first);
     expect(hashIdempotencyKey(key)).toMatch(/^\\x[0-9a-f]{64}$/);
+  });
+
+  it("includes the visitor arrival mode in gate-registration fingerprints", () => {
+    const details = {
+      fullName: "Ada Obi",
+      phone: "+2348031234567",
+      purpose: "Family visit",
+      companionCount: 0,
+      hostMembershipId: "f1b67919-3e34-4c22-9a48-baf2c1e1c96e",
+      hostCodeAttemptId: null,
+      phoneNotProvided: false,
+    };
+
+    expect(fingerprintGateVisitInput({ ...details, arrivalMode: "on_foot" }))
+      .not.toBe(fingerprintGateVisitInput({ ...details, arrivalMode: "vehicle" }));
   });
 });

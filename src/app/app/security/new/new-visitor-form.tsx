@@ -59,6 +59,14 @@ export function NewVisitorForm({ hosts, idempotencyKey }: { hosts: { host_member
             {VISIT_PURPOSES.map((purpose) => <option key={purpose} value={purpose}>{purpose}</option>)}
           </select>
         </label>
+        <fieldset>
+          <legend className="font-semibold">Arrival</legend>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+            <label className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 font-medium"><input type="radio" name="arrivalMode" value="on_foot" required /> On foot</label>
+            <label className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 font-medium"><input type="radio" name="arrivalMode" value="vehicle" required /> In a vehicle</label>
+          </div>
+          <span className="mt-2 block text-xs text-slate-500">Do not record a visitor vehicle plate number.</span>
+        </fieldset>
         <label className="font-semibold">Companions<input className="field font-normal" name="companionCount" type="number" min={0} max={99} defaultValue={0} required /><span className="mt-2 block text-xs font-normal text-slate-500">Do not include the primary visitor.</span></label>
       </div>
       <button className="button-primary mt-7 w-full" disabled={pending}>{pending ? "Checking in…" : "Register and check in"}</button>

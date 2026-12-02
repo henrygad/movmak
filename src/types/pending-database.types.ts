@@ -153,6 +153,10 @@ type PendingFunctions = Omit<
     Args: { p_qr_token_hash: string; p_decision: "allowed" | "denied" | "contact_resident"; p_admitted_companion_count?: number; p_reason_category?: string; p_confidential_note?: string };
     Returns: { decided_visit_id: string; decided_visit_reference: string; resulting_status: "expected" | "inside" | "left" | "denied" }[];
   };
+  decide_visit_by_qr_v2: {
+    Args: { p_qr_token_hash: string; p_decision: "allowed" | "denied" | "contact_resident"; p_admitted_companion_count?: number; p_reason_category?: string; p_confidential_note?: string; p_arrival_mode?: "on_foot" | "vehicle" };
+    Returns: { decided_visit_id: string; decided_visit_reference: string; resulting_status: "expected" | "inside" | "left" | "denied" }[];
+  };
   check_out_visit_v2: {
     Args: { p_visit_id: string };
     Returns: { checked_out_visit_id: string; checked_out_visit_reference: string }[];
@@ -181,6 +185,10 @@ type PendingFunctions = Omit<
     Args: { p_email: string; p_expires_at: string; p_full_name: string; p_token_hash: string };
     Returns: { household_id: string; invitation_id: string }[];
   };
+  create_family_phone_invitation: {
+    Args: { p_expires_at: string; p_full_name: string; p_phone_e164: string; p_token_hash: string };
+    Returns: { household_id: string; invitation_id: string }[];
+  };
   mark_family_invitation_delivery: {
     Args: { p_invitation_id: string; p_provider_code?: string | null; p_status: string };
     Returns: boolean;
@@ -188,6 +196,10 @@ type PendingFunctions = Omit<
   list_my_family_invitations: {
     Args: never;
     Returns: { invitation_id: string; full_name: string; email: string; status: string; expires_at: string; created_at: string }[];
+  };
+  list_my_family_invitations_v2: {
+    Args: never;
+    Returns: { invitation_id: string; full_name: string; phone_e164: string | null; legacy_email: string | null; status: string; expires_at: string; created_at: string }[];
   };
   revoke_family_invitation: { Args: { p_invitation_id: string }; Returns: boolean };
   accept_family_invitation: { Args: { p_token_hash: string }; Returns: string };
@@ -201,6 +213,10 @@ type PendingFunctions = Omit<
   };
   register_gate_visit_idempotent: {
     Args: { p_host_membership_id: string; p_full_name: string; p_phone: string; p_phone_not_provided: boolean; p_purpose: string; p_group_size: number; p_host_code_attempt_id?: number; p_idempotency_key_hash: string; p_input_fingerprint: string };
+    Returns: { registered_visit_id: string; registered_visit_reference: string; replayed: boolean }[];
+  };
+  register_gate_visit_idempotent_v2: {
+    Args: { p_host_membership_id: string; p_full_name: string; p_phone: string; p_phone_not_provided: boolean; p_purpose: string; p_group_size: number; p_host_code_attempt_id?: number; p_idempotency_key_hash: string; p_input_fingerprint: string; p_arrival_mode: "on_foot" | "vehicle" };
     Returns: { registered_visit_id: string; registered_visit_reference: string; replayed: boolean }[];
   };
   get_authorized_visit_detail: {
@@ -254,6 +270,112 @@ type PendingFunctions = Omit<
     Args: { p_address: string; p_occupancy_type: string; p_target_id: string; p_target_type: string };
     Returns: boolean;
   };
+  issue_resident_access_credential: {
+    Args: { p_token_hash: string; p_code_hash: string };
+    Returns: { credential_id: string; expires_at: string }[];
+  };
+  check_my_resident_access_credential: {
+    Args: { p_token_hash: string; p_code_hash: string };
+    Returns: { credential_id: string; expires_at: string }[];
+  };
+  preview_resident_access_by_qr: {
+    Args: { p_token_hash: string };
+    Returns: ResidentAccessPreview[];
+  };
+  preview_resident_access_by_code: {
+    Args: { p_code_hash: string };
+    Returns: ResidentAccessPreview[];
+  };
+  list_organization_gates: {
+    Args: never;
+    Returns: { gate_id: string; gate_name: string; is_active: boolean }[];
+  };
+  manage_organization_gate: {
+    Args: { p_gate_id: string | null; p_name: string; p_is_active?: boolean };
+    Returns: string;
+  };
+  record_resident_access: {
+    Args: { p_credential_id: string; p_direction: "entry" | "exit" | "denied"; p_gate_id: string; p_review_note?: string | null };
+    Returns: { access_event_id: string; recorded_direction: string; recorded_at: string }[];
+  };
+  correct_resident_access_event: {
+    Args: { p_event_id: string; p_corrected_direction: "entry" | "exit"; p_reason: string };
+    Returns: string;
+  };
+  list_resident_access_inventory: {
+    Args: never;
+    Returns: { resident_membership_id: string; resident_name: string; member_kind: string; resident_address: string; recorded_entry_at: string; gate_name: string }[];
+  };
+  list_resident_access_history: {
+    Args: { p_limit?: number };
+    Returns: ResidentAccessHistory[];
+  };
+  save_my_resident_vehicle: {
+    Args: { p_vehicle_id: string | null; p_plate: string; p_make: string; p_model: string; p_color: string; p_vehicle_type: string };
+    Returns: string;
+  };
+  list_my_resident_vehicles: {
+    Args: never;
+    Returns: ResidentVehicle[];
+  };
+  change_my_resident_vehicle_status: {
+    Args: { p_vehicle_id: string; p_status: "inactive" | "sold" | "stolen" };
+    Returns: boolean;
+  };
+  list_resident_vehicle_inventory: {
+    Args: { p_status?: string | null };
+    Returns: ResidentVehicleInventory[];
+  };
+  review_resident_vehicle: {
+    Args: { p_vehicle_id: string; p_decision: "verified" | "rejected"; p_review_note?: string | null };
+    Returns: boolean;
+  };
+};
+
+type ResidentAccessPreview = {
+  credential_id: string;
+  resident_membership_id: string;
+  resident_name: string;
+  member_kind: string;
+  resident_address: string;
+  expires_at: string;
+  last_direction: string | null;
+  last_event_at: string | null;
+  possible_restriction_match: boolean;
+};
+
+type ResidentAccessHistory = {
+  access_event_id: string;
+  resident_membership_id: string;
+  resident_name: string;
+  member_kind: string;
+  resident_address: string;
+  direction: string;
+  gate_name: string;
+  recorded_by_name: string;
+  occurred_at: string;
+  review_note: string | null;
+  possible_restriction_match: boolean;
+  corrects_event_id: string | null;
+};
+
+type ResidentVehicle = {
+  vehicle_id: string;
+  plate_display: string;
+  make: string;
+  model: string;
+  color: string;
+  vehicle_type: string;
+  vehicle_status: string;
+  review_note: string | null;
+  updated_at: string;
+};
+
+type ResidentVehicleInventory = ResidentVehicle & {
+  resident_name: string;
+  resident_address: string;
+  verified_by_name: string | null;
+  verified_at: string | null;
 };
 
 export type DatabaseWithPendingOnboarding = Omit<Database, "public"> & {

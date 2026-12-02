@@ -2,6 +2,18 @@
 
 **Product:** Movmak | **Company:** Zeerol | **Status:** Locked V1 scope; implementation in progress
 
+## Approved V1 resident-access update — 30 November 2026
+
+These rules replace older conflicting resident-access and vehicle-scope text:
+
+- Every approved resident or family member has a personal gate pass. No photo is required. The QR and matching four-digit code rotate every five minutes, contain no personal data, and become unusable immediately after Security records an action with either form.
+- A valid pass proves access to an approved account, not physical identity. Security reviews the displayed name, house/unit, primary/family role, account status, and restriction warning before manually recording **Entering**, **Leaving**, or **Deny**.
+- Resident movements are append-only, attributed to the Security account and gate, and visible only to authorized Security and administrators. Residents cannot see the movement inventory. Corrections preserve the original event and require an audited reason.
+- Repeated directions and possible restriction matches require a Security review note. Suspending a membership invalidates pass use. Four-digit lookups are rate-limited and organization-scoped.
+- Residents register their own vehicles. Security physically verifies each vehicle. Edits require re-verification, and lifecycle states include inactive, sold, and stolen. V1 does not use plates for automatic access.
+- Security does not choose walking/vehicle or record a plate for resident movement. For visitors, Security records only **On foot** or **In a vehicle** when admitting them; no visitor plate number is collected.
+- Business and company occupants, camera integrations, and automatic plate-based vehicle access remain V2 work.
+
 ## Approved V1 updates — 29 November 2026
 
 These approved rules replace any older conflicting text later in this document:
@@ -238,7 +250,7 @@ Organizations can choose to print visitor inventory/records. Provide a print-fri
 - Movmak supports verification/accountability but does not guarantee identity or replace physical security procedures.
 
 ## 13. Explicitly out of scope for V1
-Do not build without owner approval: facial recognition, biometrics, GPS tracking, phone surveillance, AI camera surveillance, hardware access control, badge printing, contractor/delivery/vehicle management, individual companion registration, complex enterprise analytics, or a required native visitor app.
+Do not build without owner approval: facial recognition, biometrics, GPS tracking, phone surveillance, AI camera surveillance, hardware access control, badge printing, contractor/delivery management, automatic vehicle access, individual companion registration, complex enterprise analytics, or a required native visitor app. The approved V1 resident vehicle registry is limited to registration and physical Security verification.
 
 ## 14. Acceptance criteria
 1. Active host shares invitation; expired/used credentials are rejected.
