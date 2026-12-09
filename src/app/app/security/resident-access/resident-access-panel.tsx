@@ -84,7 +84,7 @@ export function ResidentAccessPanel({
           <button className="button-primary mt-6" type="button" disabled={pending || !gates.length} onClick={() => { reset(); setCameraAttempt((value) => value + 1); setCameraEnabled(true); }}>Scan resident QR</button>
         )}
         <form className="mt-6 border-t border-slate-200 pt-5" onSubmit={(event) => { event.preventDefault(); inspect(code, "code"); }}>
-          <label className="text-sm font-semibold">Four-digit resident gate code<input className="field max-w-64 font-mono text-xl tracking-[0.2em]" value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 4))} inputMode="numeric" autoComplete="off" pattern="\d{4}" /></label>
+          <label className="text-sm font-semibold">Four-digit resident gate code<input className="field max-w-64 font-mono text-xl tracking-[0.2em]" value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 4))} inputMode="numeric" autoComplete="off" maxLength={4} /></label>
           <button className="button-secondary mt-3" disabled={pending || code.length !== 4 || !gates.length}>{pending ? "Verifying..." : "Verify code"}</button>
         </form>
       </section>

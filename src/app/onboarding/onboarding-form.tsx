@@ -4,6 +4,7 @@ import { useActionState, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { createOrganization, type OnboardingState } from "./actions";
 import { PhoneVerificationForm } from "@/components/phone-verification-form";
+import { normalizeOrganizationWebsite } from "@/lib/organizations/website";
 
 const initialState: OnboardingState = { error: null };
 
@@ -21,6 +22,14 @@ export function OnboardingForm({ fullName, verifiedPhone }: { fullName: string |
         className="mt-8 space-y-5"
         encType="multipart/form-data"
         onSubmit={(event) => {
+          const websiteInput = formRef.current?.elements.namedItem("website");
+          if (websiteInput instanceof HTMLInputElement && !normalizeOrganizationWebsite(websiteInput.value)) {
+            event.preventDefault();
+            confirmedSubmission.current = false;
+            websiteInput.setCustomValidity("Enter a valid website such as example.com or www.example.com.");
+            websiteInput.reportValidity();
+            return;
+          }
           if (confirmedSubmission.current) {
             confirmedSubmission.current = false;
             return;
@@ -54,7 +63,7 @@ export function OnboardingForm({ fullName, verifiedPhone }: { fullName: string |
             inputMode="url"
             maxLength={2048}
             name="website"
-            pattern="(?:https?://)?(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+(?:[A-Za-z]{2,63}|xn--[A-Za-z0-9-]{2,59})(?:[/][^ ]*)?"
+            onInput={(event) => event.currentTarget.setCustomValidity("")}
             placeholder="example.com"
             spellCheck={false}
             title="Enter a website such as example.com or www.example.com"
