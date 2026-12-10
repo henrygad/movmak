@@ -14,7 +14,7 @@ export default async function HostLocationsPage() {
     <section className="card">
       <p className="eyebrow">Resident approval</p>
       <h1 className="title">Verify resident locations</h1>
-      <p className="copy">Confirm each address in person. Correct inaccurate details before selecting Location Verify.</p>
+      <p className="copy">Confirm each new or changed address in person. Correct inaccurate details before selecting Location Verify. Changed profiles still require administrator reapproval afterward.</p>
     </section>
     <section className="mt-6 grid gap-5">
       {requests.map((request) => <article className="card" key={`${request.verification_target_type}:${request.verification_target_id}`}>

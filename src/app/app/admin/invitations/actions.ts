@@ -44,7 +44,12 @@ export async function updateMembership(_state: MemberActionState, formData: Form
     p_membership_id: membershipId, p_organization_id: context.organization.id,
     p_role: role, p_status: status,
   });
-  if (error) return { error: "The membership could not be updated. You cannot change your own access or remove the last active administrator.", message: null };
+  if (error) {
+    const message = error.message === "resident location must be verified before reapproval"
+      ? "Security must verify the changed resident location before reapproval."
+      : "The membership could not be updated. You cannot change your own access or remove the last active administrator.";
+    return { error: message, message: null };
+  }
   revalidatePath("/app/admin/invitations");
   return { error: null, message: "Membership status updated." };
 }

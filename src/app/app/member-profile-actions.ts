@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/auth/dal";
 import { accountTypeFromMetadata } from "@/lib/auth/signup-flow";
 import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
+import { normalizeContactEmail } from "@/lib/profiles/contact-email";
 
 export type MemberProfileState = { error: string | null; message: string | null };
 
@@ -19,20 +20,27 @@ export async function updateMemberProfile(_state: MemberProfileState, formData: 
   if (role !== "host" && role !== "security") return { error: "This profile cannot be updated here.", message: null };
 
   const fullName = formData.get("fullName")?.toString().trim() ?? "";
+  const contactEmail = normalizeContactEmail(formData.get("contactEmail")?.toString() ?? "");
   const areaZone = formData.get("areaZone")?.toString().trim() ?? "";
   const houseNumber = formData.get("houseNumber")?.toString().trim() ?? "";
   const flatUnit = formData.get("flatUnit")?.toString().trim() ?? "";
   const residentStatus = formData.get("residentStatus")?.toString() ?? "";
   const occupancyType = formData.get("occupancyType")?.toString() ?? "";
   if (fullName.length < 2 || fullName.length > 160) return { error: "Enter your full name.", message: null };
-  if (role === "host" && (areaZone.length < 2 || areaZone.length > 120)) return { error: "Enter your area or zone.", message: null };
-  if (role === "host" && (houseNumber.length < 1 || houseNumber.length > 80)) return { error: "Enter your house number or name.", message: null };
-  if (role === "host" && flatUnit.length > 80) return { error: "The flat or unit is too long.", message: null };
-  if (role === "host" && residentStatus === "household_member") return { error: "Household members must use the family invitation sent by the primary resident.", message: null };
-  if (role === "host" && residentStatus !== "primary") return { error: "Choose a valid resident status.", message: null };
-  if (role === "host" && occupancyType !== "landlord" && occupancyType !== "tenant") return { error: "Choose landlord or tenant.", message: null };
+  if (contactEmail === undefined) return { error: "Enter a valid contact email or leave it blank.", message: null };
 
   const supabase = await createClient<DatabaseWithPendingOnboarding>();
+  const { data: currentProfile, error: currentProfileError } = await supabase.from("user_profiles")
+    .select("resident_status")
+    .eq("user_id", context.user.id)
+    .maybeSingle();
+  if (currentProfileError || !currentProfile) return { error: "Your profile could not be loaded.", message: null };
+  const isHouseholdMember = role === "host" && currentProfile.resident_status === "household_member";
+  if (role === "host" && !isHouseholdMember && (areaZone.length < 2 || areaZone.length > 120)) return { error: "Enter your area or zone.", message: null };
+  if (role === "host" && !isHouseholdMember && (houseNumber.length < 1 || houseNumber.length > 80)) return { error: "Enter your house number or name.", message: null };
+  if (role === "host" && !isHouseholdMember && flatUnit.length > 80) return { error: "The flat or unit is too long.", message: null };
+  if (role === "host" && !isHouseholdMember && residentStatus !== "primary") return { error: "Choose a valid resident status.", message: null };
+  if (role === "host" && !isHouseholdMember && occupancyType !== "landlord" && occupancyType !== "tenant") return { error: "Choose landlord or tenant.", message: null };
   let profilePhotoPath: string | undefined;
   const photo = formData.get("profilePhoto");
   if (role === "security" && photo instanceof File && photo.size > 0) {
@@ -50,13 +58,14 @@ export async function updateMemberProfile(_state: MemberProfileState, formData: 
   const result = role === "host"
     ? await supabase.rpc("update_my_primary_resident_profile", {
       p_full_name: fullName,
+      p_contact_email: contactEmail,
       p_property_status: occupancyType,
       p_area_zone: areaZone,
       p_house_number: houseNumber,
       p_flat_unit: flatUnit || null,
     })
     : await supabase.from("user_profiles")
-      .update({ full_name: fullName, ...(profilePhotoPath ? { profile_photo_path: profilePhotoPath } : {}) })
+      .update({ full_name: fullName, contact_email: contactEmail, ...(profilePhotoPath ? { profile_photo_path: profilePhotoPath } : {}) })
       .eq("user_id", context.user.id)
       .select("user_id")
       .maybeSingle();
@@ -69,7 +78,9 @@ export async function updateMemberProfile(_state: MemberProfileState, formData: 
   return {
     error: null,
     message: role === "host"
-      ? "Profile saved. Security must verify your location before approval."
+      ? isHouseholdMember
+        ? "Personal contact details saved."
+        : "Profile saved. If household details changed, Security and an administrator must approve them again."
       : "Profile saved.",
   };
 }

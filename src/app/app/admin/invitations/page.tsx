@@ -17,7 +17,7 @@ export default async function InvitationsPage() {
   ] = await Promise.all([
     supabase
       .from("organization_memberships")
-      .select("id, user_id, role, status, created_at, location_verified_at, location_verified_by_membership_id, approved_at, approved_by_membership_id")
+      .select("id, user_id, role, status, created_at, location_verified_at, location_verified_by_membership_id, approved_at, approved_by_membership_id, profile_reapproval_required_at")
       .eq("organization_id", context.organization.id)
       .order("created_at"),
     supabase.rpc("list_organization_join_access"),
@@ -140,8 +140,11 @@ export default async function InvitationsPage() {
                 {member.approved_at ? (
                   <p className="mt-1 text-xs text-slate-600">Approved by {memberNames.get(member.approved_by_membership_id ?? "") ?? "an administrator"}.</p>
                 ) : null}
+                {member.profile_reapproval_required_at ? (
+                  <p className="mt-2 text-sm font-semibold text-amber-800">Household details changed. {member.location_verified_at ? "Security verified the new details; administrator reapproval is required." : "Waiting for Security location verification, then administrator reapproval."}</p>
+                ) : null}
               </div>
-              <MemberForm id={member.id} role={member.role} status={member.status} disabled={member.user_id === context.user.id} />
+              <MemberForm id={member.id} role={member.role} status={member.status} disabled={member.user_id === context.user.id} activationBlocked={Boolean(member.profile_reapproval_required_at && !member.location_verified_at)} />
             </article>
           ))}
         </div>

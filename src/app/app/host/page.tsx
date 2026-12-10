@@ -24,17 +24,17 @@ export async function ResidentAccessPage() {
     const recoveryPath = request ? null : recoverJoinIntentPath(context.user.user_metadata);
     if (recoveryPath) redirect(recoveryPath);
     const { data: profile, error: profileError } = await supabase.from("user_profiles")
-      .select("full_name, phone, verified_phone_e164, address, occupancy_type, property_status, resident_status, area_zone, house_number, flat_unit")
+      .select("full_name, contact_email, phone, verified_phone_e164, address, occupancy_type, property_status, resident_status, area_zone, house_number, flat_unit")
       .eq("user_id", context.user.id)
       .maybeSingle();
     return <PendingWorkspace role="host" request={request}>
-      {profileError || !profile ? <p className="alert-error mt-6">Your profile could not be loaded.</p> : <MemberProfileForm role="host" email={context.user.email ?? ""} fullName={profile.full_name} phone={profile.phone} verifiedPhone={profile.verified_phone_e164} address={profile.address} occupancyType={profile.occupancy_type} residentStatus={profile.resident_status} areaZone={profile.area_zone} houseNumber={profile.house_number} flatUnit={profile.flat_unit} />}
+      {profileError || !profile ? <p className="alert-error mt-6">Your profile could not be loaded.</p> : <MemberProfileForm role="host" contactEmail={profile.contact_email} fullName={profile.full_name} phone={profile.phone} verifiedPhone={profile.verified_phone_e164} address={profile.address} occupancyType={profile.occupancy_type} residentStatus={profile.resident_status} areaZone={profile.area_zone} houseNumber={profile.house_number} flatUnit={profile.flat_unit} />}
     </PendingWorkspace>;
   }
   if (context.membership.role !== "host") redirect("/app");
   const serverSecret = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const profilePromise = supabase.from("user_profiles")
-    .select("full_name, phone, verified_phone_e164, address, occupancy_type, property_status, resident_status, area_zone, house_number, flat_unit").eq("user_id", context.user.id).maybeSingle();
+    .select("full_name, contact_email, phone, verified_phone_e164, address, occupancy_type, property_status, resident_status, area_zone, house_number, flat_unit").eq("user_id", context.user.id).maybeSingle();
   const verificationPromise = supabase.from("organization_memberships")
     .select("location_verified_at").eq("id", context.membership.id).maybeSingle();
   const credentialPromise = serverSecret
@@ -78,7 +78,7 @@ export async function ResidentAccessPage() {
     {profile?.full_name && profile.verified_phone_e164 && profile.area_zone && profile.house_number && profile.property_status !== null && verification?.location_verified_at
       ? <CredentialPanel initialState={initialState} />
       : <section className="card mt-6"><p className="eyebrow">Invitation access</p><h2 className="section-heading mt-2">Location verification required</h2><p className="copy">Complete your profile, then ask security to confirm your address in person. Invitations remain locked until verification.</p></section>}
-    {profile ? <MemberProfileForm role="host" email={context.user.email ?? ""} fullName={profile.full_name} phone={profile.phone} verifiedPhone={profile.verified_phone_e164} address={profile.address} occupancyType={profile.occupancy_type} residentStatus={profile.resident_status} areaZone={profile.area_zone} houseNumber={profile.house_number} flatUnit={profile.flat_unit} /> : null}
+    {profile ? <MemberProfileForm role="host" contactEmail={profile.contact_email} fullName={profile.full_name} phone={profile.phone} verifiedPhone={profile.verified_phone_e164} address={profile.address} occupancyType={profile.occupancy_type} residentStatus={profile.resident_status} areaZone={profile.area_zone} houseNumber={profile.house_number} flatUnit={profile.flat_unit} /> : null}
     <section className="card mt-6" aria-labelledby="host-help-heading">
       <p className="eyebrow">How visitor invitations work</p><h2 id="host-help-heading" className="section-heading mt-2">A simple visit from invite to exit</h2>
       <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-6 text-slate-700">

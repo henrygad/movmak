@@ -28,9 +28,9 @@ type OrganizationsWithWebsite = {
 };
 
 type ProfilesWithAddress = {
-  Row: ProfileTable["Row"] & { address: string | null; occupancy_type: string | null; profile_photo_path: string | null; verified_phone_e164: string | null; phone_verified_at: string | null; resident_status: string | null; property_status: string | null; area_zone: string | null; house_number: string | null; flat_unit: string | null };
-  Insert: ProfileTable["Insert"] & { address?: string | null; occupancy_type?: string | null; profile_photo_path?: string | null; verified_phone_e164?: string | null; phone_verified_at?: string | null; resident_status?: string | null; property_status?: string | null; area_zone?: string | null; house_number?: string | null; flat_unit?: string | null };
-  Update: ProfileTable["Update"] & { address?: string | null; occupancy_type?: string | null; profile_photo_path?: string | null; verified_phone_e164?: string | null; phone_verified_at?: string | null; resident_status?: string | null; property_status?: string | null; area_zone?: string | null; house_number?: string | null; flat_unit?: string | null };
+  Row: ProfileTable["Row"] & { contact_email: string | null; address: string | null; occupancy_type: string | null; profile_photo_path: string | null; verified_phone_e164: string | null; phone_verified_at: string | null; resident_status: string | null; property_status: string | null; area_zone: string | null; house_number: string | null; flat_unit: string | null };
+  Insert: ProfileTable["Insert"] & { contact_email?: string | null; address?: string | null; occupancy_type?: string | null; profile_photo_path?: string | null; verified_phone_e164?: string | null; phone_verified_at?: string | null; resident_status?: string | null; property_status?: string | null; area_zone?: string | null; house_number?: string | null; flat_unit?: string | null };
+  Update: ProfileTable["Update"] & { contact_email?: string | null; address?: string | null; occupancy_type?: string | null; profile_photo_path?: string | null; verified_phone_e164?: string | null; phone_verified_at?: string | null; resident_status?: string | null; property_status?: string | null; area_zone?: string | null; house_number?: string | null; flat_unit?: string | null };
   Relationships: ProfileTable["Relationships"];
 };
 
@@ -40,18 +40,21 @@ type MembershipsWithVerification = {
     approved_by_membership_id: string | null;
     location_verified_at: string | null;
     location_verified_by_membership_id: string | null;
+    profile_reapproval_required_at: string | null;
   };
   Insert: MembershipTable["Insert"] & {
     approved_at?: string | null;
     approved_by_membership_id?: string | null;
     location_verified_at?: string | null;
     location_verified_by_membership_id?: string | null;
+    profile_reapproval_required_at?: string | null;
   };
   Update: MembershipTable["Update"] & {
     approved_at?: string | null;
     approved_by_membership_id?: string | null;
     location_verified_at?: string | null;
     location_verified_by_membership_id?: string | null;
+    profile_reapproval_required_at?: string | null;
   };
   Relationships: MembershipTable["Relationships"];
 };
@@ -59,7 +62,7 @@ type MembershipsWithVerification = {
 type PendingFunctions = Omit<
   PublicSchema["Functions"],
   "create_organization_with_admin" | "preview_visit_by_qr" | "get_currently_inside" |
-  "update_organization_settings" | "update_visit_companions"
+  "update_organization_settings" | "update_visit_companions" | "update_my_primary_resident_profile"
 > & {
   create_organization_with_admin: {
     Args: { p_name: string; p_website_url: string; p_timezone?: string };
@@ -174,6 +177,7 @@ type PendingFunctions = Omit<
   update_my_primary_resident_profile: {
     Args: {
       p_area_zone: string;
+      p_contact_email: string | null;
       p_flat_unit?: string | null;
       p_full_name: string;
       p_house_number: string;

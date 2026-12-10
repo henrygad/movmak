@@ -9,7 +9,7 @@ const initial: MemberProfileState = { error: null, message: null };
 
 type MemberProfileFormProps = {
   role: "host" | "security";
-  email: string;
+  contactEmail: string | null;
   fullName: string | null;
   phone: string | null;
   verifiedPhone?: string | null;
@@ -21,13 +21,14 @@ type MemberProfileFormProps = {
   flatUnit?: string | null;
 };
 
-export function MemberProfileForm({ role, email, fullName, phone, verifiedPhone = null, address, occupancyType, residentStatus, areaZone, houseNumber, flatUnit }: MemberProfileFormProps) {
+export function MemberProfileForm({ role, contactEmail, fullName, phone, verifiedPhone = null, address, occupancyType, residentStatus, areaZone, houseNumber, flatUnit }: MemberProfileFormProps) {
   const [state, action, pending] = useActionState(updateMemberProfile, initial);
   const isHost = role === "host";
+  const isHouseholdMember = isHost && residentStatus === "household_member";
   const [confirmOpen, setConfirmOpen] = useState(false);
   const confirmed = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
-  return <><form ref={formRef} action={action} className="card mt-6" encType="multipart/form-data" onSubmit={(event) => {
+  return <><form ref={formRef} action={action} className="card mt-6" onSubmit={(event) => {
     if (confirmed.current) { confirmed.current = false; return; }
     event.preventDefault();
     if (!formRef.current?.reportValidity()) return;
@@ -35,20 +36,16 @@ export function MemberProfileForm({ role, email, fullName, phone, verifiedPhone 
   }}>
     <p className="eyebrow">Your profile</p>
     <h2 className="section-heading mt-2">Required details</h2>
-    <p className="copy">{isHost ? "Security will confirm your location before an administrator can approve your account." : "Your name and phone number are required before approval."}</p>
+    <p className="copy">{isHouseholdMember ? "Your household address is managed by the primary resident." : isHost ? "Changing household or occupancy details pauses access until Security verifies them and an administrator approves you again." : "Your name and phone number are required before approval."}</p>
     {state.error ? <p className="alert-error mt-5" role="alert">{state.error}</p> : null}
     {state.message ? <p className="alert-success mt-5" role="status">{state.message}</p> : null}
     <div className="mt-5 grid gap-4 sm:grid-cols-2">
       <label className="text-sm font-semibold">Full name<input className="field font-normal" name="fullName" defaultValue={fullName ?? ""} minLength={2} maxLength={160} autoComplete="name" required /></label>
-      <label className="text-sm font-semibold">Email<input className="field font-normal" value={email} readOnly disabled /></label>
+      <label className="text-sm font-semibold">Contact email <span className="font-normal text-slate-500">(optional)</span><input className="field font-normal" name="contactEmail" type="email" defaultValue={contactEmail ?? ""} maxLength={320} autoComplete="email" /><span className="mt-2 block text-xs font-normal text-slate-500">For contact only. You will continue signing in with your phone.</span></label>
       <div className="sm:col-span-2"><PhoneVerificationForm verifiedPhone={verifiedPhone} />{!verifiedPhone && phone ? <p className="mt-2 text-xs text-amber-800">Legacy profile number: {phone}. Verify it before approval or Resident invitation access.</p> : null}</div>
-      {isHost ? <>
-        <label className="text-sm font-semibold">Resident status
-          <select className="field font-normal" name="residentStatus" defaultValue={residentStatus ?? "primary"} required>
-            <option value="primary">Primary resident</option><option value="household_member">Household member</option>
-          </select>
-          <span className="mt-2 block text-xs font-normal text-slate-500">Household members must use a valid family invitation.</span>
-        </label>
+      {isHost && !isHouseholdMember ? <>
+        <input name="residentStatus" type="hidden" value="primary" />
+        <label className="text-sm font-semibold">Resident status<input className="field font-normal" value="Primary resident" readOnly disabled /><span className="mt-2 block text-xs font-normal text-slate-500">Family-member status is assigned only through a family invitation.</span></label>
         <label className="text-sm font-semibold">Occupancy
           <select className="field font-normal" name="occupancyType" defaultValue={occupancyType ?? ""} required>
             <option value="" disabled>Select one</option><option value="landlord">Landlord / homeowner</option><option value="tenant">Tenant</option>
@@ -64,7 +61,7 @@ export function MemberProfileForm({ role, email, fullName, phone, verifiedPhone 
   </form><ConfirmDialog
     open={confirmOpen}
     title="Save these profile details?"
-    description={isHost ? "Changing your address or occupancy requires a new in-person Security verification before invitation access continues." : "Your updated name and optional photo will be shown to authorized organization users."}
+    description={isHouseholdMember ? "Only your personal contact details will change. Household details remain controlled by the primary resident." : isHost ? "Changing household or occupancy details pauses access until Security verifies them and an administrator approves you again. Contact email changes do not pause access." : "Your updated name, contact email, and optional photo will be shown only where authorized."}
     confirmLabel="Save profile"
     onClose={() => setConfirmOpen(false)}
     onConfirm={() => { setConfirmOpen(false); confirmed.current = true; formRef.current?.requestSubmit(); }}
