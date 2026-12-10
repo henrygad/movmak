@@ -5,6 +5,7 @@ import { logout } from "@/app/login/actions";
 import { accountTypeFromMetadata, workspacePathForRole } from "@/lib/auth/signup-flow";
 import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
+import { phoneNumbersMatch } from "@/lib/phones/normalize";
 
 export default async function OnboardingPage() {
   const context = await requireUser();
@@ -15,6 +16,13 @@ export default async function OnboardingPage() {
   const supabase = await createClient<DatabaseWithPendingOnboarding>();
   const { data: profile } = await supabase.from("user_profiles")
     .select("full_name, verified_phone_e164").eq("user_id", context.user.id).maybeSingle();
+  const profilePhone = profile?.verified_phone_e164 ?? null;
+  const verifiedPhone = context.user.phone_confirmed_at
+    && context.user.phone
+    && profilePhone
+    && phoneNumbersMatch(context.user.phone, profilePhone)
+    ? profilePhone
+    : null;
 
   return (
     <main className="page-shell">
@@ -22,7 +30,7 @@ export default async function OnboardingPage() {
         <p className="eyebrow">Organization setup</p>
         <h1 id="onboarding-title" className="title">Create your organization</h1>
         <p className="copy">You will become its first administrator. This action is recorded for accountability.</p>
-        <OnboardingForm fullName={profile?.full_name ?? null} verifiedPhone={profile?.verified_phone_e164 ?? null} />
+        <OnboardingForm fullName={profile?.full_name ?? null} verifiedPhone={verifiedPhone} />
         <form action={logout} className="mt-6 text-center"><button className="link-button" type="submit">Sign out</button></form>
       </section>
     </main>

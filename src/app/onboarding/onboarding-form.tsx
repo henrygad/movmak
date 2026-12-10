@@ -20,7 +20,6 @@ export function OnboardingForm({ fullName, verifiedPhone }: { fullName: string |
         ref={formRef}
         action={action}
         className="mt-8 space-y-5"
-        encType="multipart/form-data"
         onSubmit={(event) => {
           const websiteInput = formRef.current?.elements.namedItem("website");
           if (websiteInput instanceof HTMLInputElement && !normalizeOrganizationWebsite(websiteInput.value)) {
