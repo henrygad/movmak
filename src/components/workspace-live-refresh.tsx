@@ -15,6 +15,7 @@ export function WorkspaceLiveRefresh() {
     let refreshTimer: ReturnType<typeof setTimeout> | undefined;
 
     const refresh = () => {
+      window.dispatchEvent(new CustomEvent("movmak:realtime-update"));
       if (refreshTimer) clearTimeout(refreshTimer);
       refreshTimer = setTimeout(() => {
         startTransition(() => router.refresh());
@@ -36,7 +37,9 @@ export function WorkspaceLiveRefresh() {
         },
         refresh,
       )
-      .subscribe();
+      .subscribe((status) => {
+        window.dispatchEvent(new CustomEvent("movmak:realtime-status", { detail: status }));
+      });
 
     const fallbackTimer = setInterval(refreshWhenVisible, FALLBACK_REFRESH_MS);
     window.addEventListener("focus", refresh);

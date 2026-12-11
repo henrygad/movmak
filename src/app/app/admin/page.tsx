@@ -1,32 +1,63 @@
 import Link from "next/link";
+import { AppIcon, type AppIconName } from "@/components/app-icon";
 import { requireActiveMembership } from "@/lib/auth/dal";
+import { loadAdminVisits, type AdminVisit } from "@/lib/admin/visits";
 import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
-import { loadAdminVisits } from "@/lib/admin/visits";
 
-const metricCopy = { expected: "Registered, awaiting arrival", inside: "People currently on site", left: "People checked out" } as const;
+function activityFor(visit: AdminVisit) {
+  if (visit.status === "left") return { text: "Checked out", time: visit.checked_out_at ?? visit.registered_at, icon: "exit" as const, tone: "exit" };
+  if (visit.status === "inside") return { text: "Checked in", time: visit.checked_in_at ?? visit.registered_at, icon: "inside" as const, tone: "entry" };
+  return { text: "Expected at the gate", time: visit.registered_at, icon: "calendar" as const, tone: "expected" };
+}
 
 export default async function AdminAccessPage() {
   const context = await requireActiveMembership(["admin"]);
   const supabase = await createClient<DatabaseWithPendingOnboarding>();
-  const [{ data: metrics, error }, { count: memberCount, error: memberError }, { data: access, error: accessError }, expectedResult] = await Promise.all([
+  const [metricsResult, accessResult, vehiclesResult, reportsResult, gatesResult, securityResult, visitsResult] = await Promise.all([
     supabase.rpc("get_admin_visit_metrics"),
-    supabase.from("organization_memberships").select("id", { count: "exact", head: true }).eq("organization_id", context.organization.id).eq("status", "active"),
     supabase.rpc("list_organization_join_access"),
-    loadAdminVisits({ status: "expected" }),
+    supabase.rpc("list_resident_vehicle_inventory", { p_status: "pending" }),
+    supabase.rpc("list_organization_security_reports", { p_status: null }),
+    supabase.rpc("list_organization_gates"),
+    supabase.from("organization_memberships").select("id", { count: "exact", head: true }).eq("organization_id", context.organization.id).eq("role", "security").eq("status", "active"),
+    loadAdminVisits(),
   ]);
-  if (error || memberError || accessError) throw new Error("Unable to load dashboard overview.");
+  if (metricsResult.error || accessResult.error || vehiclesResult.error || reportsResult.error || gatesResult.error || securityResult.error) throw new Error("Unable to load dashboard overview.");
+
   const counts = { expected: 0, inside: 0, left: 0 };
-  metrics.forEach((metric) => { counts[metric.visit_status] = metric.people_count; });
-  const pendingMembers = access
-    .filter((record) => record.record_type === "request" && record.status === "pending")
-    .map((record) => ({ ...record, role: record.role === "host" ? "resident" : record.role }));
-  const metricCards = [
-    { label: "Expected", count: counts.expected, copy: metricCopy.expected, href: "/app/admin/visits?status=expected", status: "expected" },
-    { label: "Inside", count: counts.inside, copy: metricCopy.inside, href: "/app/admin/visits?status=inside", status: "inside" },
-    { label: "Left", count: counts.left, copy: metricCopy.left, href: "/app/admin/visits?status=left", status: "left" },
-    { label: "Members", count: memberCount ?? 0, copy: `${pendingMembers.length} pending approval`, href: "/app/admin/invitations", status: "active" },
+  metricsResult.data.forEach((metric) => { counts[metric.visit_status] = metric.people_count; });
+  const pendingResidents = accessResult.data.filter((record) => record.record_type === "request" && record.status === "pending" && record.role === "host");
+  const openReports = reportsResult.data.filter((report) => report.status !== "resolved");
+  const activeGates = gatesResult.data.filter((gate) => gate.is_active);
+  const cards: { label: string; value: number; href: string; icon: AppIconName; tone: string }[] = [
+    { label: "Expected", value: counts.expected, href: "/app/admin/visits?status=expected", icon: "calendar", tone: "green" },
+    { label: "Inside", value: counts.inside, href: "/app/admin/visits?status=inside", icon: "inside", tone: "green" },
+    { label: "Left", value: counts.left, href: "/app/admin/visits?status=left", icon: "exit", tone: "neutral" },
+    { label: "Pending approvals", value: pendingResidents.length, href: "/app/admin/invitations", icon: "pending", tone: "amber" },
+  ];
+  const formatTime = (value: string) => new Intl.DateTimeFormat("en-NG", { hour: "numeric", minute: "2-digit", timeZone: context.organization.timezone }).format(new Date(value));
+  const recent = visitsResult.visits
+    .toSorted((a, b) => new Date(activityFor(b).time).getTime() - new Date(activityFor(a).time).getTime())
+    .slice(0, 3);
+  const attention = [
+    { count: pendingResidents.length, label: "residents awaiting approval", href: "/app/admin/invitations", icon: "members" as const, tone: "amber" },
+    { count: vehiclesResult.data.length, label: "vehicles awaiting verification", href: "/app/admin/vehicles", icon: "vehicles" as const, tone: "amber" },
+    { count: openReports.length, label: "open security reports", href: "/app/admin/security-reports", icon: "security-reports" as const, tone: "red" },
   ];
 
-  return <main className="content-shell"><section className="card overflow-hidden"><div className="relative"><p className="eyebrow">Administrator overview</p><h1 className="title">Good to see you</h1><p className="copy">A live view of visitor activity at {context.organization.name}.</p></div><div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{metricCards.map((metric) => <Link className="metric-card transition hover:-translate-y-0.5 hover:border-emerald-300" key={metric.label} href={metric.href}><div className="flex items-center justify-between gap-3"><p className="text-sm font-bold text-slate-700">{metric.label}</p><span className={`status-badge status-${metric.status}`}>{metric.label}</span></div><p className="mt-4 text-4xl font-black tracking-tight text-slate-950">{metric.count}</p><p className="mt-1 text-sm text-slate-500">{metric.copy}</p></Link>)}</div></section><section className="mt-6 grid gap-6 lg:grid-cols-2"><div className="card"><div className="flex items-center justify-between gap-4"><div><p className="eyebrow">Arrivals</p><h2 className="section-heading mt-2">Expected visitors</h2></div><Link className="link-button" href="/app/admin/visits?status=expected">See all</Link></div><div className="mt-5 grid gap-3">{expectedResult.visits.slice(0, 5).map((visit) => <Link className="rounded-xl border border-slate-200 p-4 transition hover:border-emerald-300" href={`/app/admin/visits?query=${encodeURIComponent(visit.visit_reference)}`} key={visit.id}><p className="font-semibold text-slate-950">{visit.visitorName}</p><p className="mt-1 text-sm text-slate-600">{visit.visit_reference} · Visiting {visit.hostName} · {visit.group_size} total</p></Link>)}{!expectedResult.visits.length ? <p className="text-sm text-slate-600">No visitors are currently expected.</p> : null}</div></div><div className="card"><div className="flex items-center justify-between gap-4"><div><p className="eyebrow">Access requests</p><h2 className="section-heading mt-2">Pending members</h2></div><Link className="link-button" href="/app/admin/invitations">Review all</Link></div><div className="mt-5 grid gap-3">{pendingMembers.slice(0, 5).map((request) => <div className="rounded-xl border border-amber-200 bg-amber-50 p-4" key={request.record_id}><p className="font-semibold text-slate-950">{request.display_name}</p><p className="mt-1 text-sm capitalize text-slate-600">{request.role} · awaiting approval</p></div>)}{!pendingMembers.length ? <p className="text-sm text-slate-600">No membership requests are waiting.</p> : null}</div></div></section><section className="mt-6"><div className="mb-4"><h2 className="section-heading">Manage your organization</h2><p className="mt-1 text-sm text-slate-500">Visitor records, accountability and access controls.</p></div><nav className="grid gap-4 sm:grid-cols-2"><Link className="card group transition hover:-translate-y-0.5 hover:border-emerald-300" href="/app/admin/visits"><p className="eyebrow">Operations</p><h3 className="mt-2 text-xl font-bold group-hover:text-emerald-800">Visitor inventory →</h3><p className="mt-2 text-sm leading-6 text-slate-500">Search Expected, Inside and Left visits.</p></Link><Link className="card group transition hover:-translate-y-0.5 hover:border-emerald-300" href="/app/admin/reports"><p className="eyebrow">Reporting</p><h3 className="mt-2 text-xl font-bold group-hover:text-emerald-800">Print reports →</h3><p className="mt-2 text-sm leading-6 text-slate-500">Filter and print visitor records.</p></Link><Link className="card group transition hover:-translate-y-0.5 hover:border-emerald-300" href="/app/admin/audit"><p className="eyebrow">Accountability</p><h3 className="mt-2 text-xl font-bold group-hover:text-emerald-800">Audit history →</h3><p className="mt-2 text-sm leading-6 text-slate-500">Review important recorded actions.</p></Link><Link className="card group transition hover:-translate-y-0.5 hover:border-emerald-300" href="/app/admin/invitations"><p className="eyebrow">Access</p><h3 className="mt-2 text-xl font-bold group-hover:text-emerald-800">Members and invitations →</h3><p className="mt-2 text-sm leading-6 text-slate-500">Control authorized organization users.</p></Link></nav></section></main>;
+  return <main className="content-shell admin-overview">
+    <section className="admin-overview-heading"><div><p className="eyebrow">Administrator workspace</p><h1>Overview</h1><p>Live estate activity at a glance</p></div><span className="admin-updated-note"><i />Updates automatically</span></section>
+    <section className="admin-stat-grid" aria-label="Visitor overview">{cards.map((card, index) => <Link className="admin-stat-card" href={card.href} key={card.label} style={{ animationDelay: `${index * 70}ms` }}><span className="admin-stat-icon" data-tone={card.tone}><AppIcon name={card.icon} size={29} /></span><span><small>{card.label}</small><strong>{card.value}</strong></span></Link>)}</section>
+
+    <section className="admin-dashboard-grid">
+      <article className="admin-glass-panel admin-live-panel"><div className="admin-panel-heading"><h2>Live gate activity</h2><Link href="/app/admin/visits">View all</Link></div><div className="admin-timeline">{recent.map((visit) => { const activity = activityFor(visit); return <Link href={`/app/admin/visits?query=${encodeURIComponent(visit.visit_reference)}`} className="admin-timeline-row" key={visit.id}><i className="admin-timeline-dot" /><span className="admin-activity-icon" data-tone={activity.tone}><AppIcon name={activity.icon} size={22} /></span><span className="admin-activity-copy"><strong>{visit.visitorName}</strong><small>{activity.text} &middot; {visit.visit_reference}</small></span><time>{formatTime(activity.time)}</time></Link>; })}{!recent.length ? <div className="admin-empty"><AppIcon name="gate" size={28} /><p>Gate activity will appear here as it happens.</p></div> : null}</div></article>
+
+      <article className="admin-glass-panel"><div className="admin-panel-heading"><h2>Needs attention</h2></div><div className="admin-attention-list">{attention.map((item) => <Link href={item.href} key={item.label}><span className="admin-attention-icon" data-tone={item.tone}><AppIcon name={item.icon} size={22} /></span><strong>{item.count}</strong><span>{item.label}</span><AppIcon className="admin-row-arrow" name="arrow-right" size={19} /></Link>)}</div></article>
+
+      <article className="admin-glass-panel admin-quick-panel"><div className="admin-panel-heading"><h2>Quick actions</h2></div><div className="admin-quick-actions"><Link href="/app/admin/invitations"><AppIcon name="user-plus" size={29} /><span>Invite member</span></Link><Link href="/app/admin/visits"><AppIcon name="visitors" size={29} /><span>View visitors</span></Link><Link href="/app/admin/reports"><AppIcon name="printer" size={29} /><span>Print report</span></Link></div></article>
+
+      <article className="admin-glass-panel admin-gate-panel"><div className="admin-panel-heading"><h2>Gate status</h2><Link href="/app/admin/resident-access">Manage</Link></div><div className="admin-gate-row"><span><AppIcon name="gate" size={22} /></span><p><strong>{activeGates[0]?.gate_name ?? "No active gate"}</strong><small className={activeGates.length ? "online" : "offline"}>{activeGates.length ? "Online" : "Needs setup"}</small></p></div><div className="admin-gate-row"><span><AppIcon name="security" size={22} /></span><p><strong>Security accounts</strong><small>{securityResult.count ?? 0} active</small></p></div></article>
+    </section>
+  </main>;
 }

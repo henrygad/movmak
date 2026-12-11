@@ -5,7 +5,8 @@ const tools = [
   ["Printable reports", "Filter and print visitor records.", "/app/admin/reports"],
   ["Security reports", "Review concerns submitted by residents.", "/app/admin/security-reports"],
   ["Audit history", "See important actions and who performed them.", "/app/admin/audit"],
-  ["Resident access", "Manage gates, movement records and vehicles.", "/app/admin/resident-access"],
+  ["Resident access", "Manage gates and restricted movement records.", "/app/admin/resident-access"],
+  ["Vehicles", "Review the resident vehicle inventory.", "/app/admin/vehicles"],
   ["Restrictions", "Manage reviewed access warnings.", "/app/admin/restrictions"],
   ["Organization settings", "Update organization identity and operating details.", "/app/admin/settings"],
 ] as const;

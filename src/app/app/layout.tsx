@@ -8,6 +8,7 @@ import { accountTypeFromMetadata, workspacePathForRole } from "@/lib/auth/signup
 import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
 import { WorkspaceLiveRefresh } from "@/components/workspace-live-refresh";
+import { AdminShell } from "@/components/admin-shell";
 
 export default async function ProtectedLayout({ children }: { children: ReactNode }) {
   const context = await requireUser();
@@ -28,12 +29,20 @@ export default async function ProtectedLayout({ children }: { children: ReactNod
       </div>
     );
   }
-  let organizationAddressComplete = true;
   if (context.membership.role === "admin") {
     const supabase = await createClient<DatabaseWithPendingOnboarding>();
-    const { data } = await supabase.from("organizations")
-      .select("physical_address").eq("id", context.organization.id).maybeSingle();
-    organizationAddressComplete = Boolean(data?.physical_address);
+    const [{ data: organization }, { data: profile }] = await Promise.all([
+      supabase.from("organizations").select("physical_address").eq("id", context.organization.id).maybeSingle(),
+      supabase.from("user_profiles").select("full_name").eq("user_id", context.user.id).maybeSingle(),
+    ]);
+    return <>
+      <WorkspaceLiveRefresh />
+      <AdminShell
+        addressComplete={Boolean(organization?.physical_address)}
+        adminName={profile?.full_name || context.user.email || "Administrator"}
+        organizationName={context.organization.name}
+      >{children}</AdminShell>
+    </>;
   }
   return (
     <div className="min-h-screen bg-slate-50">
@@ -45,7 +54,6 @@ export default async function ProtectedLayout({ children }: { children: ReactNod
         </div>
         <div className="mx-auto max-w-6xl px-4 sm:px-8"><AppNavigation role={context.membership.role} /></div>
       </header>
-      {!organizationAddressComplete ? <div className="mx-auto mt-5 w-[calc(100%-2rem)] max-w-6xl rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 sm:w-[calc(100%-4rem)]" role="alert"><strong>Organization address required.</strong> Add it in <Link className="font-bold underline" href="/app/admin/settings">Settings</Link> before new residents can apply. Existing access and gate operations continue.</div> : null}
       {children}
     </div>
   );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MovmakLogo } from "@/components/movmak-logo";
 
 const journey = [
   { time: "8:31 AM", title: "Ada sends an invite", detail: "Delivery - up to 1 companion" },
@@ -13,22 +14,12 @@ const roleRows = [
   ["Administrator", "Manages access and sees the organization-wide visitor history."],
 ];
 
-function Mark() {
-  return (
-    <span className="landing-brand-mark" aria-hidden="true">
-      <span />
-      <span />
-    </span>
-  );
-}
-
 export default function Home() {
   return (
     <main className="landing-page">
       <header className="landing-nav">
         <Link className="landing-wordmark" href="/" aria-label="Movmak home">
-          <Mark />
-          <span>Movmak</span>
+          <MovmakLogo size="medium" />
         </Link>
         <nav className="hidden items-center gap-8 text-sm font-semibold text-stone-600 md:flex" aria-label="Main navigation">
           <a href="#how-it-works">How it works</a>
@@ -184,7 +175,7 @@ export default function Home() {
       </section>
 
       <footer className="landing-footer">
-        <div className="landing-wordmark"><Mark /><span>Movmak</span></div>
+        <div className="landing-wordmark"><MovmakLogo size="medium" /></div>
         <p>A visitor-management system by Zeerol.</p>
         <div><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></div>
       </footer>
