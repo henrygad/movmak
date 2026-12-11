@@ -152,6 +152,14 @@ type PendingFunctions = Omit<
     Args: { p_logo_url: string | null; p_website_url: string; p_address_country: string; p_address_state: string; p_address_lga: string; p_address_street: string; p_address_additional?: string | null };
     Returns: boolean;
   };
+  update_organization_settings_v4: {
+    Args: { p_name: string; p_logo_url: string | null; p_website_url: string; p_address_country: string; p_address_state: string; p_address_lga: string; p_address_street: string; p_address_additional?: string | null };
+    Returns: boolean;
+  };
+  update_my_admin_contact_details: {
+    Args: { p_contact_email: string | null; p_contact_phone: string };
+    Returns: boolean;
+  };
   register_invited_visit_idempotent: {
     Args: {
       p_full_name: string;

@@ -33,16 +33,12 @@ export default async function ProtectedLayout({ children }: { children: ReactNod
   }
   if (context.membership.role === "admin") {
     const supabase = await createClient<DatabaseWithPendingOnboarding>();
-    const [{ data: organization }, { data: profile }] = await Promise.all([
-      supabase.from("organizations").select("physical_address").eq("id", context.organization.id).maybeSingle(),
-      supabase.from("user_profiles").select("full_name").eq("user_id", context.user.id).maybeSingle(),
-    ]);
+    const { data: organization } = await supabase.from("organizations").select("physical_address").eq("id", context.organization.id).maybeSingle();
     return <>
       <ActionToastBridge />
       <WorkspaceLiveRefresh />
       <AdminShell
         addressComplete={Boolean(organization?.physical_address)}
-        adminName={profile?.full_name || context.user.email || "Administrator"}
         organizationName={context.organization.name}
       >{children}</AdminShell>
     </>;

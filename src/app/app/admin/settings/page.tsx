@@ -1,40 +1,12 @@
-import { AlertTriangle, Settings2, ShieldCheck } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { requireActiveMembership } from "@/lib/auth/dal";
-import { createClient } from "@/lib/supabase/server";
-import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
-import { OrganizationSettingsForm } from "./settings-form";
+import Link from "next/link";
+import { Building2, Contact, LogOut } from "lucide-react";
 
-export default async function OrganizationSettingsPage({ searchParams }: { searchParams: Promise<{ logo?: string; address?: string }> }) {
-  const notices = await searchParams;
-  const context = await requireActiveMembership(["admin"]);
-  const supabase = await createClient<DatabaseWithPendingOnboarding>();
-  const { data: organization, error } = await supabase.from("organizations")
-    .select("name, logo_url, website_url, physical_address, address_country, address_state, address_lga, address_street, address_additional").eq("id", context.organization.id).single();
-  if (error) throw new Error("Unable to load organization settings.");
+const sections = [
+  { href: "/app/admin/settings/organization", title: "Organization", copy: "Change the organization name, address, website and logo.", icon: Building2 },
+  { href: "/app/admin/settings/contact", title: "Contact details", copy: "Manage the administrator contact email and phone number.", icon: Contact },
+  { href: "/app/admin/settings/account", title: "Account", copy: "Review the signed-in account or securely sign out.", icon: LogOut },
+];
 
-  const profileComplete = Boolean(organization.logo_url && organization.website_url && organization.physical_address);
-  return <main className="content-shell">
-    <section className="admin-page-heading">
-      <div><p className="eyebrow">Workspace administration</p><h1 className="title">Organization settings</h1><p className="copy">Manage the trusted identity residents, visitors and Security see across Movmak.</p></div>
-      <div className="hidden items-center gap-3 sm:flex"><span className={`status-badge ${profileComplete ? "status-active" : "status-expected"}`}>{profileComplete ? "Profile complete" : "Action required"}</span><span className="admin-heading-icon"><Settings2 className="size-7" /></span></div>
-    </section>
-
-    {notices.logo ? <Alert className="mt-6 border-red-300/35 bg-red-950/35 text-red-100" variant="destructive"><AlertTriangle /><AlertTitle>Logo needs attention</AlertTitle><AlertDescription className="text-red-100/80">Your organization was created, but its logo could not be saved. Upload it again below.</AlertDescription></Alert> : null}
-    {notices.address ? <Alert className="mt-6 border-amber-300/35 bg-amber-950/30 text-amber-100"><AlertTriangle /><AlertTitle>Complete the structured address</AlertTitle><AlertDescription className="text-amber-100/75">The organization exists, but its structured address needs to be saved below.</AlertDescription></Alert> : null}
-    {!organization.physical_address ? <Alert className="mt-6 border-amber-300/35 bg-amber-950/30 text-amber-100"><ShieldCheck /><AlertTitle>Add the physical address</AlertTitle><AlertDescription className="text-amber-100/75">New residents cannot apply until this address is saved. Existing access and gate operations continue normally.</AlertDescription></Alert> : null}
-
-    <OrganizationSettingsForm
-      organizationName={organization.name}
-      logoUrl={organization.logo_url}
-      website={organization.website_url}
-      address={{
-        country: organization.address_country ?? "Nigeria",
-        state: organization.address_state ?? "",
-        lga: organization.address_lga ?? "",
-        street: organization.address_street ?? organization.physical_address ?? "",
-        additional: organization.address_additional ?? "",
-      }}
-    />
-  </main>;
+export default function SettingsPage() {
+  return <main className="content-shell"><section className="admin-page-heading"><div><p className="eyebrow">Workspace administration</p><h1 className="title">Settings</h1><p className="copy">Choose the part of Movmak you want to manage.</p></div></section><section className="mt-6 grid gap-4 md:grid-cols-2">{sections.map((section) => <Link className="admin-glass-panel group p-6 transition hover:-translate-y-0.5 hover:border-emerald-300/50" href={section.href} key={section.title}><section.icon className="size-6 text-emerald-300" /><h2 className="mt-5 text-lg font-bold text-white">{section.title}</h2><p className="mt-2 text-sm leading-6 text-emerald-50/65">{section.copy}</p><span className="mt-5 inline-block text-sm font-semibold text-emerald-300 group-hover:text-emerald-200">Open settings →</span></Link>)}</section></main>;
 }

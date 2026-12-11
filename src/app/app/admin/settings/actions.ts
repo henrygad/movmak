@@ -7,8 +7,10 @@ import { detectOrganizationLogoExtension } from "@/lib/organizations/logo";
 import { formatNigerianOrganizationAddress } from "@/lib/organizations/address";
 import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
+import { normalizePhoneNumber } from "@/lib/phones/normalize";
 
 export type OrganizationSettingsState = { error: string | null; message: string | null };
+export type AdminContactState = OrganizationSettingsState;
 const allowedLogoTypes = new Map([
   ["image/png", "png"],
   ["image/jpeg", "jpg"],
@@ -20,6 +22,7 @@ export async function updateOrganizationSettings(
   formData: FormData,
 ): Promise<OrganizationSettingsState> {
   const context = await requireActiveMembership(["admin"]);
+  const organizationName = formData.get("organizationName")?.toString().trim() ?? "";
   const website = normalizeOrganizationWebsite(formData.get("website")?.toString() ?? "");
   const address = formatNigerianOrganizationAddress({
     country: formData.get("country")?.toString() ?? "",
@@ -28,6 +31,7 @@ export async function updateOrganizationSettings(
     street: formData.get("street")?.toString() ?? "",
     additional: formData.get("additional")?.toString(),
   });
+  if (organizationName.length < 2 || organizationName.length > 160) return { error: "Enter an organization name between 2 and 160 characters.", message: null };
   if (!website) return { error: "Enter a valid organization website, such as example.com.", message: null };
   if (address.error || !address.value) return { error: address.error ?? "Enter the organization's physical address.", message: null };
 
@@ -58,16 +62,38 @@ export async function updateOrganizationSettings(
     logoUrl = `${publicUrl}?v=${Date.now()}`;
   }
 
-  const { error } = await supabase.rpc("update_organization_settings_v3", {
+  const { error } = await supabase.rpc("update_organization_settings_v4", {
     p_address_additional: formData.get("additional")?.toString().trim() || null,
     p_address_country: formData.get("country")?.toString().trim() ?? "",
     p_address_lga: formData.get("lga")?.toString().trim() ?? "",
     p_address_state: formData.get("state")?.toString().trim() ?? "",
     p_address_street: formData.get("street")?.toString().trim() ?? "",
     p_logo_url: logoUrl,
+    p_name: organizationName,
     p_website_url: website,
   });
   if (error) return { error: "Organization settings could not be saved.", message: null };
   revalidatePath("/app", "layout");
   return { error: null, message: "Organization settings updated." };
+}
+
+export async function updateAdministratorContact(
+  _state: AdminContactState,
+  formData: FormData,
+): Promise<AdminContactState> {
+  await requireActiveMembership(["admin"]);
+  const contactEmail = formData.get("contactEmail")?.toString().trim().toLowerCase() ?? "";
+  const normalizedPhone = normalizePhoneNumber(formData.get("contactPhone")?.toString() ?? "");
+  if (contactEmail && (contactEmail.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail))) {
+    return { error: "Enter a valid contact email address.", message: null };
+  }
+  if (!normalizedPhone.ok) return { error: normalizedPhone.error, message: null };
+  const supabase = await createClient<DatabaseWithPendingOnboarding>();
+  const { error } = await supabase.rpc("update_my_admin_contact_details", {
+    p_contact_email: contactEmail || null,
+    p_contact_phone: normalizedPhone.value,
+  });
+  if (error) return { error: "Your contact details could not be saved.", message: null };
+  revalidatePath("/app", "layout");
+  return { error: null, message: "Administrator contact details updated." };
 }

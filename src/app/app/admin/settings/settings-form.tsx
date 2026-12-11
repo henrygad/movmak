@@ -80,6 +80,12 @@ export function OrganizationSettingsForm({ organizationName, logoUrl, website, a
           <CardDescription className="leading-6 text-emerald-50/65">Keep these details accurate. Residents see your identity when joining.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6 pt-1">
+          <div className="space-y-2.5">
+            <Label className="text-sm font-semibold text-emerald-50" htmlFor="organizationName">Organization name</Label>
+            <Input className="h-11 border-white/20 bg-black/15 px-4 text-white placeholder:text-emerald-50/35 focus-visible:border-emerald-300 focus-visible:ring-emerald-300/20" id="organizationName" name="organizationName" defaultValue={organizationName} minLength={2} maxLength={160} required />
+            <p className="text-xs leading-5 text-emerald-50/55">This name appears everywhere your organization is shown in Movmak.</p>
+          </div>
+          <Separator className="bg-white/10" />
           <div className="space-y-4">
             <div><p className="flex items-center gap-2 text-sm font-semibold text-emerald-50"><MapPin className="size-4 text-emerald-300" />Physical address</p><p className="mt-1 text-xs leading-5 text-emerald-50/55">Required before residents can apply. Use the exact operating location.</p></div>
             <div className="grid gap-4 sm:grid-cols-2">

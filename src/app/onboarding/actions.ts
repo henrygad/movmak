@@ -89,13 +89,13 @@ export async function createOrganization(_previousState: OnboardingState, formDa
   let logoUrl: string | null = null;
   if (organizationId && logo instanceof File && logo.size > 0) {
     const extension = allowedLogoTypes.get(logo.type);
-    if (!extension) redirect("/app/admin/settings?logo=upload_failed");
+    if (!extension) redirect("/app/admin/settings/organization?logo=upload_failed");
     const objectPath = `${organizationId}/logo.${extension}`;
     const { error: uploadError } = await supabase.storage.from("organization-logos")
       .upload(objectPath, logo, { cacheControl: "3600", contentType: logo.type, upsert: true });
     if (uploadError) {
       console.error("Onboarding logo upload failed", { message: uploadError.message, name: uploadError.name });
-      redirect("/app/admin/settings?logo=upload_failed");
+      redirect("/app/admin/settings/organization?logo=upload_failed");
     }
     const publicUrl = supabase.storage.from("organization-logos").getPublicUrl(objectPath).data.publicUrl;
     logoUrl = `${publicUrl}?v=${Date.now()}`;
@@ -111,7 +111,7 @@ export async function createOrganization(_previousState: OnboardingState, formDa
   });
   if (settingsError) {
     console.error("Onboarding structured address update failed", { code: settingsError.code, message: settingsError.message });
-    redirect("/app/admin/settings?address=update_failed");
+    redirect("/app/admin/settings/organization?address=update_failed");
   }
 
   redirect("/app");
