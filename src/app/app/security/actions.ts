@@ -65,6 +65,7 @@ export async function decideQrVisit(input: {
   reasonCategory?: string;
   confidentialNote?: string;
   arrivalMode?: VisitorArrivalMode;
+  gateId: string;
 }): Promise<QrProcessResult> {
   const token = parseVisitQrPayload(input.payload);
   if (!token) return { error: "Scan a valid Movmak visit QR.", message: null, visit: null, resultingStatus: null };
@@ -76,13 +77,15 @@ export async function decideQrVisit(input: {
   if (input.decision === "allowed" && input.arrivalMode !== "on_foot" && input.arrivalMode !== "vehicle") {
     return { error: "Choose whether the visitor arrived on foot or in a vehicle.", message: null, visit, resultingStatus: null };
   }
-  const { data, error } = await supabase.rpc("decide_visit_by_qr_v2", {
+  if (!input.gateId) return { error: "Choose the gate where this action is happening.", message: null, visit, resultingStatus: null };
+  const { data, error } = await supabase.rpc("decide_visit_by_qr_v3", {
     p_qr_token_hash: qrTokenHash,
     p_decision: input.decision,
     p_admitted_companion_count: input.admittedCompanionCount,
     p_reason_category: input.reasonCategory,
     p_confidential_note: input.confidentialNote,
     p_arrival_mode: input.arrivalMode,
+    p_gate_id: input.gateId,
   });
   const result = data?.[0];
   if (error || !result) {
@@ -105,9 +108,10 @@ export async function checkInByQr(payload: string): Promise<GateResult> {
   return { error: null, message: `${data[0].checked_in_visit_reference} checked in.` };
 }
 
-export async function checkOutVisit(visitId: string): Promise<GateResult> {
+export async function checkOutVisit(visitId: string, gateId: string): Promise<GateResult> {
+  if (!gateId) return { error: "Choose the exit gate.", message: null };
   const { supabase } = await securityClient();
-  const { data, error } = await supabase.rpc("check_out_visit_v2", { p_visit_id: visitId });
+  const { data, error } = await supabase.rpc("check_out_visit_v3", { p_visit_id: visitId, p_gate_id: gateId });
   if (error || !data?.[0]) return { error: "This visit cannot be checked out. It may already be closed.", message: null };
   revalidatePath("/app/security/inside");
   return { error: null, message: `${data[0].checked_out_visit_reference} checked out.` };
@@ -146,14 +150,17 @@ export async function registerGateVisitor(_state: GateResult, formData: FormData
   if (arrivalMode !== "on_foot" && arrivalMode !== "vehicle") {
     return { error: "Choose whether the visitor arrived on foot or in a vehicle.", message: null };
   }
+  const gateId = formData.get("gateId")?.toString() ?? "";
+  if (!gateId) return { error: "Choose the entry gate.", message: null };
 
   const { supabase } = await securityClient();
-  const { data, error } = await supabase.rpc("register_gate_visit_idempotent_v2", {
+  const { data, error } = await supabase.rpc("register_gate_visit_idempotent_v3", {
     p_full_name: details.fullName.trim(), p_group_size: totalGroupSize(details.companionCount),
     p_host_code_attempt_id: attemptId ?? undefined, p_host_membership_id: hostId,
     p_phone: phone.value, p_phone_not_provided: noPhone,
     p_purpose: details.purpose.trim(),
     p_arrival_mode: arrivalMode,
+    p_gate_id: gateId,
     p_idempotency_key_hash: hashIdempotencyKey(idempotencyKey),
     p_input_fingerprint: fingerprintGateVisitInput({ ...details, phone: phone.value, hostMembershipId: hostId, hostCodeAttemptId: attemptId, phoneNotProvided: noPhone, arrivalMode }),
   });

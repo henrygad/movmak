@@ -9,17 +9,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Textarea } from "@/components/ui/textarea";
+import { NIGERIAN_STATES } from "@/lib/organizations/address";
 import { updateOrganizationSettings } from "./actions";
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 const LOGO_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 
-export function OrganizationSettingsForm({ organizationName, logoUrl, website, physicalAddress }: {
+export function OrganizationSettingsForm({ organizationName, logoUrl, website, address }: {
   organizationName: string;
   logoUrl: string | null;
   website: string | null;
-  physicalAddress: string | null;
+  address: { country: string; state: string; lga: string; street: string; additional: string };
 }) {
   const [state, action, pending] = useActionState(updateOrganizationSettings, { error: null, message: null });
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
@@ -80,10 +80,15 @@ export function OrganizationSettingsForm({ organizationName, logoUrl, website, p
           <CardDescription className="leading-6 text-emerald-50/65">Keep these details accurate. Residents see your identity when joining.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6 pt-1">
-          <div className="space-y-2.5">
-            <Label className="text-sm font-semibold text-emerald-50" htmlFor="physicalAddress"><MapPin className="mr-2 inline size-4 text-emerald-300" />Physical address</Label>
-            <Textarea className="min-h-28 resize-y border-white/20 bg-black/15 px-4 py-3 text-base leading-6 text-white placeholder:text-emerald-50/35 focus-visible:border-emerald-300 focus-visible:ring-emerald-300/20" id="physicalAddress" name="physicalAddress" defaultValue={physicalAddress ?? ""} minLength={5} maxLength={500} autoComplete="street-address" placeholder="Estate or organization address" required />
-            <p className="text-xs leading-5 text-emerald-50/55">Required before a new resident can apply. Address changes do not alter existing gate records.</p>
+          <div className="space-y-4">
+            <div><p className="flex items-center gap-2 text-sm font-semibold text-emerald-50"><MapPin className="size-4 text-emerald-300" />Physical address</p><p className="mt-1 text-xs leading-5 text-emerald-50/55">Required before residents can apply. Use the exact operating location.</p></div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <AddressField id="country" label="Country"><select className="h-11 w-full rounded-lg border border-white/20 bg-black/15 px-3 text-sm text-white outline-none transition focus:border-emerald-300 focus:ring-3 focus:ring-emerald-300/20" id="country" name="country" defaultValue={address.country} required><option className="bg-emerald-950" value="Nigeria">Nigeria</option></select></AddressField>
+              <AddressField id="state" label="State"><select className="h-11 w-full rounded-lg border border-white/20 bg-black/15 px-3 text-sm text-white outline-none transition focus:border-emerald-300 focus:ring-3 focus:ring-emerald-300/20" id="state" name="state" defaultValue={address.state} required><option className="bg-emerald-950" value="" disabled>Choose state</option>{NIGERIAN_STATES.map((stateName) => <option className="bg-emerald-950" key={stateName}>{stateName}</option>)}</select></AddressField>
+              <AddressField id="lga" label="Local Government Area (LGA)"><Input className="h-11 border-white/20 bg-black/15 px-4 text-white placeholder:text-emerald-50/35 focus-visible:border-emerald-300 focus-visible:ring-emerald-300/20" id="lga" name="lga" defaultValue={address.lga} minLength={2} maxLength={100} placeholder="Eti-Osa" required /></AddressField>
+              <AddressField id="street" label="Street address"><Input className="h-11 border-white/20 bg-black/15 px-4 text-white placeholder:text-emerald-50/35 focus-visible:border-emerald-300 focus-visible:ring-emerald-300/20" id="street" name="street" defaultValue={address.street} minLength={3} maxLength={160} placeholder="12 Admiralty Way" required /></AddressField>
+              <div className="sm:col-span-2"><AddressField id="additional" label="Additional address" optional><Input className="h-11 border-white/20 bg-black/15 px-4 text-white placeholder:text-emerald-50/35 focus-visible:border-emerald-300 focus-visible:ring-emerald-300/20" id="additional" name="additional" defaultValue={address.additional} maxLength={160} placeholder="Estate, building, floor, unit or landmark" /></AddressField></div>
+            </div>
           </div>
           <Separator className="bg-white/10" />
           <div className="space-y-2.5">
@@ -109,4 +114,8 @@ export function OrganizationSettingsForm({ organizationName, logoUrl, website, p
       <Button className="h-11 min-w-40 rounded-xl bg-emerald-300 px-5 font-bold text-emerald-950 shadow-lg shadow-black/15 hover:bg-emerald-200" disabled={pending || Boolean(logoError)} size="lg" type="submit">{pending ? <><LoaderCircle className="animate-spin" />Saving changes…</> : <><Save />Save changes</>}</Button>
     </div>
   </form>;
+}
+
+function AddressField({ id, label, optional, children }: { id: string; label: string; optional?: boolean; children: React.ReactNode }) {
+  return <div className="min-w-0 space-y-2"><Label className="text-xs font-semibold text-emerald-50" htmlFor={id}>{label}{optional ? <span className="font-normal text-emerald-50/45">Optional</span> : null}</Label>{children}</div>;
 }

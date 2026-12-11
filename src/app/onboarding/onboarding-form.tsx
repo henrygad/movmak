@@ -3,7 +3,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { useActionState, useEffect, useId, useRef, useState } from "react";
-import { Building2, Check, Globe2, ImageIcon, LoaderCircle, MapPin, Phone, Upload, UserRound } from "lucide-react";
+import { Building2, Globe2, ImageIcon, LoaderCircle, MapPin, Phone, Upload, UserRound } from "lucide-react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { PhoneVerificationForm } from "@/components/phone-verification-form";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -58,13 +58,11 @@ export function OnboardingForm({ fullName, verifiedPhone }: { fullName: string |
 
       <SectionCard icon={<MapPin />} title="Physical address" description="Enter the real location where residents and Security operate.">
         <div className="grid gap-5 sm:grid-cols-2">
-          <div className="sm:col-span-2"><Field id="street" label="Street, building or estate address" help="Include the house number, street, building or estate name."><Input className="h-12" id="street" name="street" minLength={3} maxLength={160} placeholder="12 Admiralty Way" autoComplete="address-line1" required /></Field></div>
-          <div className="sm:col-span-2"><Field id="landmark" label="Landmark or additional directions" optional help="Add a nearby landmark only when it helps Security locate the property."><Input className="h-12" id="landmark" name="landmark" maxLength={120} placeholder="Near the second roundabout" autoComplete="address-line2" /></Field></div>
-          <Field id="area" label="Area, district or estate"><Input className="h-12" id="area" name="area" minLength={2} maxLength={100} placeholder="Lekki Phase 1" autoComplete="address-level3" required /></Field>
-          <Field id="city" label="City or town"><Input className="h-12" id="city" name="city" minLength={2} maxLength={100} placeholder="Lagos" autoComplete="address-level2" required /></Field>
+          <Field id="country" label="Country"><select className="h-12 w-full rounded-lg border border-input bg-transparent px-3 text-sm outline-none transition focus:border-ring focus:ring-3 focus:ring-ring/20" id="country" name="country" autoComplete="country-name" defaultValue="Nigeria" required><option value="Nigeria">Nigeria</option></select></Field>
           <Field id="state" label="State"><select className="h-12 w-full rounded-lg border border-input bg-transparent px-3 text-sm outline-none transition focus:border-ring focus:ring-3 focus:ring-ring/20" id="state" name="state" autoComplete="address-level1" defaultValue="" required><option value="" disabled>Choose state</option>{NIGERIAN_STATES.map((stateName) => <option key={stateName}>{stateName}</option>)}</select></Field>
-          <Field id="postalCode" label="Postal code" optional help="Nigerian postal codes contain six digits."><Input className="h-12" id="postalCode" name="postalCode" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} placeholder="106104" autoComplete="postal-code" /></Field>
-          <div className="sm:col-span-2"><Label className="mb-2.5 text-sm font-semibold" htmlFor="country">Country</Label><div id="country" className="flex h-12 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 text-sm font-medium text-slate-700"><Check className="size-4 text-emerald-700" />Nigeria</div></div>
+          <Field id="lga" label="Local Government Area (LGA)"><Input className="h-12" id="lga" name="lga" minLength={2} maxLength={100} placeholder="Eti-Osa" autoComplete="address-level2" required /></Field>
+          <Field id="street" label="Street address"><Input className="h-12" id="street" name="street" minLength={3} maxLength={160} placeholder="12 Admiralty Way" autoComplete="address-line1" required /></Field>
+          <div className="sm:col-span-2"><Field id="additional" label="Additional address" optional help="Add the estate, building, floor, unit or nearby landmark."><Input className="h-12" id="additional" name="additional" maxLength={160} placeholder="Palm Grove Estate, Block B" autoComplete="address-line2" /></Field></div>
         </div>
       </SectionCard>
 

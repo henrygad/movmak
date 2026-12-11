@@ -5,6 +5,7 @@ type OrganizationTable = PublicSchema["Tables"]["organizations"];
 type ProfileTable = PublicSchema["Tables"]["user_profiles"];
 type MembershipTable = PublicSchema["Tables"]["organization_memberships"];
 type InvitationTable = PublicSchema["Tables"]["invitation_credentials"];
+type VisitTable = PublicSchema["Tables"]["visits"];
 
 type InvitationsWithAuthorization = {
   Row: InvitationTable["Row"] & { purpose: string | null; max_companion_count: number | null; invitation_kind: string };
@@ -20,11 +21,25 @@ type ResidentNotificationsTable = {
   Relationships: [];
 };
 
+type OrganizationGatesTable = {
+  Row: { id: string; organization_id: string; name: string; is_active: boolean; created_at: string; updated_at: string };
+  Insert: { id?: string; organization_id: string; name: string; is_active?: boolean; created_at?: string; updated_at?: string };
+  Update: { name?: string; is_active?: boolean; updated_at?: string };
+  Relationships: [];
+};
+
 type OrganizationsWithWebsite = {
-  Row: OrganizationTable["Row"] & { website_url: string | null; physical_address: string | null };
-  Insert: OrganizationTable["Insert"] & { website_url?: string | null; physical_address?: string | null };
-  Update: OrganizationTable["Update"] & { website_url?: string | null; physical_address?: string | null };
+  Row: OrganizationTable["Row"] & { website_url: string | null; physical_address: string | null; address_country: string | null; address_state: string | null; address_lga: string | null; address_street: string | null; address_additional: string | null };
+  Insert: OrganizationTable["Insert"] & { website_url?: string | null; physical_address?: string | null; address_country?: string | null; address_state?: string | null; address_lga?: string | null; address_street?: string | null; address_additional?: string | null };
+  Update: OrganizationTable["Update"] & { website_url?: string | null; physical_address?: string | null; address_country?: string | null; address_state?: string | null; address_lga?: string | null; address_street?: string | null; address_additional?: string | null };
   Relationships: OrganizationTable["Relationships"];
+};
+
+type VisitsWithGates = {
+  Row: VisitTable["Row"] & { check_in_gate_id: string | null; check_out_gate_id: string | null };
+  Insert: VisitTable["Insert"] & { check_in_gate_id?: string | null; check_out_gate_id?: string | null };
+  Update: VisitTable["Update"] & { check_in_gate_id?: string | null; check_out_gate_id?: string | null };
+  Relationships: VisitTable["Relationships"];
 };
 
 type ProfilesWithAddress = {
@@ -110,6 +125,17 @@ type PendingFunctions = Omit<
       admitted_companion_count: number | null;
     }[];
   };
+  get_currently_inside_v2: {
+    Args: never;
+    Returns: {
+      checked_in_at: string; group_size: number; host_address: string | null;
+      host_name: string; host_phone: string | null; purpose: string; visit_id: string;
+      visit_reference: string; visitor_name: string;
+      authorization_source: "legacy" | "public_link" | "resident_direct" | "security_gate";
+      authorized_companion_count: number; declared_companion_count: number;
+      admitted_companion_count: number | null; check_in_gate_name: string | null;
+    }[];
+  };
   update_visit_companions: {
     Args: { p_companion_count: number; p_visit_id: string };
     Returns: number;
@@ -120,6 +146,10 @@ type PendingFunctions = Omit<
   };
   update_organization_settings_v2: {
     Args: { p_logo_url: string | null; p_physical_address: string; p_website_url: string };
+    Returns: boolean;
+  };
+  update_organization_settings_v3: {
+    Args: { p_logo_url: string | null; p_website_url: string; p_address_country: string; p_address_state: string; p_address_lga: string; p_address_street: string; p_address_additional?: string | null };
     Returns: boolean;
   };
   register_invited_visit_idempotent: {
@@ -160,8 +190,16 @@ type PendingFunctions = Omit<
     Args: { p_qr_token_hash: string; p_decision: "allowed" | "denied" | "contact_resident"; p_admitted_companion_count?: number; p_reason_category?: string; p_confidential_note?: string; p_arrival_mode?: "on_foot" | "vehicle" };
     Returns: { decided_visit_id: string; decided_visit_reference: string; resulting_status: "expected" | "inside" | "left" | "denied" }[];
   };
+  decide_visit_by_qr_v3: {
+    Args: { p_qr_token_hash: string; p_decision: "allowed" | "denied" | "contact_resident"; p_admitted_companion_count?: number; p_reason_category?: string; p_confidential_note?: string; p_arrival_mode?: "on_foot" | "vehicle"; p_gate_id: string };
+    Returns: { decided_visit_id: string; decided_visit_reference: string; resulting_status: "expected" | "inside" | "left" | "denied" }[];
+  };
   check_out_visit_v2: {
     Args: { p_visit_id: string };
+    Returns: { checked_out_visit_id: string; checked_out_visit_reference: string }[];
+  };
+  check_out_visit_v3: {
+    Args: { p_visit_id: string; p_gate_id: string };
     Returns: { checked_out_visit_id: string; checked_out_visit_reference: string }[];
   };
   list_access_restrictions: {
@@ -231,6 +269,10 @@ type PendingFunctions = Omit<
     Args: { p_host_membership_id: string; p_full_name: string; p_phone: string; p_phone_not_provided: boolean; p_purpose: string; p_group_size: number; p_host_code_attempt_id?: number; p_idempotency_key_hash: string; p_input_fingerprint: string; p_arrival_mode: "on_foot" | "vehicle" };
     Returns: { registered_visit_id: string; registered_visit_reference: string; replayed: boolean }[];
   };
+  register_gate_visit_idempotent_v3: {
+    Args: { p_host_membership_id: string; p_full_name: string; p_phone: string; p_phone_not_provided: boolean; p_purpose: string; p_group_size: number; p_host_code_attempt_id?: number; p_idempotency_key_hash: string; p_input_fingerprint: string; p_arrival_mode: "on_foot" | "vehicle"; p_gate_id: string };
+    Returns: { registered_visit_id: string; registered_visit_reference: string; replayed: boolean }[];
+  };
   get_authorized_visit_detail: {
     Args: { p_visit_id: string };
     Returns: {
@@ -242,6 +284,19 @@ type PendingFunctions = Omit<
       purpose: string; registered_at: string; visit_id: string;
       visit_reference: string; visit_status: PublicSchema["Enums"]["visit_status"];
       visitor_name: string; visitor_phone: string | null;
+    }[];
+  };
+  get_authorized_visit_detail_v2: {
+    Args: { p_visit_id: string };
+    Returns: {
+      checked_in_at: string | null; checked_in_by_name: string | null;
+      checked_out_at: string | null; checked_out_by_name: string | null;
+      entry_method: PublicSchema["Enums"]["visit_entry_method"]; group_size: number;
+      host_address: string | null; host_name: string; host_occupancy_type: string | null;
+      host_phone: string | null; purpose: string; registered_at: string; visit_id: string;
+      visit_reference: string; visit_status: PublicSchema["Enums"]["visit_status"];
+      visitor_name: string; visitor_phone: string | null;
+      check_in_gate_name: string | null; check_out_gate_name: string | null;
     }[];
   };
   get_pending_member_review_details: {
@@ -388,12 +443,14 @@ type ResidentVehicleInventory = ResidentVehicle & {
 
 export type DatabaseWithPendingOnboarding = Omit<Database, "public"> & {
   public: Omit<PublicSchema, "Tables" | "Functions"> & {
-    Tables: Omit<PublicSchema["Tables"], "organizations" | "organization_memberships" | "user_profiles" | "invitation_credentials"> & {
+    Tables: Omit<PublicSchema["Tables"], "organizations" | "organization_memberships" | "user_profiles" | "invitation_credentials" | "visits"> & {
       organizations: OrganizationsWithWebsite;
       organization_memberships: MembershipsWithVerification;
       user_profiles: ProfilesWithAddress;
       invitation_credentials: InvitationsWithAuthorization;
+      visits: VisitsWithGates;
       resident_notifications: ResidentNotificationsTable;
+      organization_gates: OrganizationGatesTable;
     };
     Functions: PendingFunctions;
   };

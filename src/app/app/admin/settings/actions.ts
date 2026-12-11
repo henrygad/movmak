@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireActiveMembership } from "@/lib/auth/dal";
 import { normalizeOrganizationWebsite } from "@/lib/organizations/website";
 import { detectOrganizationLogoExtension } from "@/lib/organizations/logo";
+import { formatNigerianOrganizationAddress } from "@/lib/organizations/address";
 import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
 
@@ -20,9 +21,15 @@ export async function updateOrganizationSettings(
 ): Promise<OrganizationSettingsState> {
   const context = await requireActiveMembership(["admin"]);
   const website = normalizeOrganizationWebsite(formData.get("website")?.toString() ?? "");
-  const physicalAddress = formData.get("physicalAddress")?.toString().trim() ?? "";
+  const address = formatNigerianOrganizationAddress({
+    country: formData.get("country")?.toString() ?? "",
+    state: formData.get("state")?.toString() ?? "",
+    lga: formData.get("lga")?.toString() ?? "",
+    street: formData.get("street")?.toString() ?? "",
+    additional: formData.get("additional")?.toString(),
+  });
   if (!website) return { error: "Enter a valid organization website, such as example.com.", message: null };
-  if (physicalAddress.length < 5 || physicalAddress.length > 500) return { error: "Enter the organization's physical address.", message: null };
+  if (address.error || !address.value) return { error: address.error ?? "Enter the organization's physical address.", message: null };
 
   const supabase = await createClient<DatabaseWithPendingOnboarding>();
   const { data: organization, error: organizationError } = await supabase.from("organizations")
@@ -51,9 +58,13 @@ export async function updateOrganizationSettings(
     logoUrl = `${publicUrl}?v=${Date.now()}`;
   }
 
-  const { error } = await supabase.rpc("update_organization_settings_v2", {
+  const { error } = await supabase.rpc("update_organization_settings_v3", {
+    p_address_additional: formData.get("additional")?.toString().trim() || null,
+    p_address_country: formData.get("country")?.toString().trim() ?? "",
+    p_address_lga: formData.get("lga")?.toString().trim() ?? "",
+    p_address_state: formData.get("state")?.toString().trim() ?? "",
+    p_address_street: formData.get("street")?.toString().trim() ?? "",
     p_logo_url: logoUrl,
-    p_physical_address: physicalAddress,
     p_website_url: website,
   });
   if (error) return { error: "Organization settings could not be saved.", message: null };

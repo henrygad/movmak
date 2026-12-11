@@ -22,7 +22,7 @@ const emptyResult: QrProcessResult = {
   resultingStatus: null,
 };
 
-export function ScanPanel() {
+export function ScanPanel({ gates }: { gates: { gate_id: string; gate_name: string; is_active: boolean }[] }) {
   const [cameraEnabled, setCameraEnabled] = useState(false);
   const [cameraAttempt, setCameraAttempt] = useState(0);
   const [manualValue, setManualValue] = useState("");
@@ -35,6 +35,7 @@ export function ScanPanel() {
   const [denialReason, setDenialReason] = useState("resident_unavailable");
   const [reviewNote, setReviewNote] = useState("");
   const [arrivalMode, setArrivalMode] = useState<VisitorArrivalMode | "">("");
+  const [gateId, setGateId] = useState(gates[0]?.gate_id ?? "");
   const [pending, startTransition] = useTransition();
   const scanLocked = useRef(false);
 
@@ -170,6 +171,13 @@ export function ScanPanel() {
             <div><dt className="text-sm text-slate-500">Status</dt><dd className="uppercase">{result.resultingStatus ?? result.visit.visit_status}</dd></div>
           </dl>
           {result.visit.possible_restriction_match ? <p className="alert-error mt-5" role="alert">Possible access-restriction match. Review carefully. This is a warning, not an identity confirmation. Add a review note before allowing entry.</p> : null}
+          <label className="mt-5 block text-sm font-semibold">Gate
+            <select className="field font-normal" value={gateId} onChange={(event) => setGateId(event.target.value)} required>
+              <option value="" disabled>Select the gate</option>
+              {gates.map((gate) => <option key={gate.gate_id} value={gate.gate_id}>{gate.gate_name}</option>)}
+            </select>
+            <span className="mt-1 block text-xs font-normal text-slate-500">This gate will be saved on the visitor record.</span>
+          </label>
           {result.visit.visit_status === "expected" && !result.resultingStatus ? <div className="mt-6 grid gap-4">
             <label className="text-sm font-semibold">Companions admitted<input className="field font-normal" type="number" min={0} max={result.visit.authorized_companion_count} value={admittedCompanions} onChange={(event) => setAdmittedCompanions(Number(event.target.value))} /><span className="mt-1 block text-xs font-normal text-slate-500">You may admit fewer people, but never more than the resident authorized.</span></label>
             <fieldset>
@@ -193,11 +201,11 @@ export function ScanPanel() {
         if (!chosen || !activePayload || !result.visit) return;
         startTransition(async () => {
           if (chosen === "checkout") {
-            const outcome = await checkOutVisit(result.visit?.visit_id ?? "");
+            const outcome = await checkOutVisit(result.visit?.visit_id ?? "", gateId);
             setResult((current) => ({ ...current, error: outcome.error, message: outcome.message, resultingStatus: outcome.error ? null : "left" }));
             return;
           }
-          setResult(await decideQrVisit({ payload: activePayload, decision: chosen, admittedCompanionCount: admittedCompanions, reasonCategory: chosen === "denied" ? denialReason : undefined, confidentialNote: reviewNote, arrivalMode: chosen === "allowed" ? arrivalMode || undefined : undefined }));
+          setResult(await decideQrVisit({ payload: activePayload, decision: chosen, admittedCompanionCount: admittedCompanions, reasonCategory: chosen === "denied" ? denialReason : undefined, confidentialNote: reviewNote, arrivalMode: chosen === "allowed" ? arrivalMode || undefined : undefined, gateId }));
         });
       }} />
     </div>

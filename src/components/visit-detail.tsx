@@ -15,6 +15,8 @@ type VisitDetailRecord = {
   visit_status: string;
   visitor_name: string;
   visitor_phone: string | null;
+  check_in_gate_name: string | null;
+  check_out_gate_name: string | null;
 };
 
 export function VisitDetail({ visit, timezone }: { visit: VisitDetailRecord; timezone: string }) {
@@ -44,8 +46,10 @@ export function VisitDetail({ visit, timezone }: { visit: VisitDetailRecord; tim
         <Detail label="Registered" value={format(visit.registered_at)} />
         <Detail label="Checked in" value={format(visit.checked_in_at)} />
         <Detail label="Checked in by" value={visit.checked_in_by_name ?? "Not recorded"} />
+        <Detail label="Entry gate" value={visit.check_in_gate_name ?? "Not recorded"} />
         <Detail label="Checked out" value={format(visit.checked_out_at)} />
         <Detail label="Checked out by" value={visit.checked_out_by_name ?? "Not recorded"} />
+        <Detail label="Exit gate" value={visit.check_out_gate_name ?? "Not recorded"} />
       </dl>
     </section>
   );

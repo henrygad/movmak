@@ -67,7 +67,7 @@ export function PhoneVerificationForm({ verifiedPhone }: { verifiedPhone: string
 
   return <section className="rounded-xl border border-slate-200 bg-slate-50 p-4">
     <p className="text-sm font-bold text-slate-900">Verified phone</p>
-    <p className="mt-1 text-xs text-slate-600">Supabase Auth verifies the code. Movmak stores only the verified number and timestamp.</p>
+    <p className="mt-1 text-xs text-slate-600">We will send a secure verification code to this number.</p>
     <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto]">
       <input className="field mt-0" value={phone} onChange={(event) => { setPhone(event.target.value); setCodeSent(false); setError(null); }} inputMode="tel" autoComplete="tel" placeholder="0803 123 4567" disabled={busy} />
       <button className="button-secondary" type="button" onClick={sendCode} disabled={busy || (codeSent && secondsUntilResend > 0)}>{busy ? "Please wait…" : codeSent && secondsUntilResend > 0 ? `Resend in ${secondsUntilResend}s` : verifiedPhone ? "Change phone" : codeSent ? "Resend code" : "Send code"}</button>

@@ -7,7 +7,7 @@ import { VISIT_PURPOSES } from "@/lib/visits/validation";
 const initial: GateResult = { error: null, message: null };
 const noVerification: HostVerification = { error: null, hostMembershipId: null, hostName: null, attemptId: null };
 
-export function NewVisitorForm({ hosts, idempotencyKey }: { hosts: { host_membership_id: string; host_name: string }[]; idempotencyKey: string }) {
+export function NewVisitorForm({ hosts, gates, idempotencyKey }: { hosts: { host_membership_id: string; host_name: string }[]; gates: { gate_id: string; gate_name: string }[]; idempotencyKey: string }) {
   const [state, action, pending] = useActionState(registerGateVisitor, initial);
   const [verification, setVerification] = useState(noVerification);
   const [code, setCode] = useState("");
@@ -40,6 +40,7 @@ export function NewVisitorForm({ hosts, idempotencyKey }: { hosts: { host_member
       {state.error ? <p className="alert-error mt-5" role="alert">{state.error}</p> : null}
       {state.message ? <p className="alert-success mt-5" role="status">{state.message}</p> : null}
       <div className="mt-6 grid gap-5">
+        <label className="font-semibold">Entry gate<select className="field font-normal" name="gateId" required defaultValue={gates[0]?.gate_id ?? ""}><option value="" disabled>Select gate</option>{gates.map((gate) => <option key={gate.gate_id} value={gate.gate_id}>{gate.gate_name}</option>)}</select></label>
         <label className="font-semibold">Full name<input className="field font-normal" name="fullName" required minLength={2} maxLength={160} /></label>
         <label className="font-semibold">Phone number<input className="field font-normal" name="phone" disabled={noPhone} required={!noPhone} /></label>
         <label className="flex items-center gap-3 font-medium"><input type="checkbox" name="phoneNotProvided" checked={noPhone} onChange={(event) => setNoPhone(event.target.checked)} /> Phone not provided</label>

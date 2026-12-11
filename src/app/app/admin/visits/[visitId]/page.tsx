@@ -9,7 +9,7 @@ export default async function AdminVisitDetailPage({ params }: { params: Promise
   const { visitId } = await params;
   const context = await requireActiveMembership(["admin"]);
   const supabase = await createClient<DatabaseWithPendingOnboarding>();
-  const { data, error } = await supabase.rpc("get_authorized_visit_detail", { p_visit_id: visitId });
+  const { data, error } = await supabase.rpc("get_authorized_visit_detail_v2", { p_visit_id: visitId });
   if (error) throw new Error("Unable to load this visit.");
   const visit = data[0];
   if (!visit) notFound();

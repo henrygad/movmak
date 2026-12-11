@@ -649,21 +649,23 @@ body {
   position: fixed;
   z-index: 40;
   inset: 0 auto 0 0;
-  width: 250px;
+  width: 228px;
   border-right: 1px solid rgb(203 255 228 / 19%);
   background: linear-gradient(180deg, rgb(3 43 34 / 95%), rgb(3 37 29 / 91%));
   box-shadow: 16px 0 44px rgb(0 15 11 / 14%);
   backdrop-filter: blur(24px);
+  overflow-x: hidden;
   overflow-y: auto;
 }
 
-.admin-wordmark { display: flex; height: 82px; align-items: center; gap: .8rem; border-bottom: 1px solid rgb(203 255 228 / 12%); padding-inline: 24px; font-size: 1.55rem; letter-spacing: -.04em; }
-.admin-nav { display: grid; gap: 6px; padding: 28px 13px; }
-.admin-nav-link { display: flex; min-height: 49px; align-items: center; gap: 14px; border: 1px solid transparent; border-radius: 12px; padding: 0 16px; color: #e5f3ed; font-size: .91rem; font-weight: 650; transition: background 180ms ease, border-color 180ms ease, transform 180ms ease, color 180ms ease; }
+.admin-wordmark { display: flex; height: 70px; align-items: center; gap: .7rem; border-bottom: 1px solid rgb(203 255 228 / 12%); padding-inline: 18px; font-size: 1.35rem; letter-spacing: -.04em; }
+.admin-nav { display: grid; gap: 3px; padding: 16px 10px 24px; }
+.admin-nav-link { display: flex; min-width: 0; min-height: 43px; align-items: center; gap: 11px; overflow: hidden; border: 1px solid transparent; border-radius: 10px; padding: 0 12px; color: #e5f3ed; font-size: .82rem; font-weight: 650; white-space: nowrap; transition: background 180ms ease, border-color 180ms ease, transform 180ms ease, color 180ms ease; }
+.admin-nav-link span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .admin-nav-link:hover { border-color: rgb(147 255 199 / 20%); background: rgb(99 255 172 / 8%); transform: translateX(2px); }
 .admin-nav-link[data-active] { border-color: #3dea8c; background: linear-gradient(105deg, rgb(47 203 113 / 29%), rgb(43 183 106 / 14%)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%), 0 10px 26px rgb(0 20 13 / 15%); color: white; }
 .admin-nav-link[data-active] svg { color: #6bffae; filter: drop-shadow(0 0 8px rgb(55 242 137 / 28%)); }
-.admin-workspace { min-width: 0; min-height: 100vh; margin-left: 250px; overflow-x: clip; padding-bottom: 28px; }
+.admin-workspace { min-width: 0; min-height: 100vh; margin-left: 228px; overflow-x: clip; padding-bottom: 28px; }
 .admin-topbar { position: sticky; z-index: 35; top: 0; display: flex; min-height: 82px; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid rgb(203 255 228 / 17%); background: rgb(3 42 32 / 75%); padding: 14px 28px; backdrop-filter: blur(24px); }
 .admin-org-switcher { display: flex; min-width: 280px; min-height: 48px; align-items: center; gap: 12px; border: 1px solid rgb(206 255 231 / 55%); border-radius: 13px; background: rgb(9 55 43 / 45%); padding: 0 16px; font-weight: 700; box-shadow: inset 0 1px 0 rgb(255 255 255 / 5%); }
 .admin-org-switcher span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -801,9 +803,9 @@ body {
 @keyframes admin-shimmer { to { transform: translateX(100%); } }
 
 @media (max-width: 1180px) {
-  .admin-sidebar { width: 218px; }
-  .admin-workspace { margin-left: 218px; }
-  .admin-nav-link { gap: 11px; padding-inline: 13px; font-size: .84rem; }
+  .admin-sidebar { width: 204px; }
+  .admin-workspace { margin-left: 204px; }
+  .admin-nav-link { gap: 9px; padding-inline: 10px; font-size: .76rem; }
   .admin-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .admin-account-name { display: none; }
   .admin-dashboard-grid { grid-template-columns: 1fr; }
@@ -818,8 +820,8 @@ body {
 @media (max-width: 860px) {
   .admin-sidebar { position: static; width: auto; border-right: 0; }
   .admin-wordmark { height: 68px; border-bottom: 0; }
-  .admin-nav { display: flex; overflow-x: auto; border-top: 1px solid rgb(203 255 228 / 12%); border-bottom: 1px solid rgb(203 255 228 / 15%); padding: 8px 12px; scrollbar-width: none; }
-  .admin-nav-link { min-height: 43px; flex: 0 0 auto; }
+  .admin-nav { display: grid; overflow: hidden; border-top: 1px solid rgb(203 255 228 / 12%); border-bottom: 1px solid rgb(203 255 228 / 15%); grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 8px 12px; }
+  .admin-nav-link { min-height: 41px; font-size: .76rem; }
   .admin-workspace { margin-left: 0; }
   .admin-topbar { top: 0; min-height: 68px; padding: 10px 17px; }
   .admin-org-switcher { min-width: 0; max-width: 48%; }

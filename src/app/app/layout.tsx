@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
 import { WorkspaceLiveRefresh } from "@/components/workspace-live-refresh";
 import { AdminShell } from "@/components/admin-shell";
+import { ActionToastBridge } from "@/components/action-toast-bridge";
 
 export default async function ProtectedLayout({ children }: { children: ReactNode }) {
   const context = await requireUser();
@@ -18,6 +19,7 @@ export default async function ProtectedLayout({ children }: { children: ReactNod
     if (accountType !== "host" && accountType !== "security") redirect("/onboarding");
     return (
       <div className="min-h-screen bg-slate-50">
+        <ActionToastBridge />
         <WorkspaceLiveRefresh />
         <header className="app-header">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
@@ -36,6 +38,7 @@ export default async function ProtectedLayout({ children }: { children: ReactNod
       supabase.from("user_profiles").select("full_name").eq("user_id", context.user.id).maybeSingle(),
     ]);
     return <>
+      <ActionToastBridge />
       <WorkspaceLiveRefresh />
       <AdminShell
         addressComplete={Boolean(organization?.physical_address)}
@@ -46,6 +49,7 @@ export default async function ProtectedLayout({ children }: { children: ReactNod
   }
   return (
     <div className="min-h-screen bg-slate-50">
+      <ActionToastBridge />
       <WorkspaceLiveRefresh />
       <header className="app-header">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-8">

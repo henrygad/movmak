@@ -26,12 +26,11 @@ export async function createOrganization(_previousState: OnboardingState, formDa
   const lastName = formData.get("lastName")?.toString().trim() ?? "";
   const website = normalizeOrganizationWebsite(formData.get("website")?.toString() ?? "");
   const address = formatNigerianOrganizationAddress({
-    street: formData.get("street")?.toString() ?? "",
-    landmark: formData.get("landmark")?.toString(),
-    area: formData.get("area")?.toString() ?? "",
-    city: formData.get("city")?.toString() ?? "",
+    country: formData.get("country")?.toString() ?? "",
     state: formData.get("state")?.toString() ?? "",
-    postalCode: formData.get("postalCode")?.toString(),
+    lga: formData.get("lga")?.toString() ?? "",
+    street: formData.get("street")?.toString() ?? "",
+    additional: formData.get("additional")?.toString(),
   });
   const validationError = validateOrganizationName(name);
   if (firstName.length < 2 || firstName.length > 80 || lastName.length < 2 || lastName.length > 80) return { error: "Enter your first and last name." };
@@ -77,7 +76,7 @@ export async function createOrganization(_previousState: OnboardingState, formDa
       details: error.details,
       hint: error.hint,
     });
-    if (error.code === "PGRST202") return { error: "Organization onboarding is awaiting database approval." };
+    if (error.code === "PGRST202") return { error: "Organization setup is temporarily unavailable. Please try again shortly." };
     if (error.code === "23505") return { error: "That organization website is already in use." };
     if (error.code === "42501" && error.message.includes("verified administrator")) {
       return { error: "Your administrator email and contact phone must both be verified. Sign in again, then verify the phone." };
@@ -86,6 +85,8 @@ export async function createOrganization(_previousState: OnboardingState, formDa
   }
 
   const organizationId = data?.[0]?.organization_id;
+  if (!organizationId) return { error: "The organization was created but could not be opened. Sign in again." };
+  let logoUrl: string | null = null;
   if (organizationId && logo instanceof File && logo.size > 0) {
     const extension = allowedLogoTypes.get(logo.type);
     if (!extension) redirect("/app/admin/settings?logo=upload_failed");
@@ -97,15 +98,20 @@ export async function createOrganization(_previousState: OnboardingState, formDa
       redirect("/app/admin/settings?logo=upload_failed");
     }
     const publicUrl = supabase.storage.from("organization-logos").getPublicUrl(objectPath).data.publicUrl;
-    const logoUrl = `${publicUrl}?v=${Date.now()}`;
-    const { error: settingsError } = await supabase.rpc("update_organization_settings", {
-      p_logo_url: logoUrl,
-      p_website_url: website,
-    });
-    if (settingsError) {
-      console.error("Onboarding logo settings update failed", { code: settingsError.code, message: settingsError.message });
-      redirect("/app/admin/settings?logo=update_failed");
-    }
+    logoUrl = `${publicUrl}?v=${Date.now()}`;
+  }
+  const { error: settingsError } = await supabase.rpc("update_organization_settings_v3", {
+    p_address_additional: formData.get("additional")?.toString().trim() || null,
+    p_address_country: formData.get("country")?.toString().trim() ?? "",
+    p_address_lga: formData.get("lga")?.toString().trim() ?? "",
+    p_address_state: formData.get("state")?.toString().trim() ?? "",
+    p_address_street: formData.get("street")?.toString().trim() ?? "",
+    p_logo_url: logoUrl,
+    p_website_url: website,
+  });
+  if (settingsError) {
+    console.error("Onboarding structured address update failed", { code: settingsError.code, message: settingsError.message });
+    redirect("/app/admin/settings?address=update_failed");
   }
 
   redirect("/app");

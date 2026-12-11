@@ -1,7 +1,13 @@
 import { requireActiveMembership } from "@/lib/auth/dal";
 import { ScanPanel } from "./scan-panel";
+import { createClient } from "@/lib/supabase/server";
+import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
 
 export default async function ScanPage() {
   await requireActiveMembership(["security"]);
-  return <main className="content-shell"><ScanPanel /></main>;
+  const supabase = await createClient<DatabaseWithPendingOnboarding>();
+  const { data, error } = await supabase.rpc("list_organization_gates");
+  if (error) throw new Error("Unable to load organization gates.");
+  const gates = (data ?? []).filter((gate) => gate.is_active);
+  return <main className="content-shell"><ScanPanel gates={gates} /></main>;
 }
