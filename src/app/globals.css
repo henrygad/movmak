@@ -658,7 +658,8 @@ body {
   overflow-y: auto;
 }
 
-.admin-wordmark { display: flex; height: 70px; align-items: center; justify-content: center; border-bottom: 1px solid rgb(203 255 228 / 12%); padding: 12px 24px; }
+.admin-wordmark { display: flex; height: 70px; align-items: center; justify-content: flex-start; border-bottom: 1px solid rgb(203 255 228 / 12%); padding: 12px 22px; }
+.admin-logo-mark { display: block; width: 42px; height: 32px; flex: 0 0 auto; background: url("/brand/movmak-mark.svg") center / contain no-repeat; filter: drop-shadow(0 5px 12px rgb(55 242 137 / 24%)); }
 .admin-nav { display: grid; gap: 3px; padding: 16px 10px 24px; }
 .admin-nav-link { display: flex; min-width: 0; min-height: 43px; align-items: center; gap: 11px; overflow: hidden; border: 1px solid transparent; border-radius: 10px; padding: 0 12px; color: #e5f3ed; font-size: .82rem; font-weight: 650; white-space: nowrap; transition: background 180ms ease, border-color 180ms ease, transform 180ms ease, color 180ms ease; }
 .admin-nav-link span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

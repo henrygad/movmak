@@ -3,12 +3,11 @@ import type { ReactNode } from "react";
 import { AdminLiveIndicator } from "@/components/admin-live-indicator";
 import { AdminNavigation } from "@/components/admin-navigation";
 import { AppIcon } from "@/components/app-icon";
-import { MovmakLogo } from "@/components/movmak-logo";
 
 export function AdminShell({ children, organizationName, addressComplete }: { children: ReactNode; organizationName: string; addressComplete: boolean }) {
   return <div className="admin-shell">
     <aside className="admin-sidebar">
-      <Link className="admin-wordmark" href="/app/admin" aria-label="Movmak administrator home"><MovmakLogo iconOnly theme="light" size="medium" /></Link>
+      <Link className="admin-wordmark" href="/app/admin" aria-label="Movmak administrator home"><span className="admin-logo-mark" aria-hidden="true" /></Link>
       <AdminNavigation />
     </aside>
     <div className="admin-workspace">
