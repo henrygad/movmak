@@ -2,14 +2,16 @@
 
 **Product:** Movmak | **Company:** Zeerol | **Status:** Locked V1 scope; implementation in progress
 
-## Approved V1 resident-access update — 30 November 2026
+## Approved V1 resident-access and profile update — 11 December 2026
 
 These rules replace older conflicting resident-access and vehicle-scope text:
 
-- Every approved resident or family member has a personal gate pass. No photo is required. The QR and matching four-digit code rotate every five minutes, contain no personal data, and become unusable immediately after Security records an action with either form.
+- Every approved resident or family member has a personal gate pass. No photo is required. The opaque QR rotates every five minutes, contains no personal data, and becomes unusable immediately after Security records an action. There is no resident gate PIN or four-digit resident pass code.
 - A valid pass proves access to an approved account, not physical identity. Security reviews the displayed name, house/unit, primary/family role, account status, and restriction warning before manually recording **Entering**, **Leaving**, or **Deny**.
 - Resident movements are append-only, attributed to the Security account and gate, and visible only to authorized Security and administrators. Residents cannot see the movement inventory. Corrections preserve the original event and require an audited reason.
-- Repeated directions and possible restriction matches require a Security review note. Suspending a membership invalidates pass use. Four-digit lookups are rate-limited and organization-scoped.
+- Repeated directions and possible restriction matches require a Security review note. Suspending a membership invalidates pass use. If the built-in camera is unavailable, Security may paste the complete value read by another trusted QR scanner; this is still QR verification, not a resident code.
+- Personal details and residence details are separate. Name, optional contact email and OTP-verified phone changes do not pause access. A primary resident's landlord/tenant status, area/zone, house name or number, and flat/unit require Security verification and administrator reapproval when changed after approval. Family members cannot change household residence details.
+- User-visible organization changes use one RLS-protected Realtime revision signal. The signal contains no resident, visitor, vehicle or report details; clients securely refresh authorized server-rendered data after receiving it.
 - Residents register their own vehicles. Security physically verifies each vehicle. Edits require re-verification, and lifecycle states include inactive, sold, and stolen. V1 does not use plates for automatic access.
 - Security does not choose walking/vehicle or record a plate for resident movement. For visitors, Security records only **On foot** or **In a vehicle** when admitting them; no visitor plate number is collected.
 - Business and company occupants, camera integrations, and automatic plate-based vehicle access remain V2 work.
@@ -26,7 +28,7 @@ These approved rules replace any older conflicting text later in this document:
 - Resident authorization, visitor-declared companions, and Security-admitted companions are stored separately. Security may admit fewer companions but cannot exceed the resident limit. Resident-created QR authorization cannot be edited.
 - Controlled denial reasons, confidential gate notes, resident gate notifications, and reviewed access-restriction warnings are part of V1.
 
-## Current implementation status (29 October 2026)
+## Current implementation status (11 December 2026)
 
 On 21 October 2026, local onboarding code gained separate owner, host, and
 reception signup screens, one shared login, automatic join requests after email
@@ -96,10 +98,11 @@ Partially implemented or not yet runtime-verified:
 - Admin inventory is limited to the latest 500 matching database rows and V1
   basic reporting.
 
-Outstanding V1 work includes browser-level end-to-end coverage, executing the
-pgTAP security suite in an isolated database, organization settings,
-hardened error/loading states, and final security and
-accessibility review. No deployment has been performed.
+Outstanding V1 work includes authenticated browser-level end-to-end coverage,
+executing the pgTAP security suite in an isolated database, final pilot
+operations preparation, and continued security and accessibility review. The
+application is deployed through Vercel and migrations through
+`20261210050000_qr_only_resident_pass_and_split_profile.sql` are applied.
 
 The current local launch update adds an official organization website,
 Supabase Storage-backed organization logos, required host phone and house/unit

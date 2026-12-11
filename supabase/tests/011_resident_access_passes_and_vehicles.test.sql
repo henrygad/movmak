@@ -1,5 +1,5 @@
 begin;
-select plan(32);
+select plan(35);
 
 select has_table('public', 'organization_gates', 'organization gates exist');
 select has_table('private', 'resident_access_credentials', 'resident credentials are private');
@@ -11,6 +11,9 @@ select has_table('private', 'visit_arrival_records', 'visitor arrival mode recor
 select has_function('public', 'issue_resident_access_credential', array['bytea'], 'QR-only resident pass issuance RPC exists');
 select has_function('public', 'preview_resident_access_by_qr', array['bytea'], 'resident QR preview RPC exists');
 select has_function('public', 'check_my_resident_access_credential', array['bytea'], 'resident can check the current QR credential');
+select hasnt_function('public', 'issue_resident_access_credential', array['bytea','bytea'], 'legacy resident code issuance overload is removed');
+select hasnt_function('public', 'check_my_resident_access_credential', array['bytea','bytea'], 'legacy resident code check overload is removed');
+select hasnt_function('public', 'preview_resident_access_by_code', array['bytea'], 'resident code preview RPC is removed');
 select has_function('public', 'record_resident_access', array['uuid','text','uuid','text'], 'resident movement RPC exists');
 select has_function('public', 'correct_resident_access_event', array['uuid','text','text'], 'append-only correction RPC exists');
 select has_function('public', 'save_my_resident_vehicle', array['uuid','text','text','text','text','text'], 'resident vehicle save RPC exists');

@@ -79,14 +79,14 @@ Movmak creates a shared operating record for the estate while giving each role o
 - Creates visitor authorizations.
 - Chooses the visit reason and maximum companions.
 - Sends a temporary registration link or creates the visitor QR directly.
-- Uses a rotating personal Resident gate QR or four-digit code.
+- Uses a rotating personal Resident gate QR with no resident gate PIN.
 - Registers household vehicles for physical verification.
 - Invites family members using a private phone-bound link.
 
 ### Security
 
 - Scans visitor and Resident QR codes.
-- Uses manual code entry when scanning is unavailable.
+- Can paste the complete QR value read by another trusted scanner when the built-in camera is unavailable.
 - Reviews details before making a physical gate decision.
 - Manually allows entry, contacts the Resident, denies entry or records departure.
 - Registers visitors without smartphones.
@@ -133,8 +133,8 @@ When a Resident created the authorization, Security can admit fewer companions b
 ### Resident access
 
 1. The approved Resident or family member opens the personal pass.
-2. The QR and matching four-digit code rotate every five minutes.
-3. Security scans or enters the code.
+2. The QR rotates every five minutes and contains no personal details.
+3. Security scans the QR or pastes the full value read by another trusted scanner.
 4. Movmak displays the authorized account, household details and relevant warning.
 5. Security manually records Entering, Leaving or Deny.
 6. The used credential becomes invalid immediately.
@@ -153,7 +153,7 @@ The current implementation includes:
 - Visitor companion authorization and admission controls.
 - Currently Inside and visit-history views.
 - Check-in, checkout, denial reasons and audit attribution.
-- Resident rotating QR and four-digit gate passes.
+- Resident rotating QR-only gate passes.
 - Resident household and family-member invitation structure.
 - Resident vehicle registration and physical Security verification.
 - Administrator inventory, filtering, printing and audit history.

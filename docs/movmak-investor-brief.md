@@ -25,7 +25,7 @@ Movmak brings the main access workflows into one system:
 - Residents may register a visitor directly and send the issued QR.
 - Security scans the QR, reviews the details and manually decides whether to admit the visitor.
 - Visitors without a QR can be registered through a controlled gate process.
-- Resident and family-member passes use rotating QR and four-digit codes.
+- Resident and family-member passes use rotating, one-time QR credentials with no resident gate PIN.
 - Residents register vehicles and Security verifies them physically.
 - Administrators see expected, inside and departed visits, reports and audit history.
 - Important actions are attributed to authorized accounts.

@@ -58,14 +58,25 @@ If a visitor has no usable QR or smartphone, Security can register the visit at 
 
 Approved residents and registered family members have a personal resident pass:
 
-- A QR code and matching four-digit code rotate every five minutes.
-- The code contains no personal information.
-- Security scans the QR or enters the code.
+- An opaque QR rotates every five minutes and contains no personal information.
+- Security scans the QR. There is no resident gate PIN or resident pass code.
+- If the built-in camera is unavailable, Security may paste the complete value read by another trusted QR scanner.
 - Movmak shows the resident's name, unit and access status.
 - Security manually records **Entering**, **Leaving** or **Deny**.
 - A used pass becomes invalid immediately and a new one is generated.
 
 No resident photograph is required in V1. A valid pass proves access to an approved account, so Security still follows the estate's physical verification procedures.
+
+## Resident profile changes
+
+- Personal details contain the resident's name, optional contact email and OTP-verified phone. These changes do not pause an approved account.
+- Residence details contain landlord/tenant status, area or zone, house name or number, and flat or unit.
+- Changing approved residence details pauses resident access until Security verifies the location and an administrator reapproves it.
+- Family members may change their personal details but cannot change the shared household residence.
+
+## Live updates
+
+Administrator, Resident and Security workspaces update automatically when relevant organization information changes, including visits, approvals, security reports and vehicles. The live notification contains only a protected organization revision; the application then reloads authorized information. Personal details are not broadcast in the notification.
 
 ## Resident vehicles
 
@@ -96,7 +107,7 @@ The visitor needs no account and no app. A visitor only follows the registration
 - Phone-based registration and login for residents and Security.
 - Email/password or Google login for administrators.
 - Simple screens for phones, tablets and computers.
-- Manual alternatives when a camera or QR scan is unavailable.
+- A manual QR-value fallback when the built-in camera is unavailable.
 - Clear Expected, Inside and Left visit states.
 - Nigerian phone-number support.
 - Printable records for estates that still need paper copies.

@@ -43,7 +43,7 @@ Search for the Visit ID. Show the Left status, timestamps and attributed gate ac
 
 ### 7. Close with resident access — 45 seconds
 
-Show the Resident's rotating gate QR or four-digit code. Explain that Security still makes the physical gate decision and records Entering, Leaving or Deny.
+Show the Resident's rotating gate QR. Explain that it contains no personal details, has no matching resident PIN, and Security still makes the physical gate decision and records Entering, Leaving or Deny.
 
 ## What to say clearly
 
