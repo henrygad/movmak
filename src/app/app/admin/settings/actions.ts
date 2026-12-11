@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireActiveMembership } from "@/lib/auth/dal";
 import { normalizeOrganizationWebsite } from "@/lib/organizations/website";
+import { detectOrganizationLogoExtension } from "@/lib/organizations/logo";
 import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
 
@@ -34,7 +35,9 @@ export async function updateOrganizationSettings(
     const extension = allowedLogoTypes.get(logo.type);
     if (!extension) return { error: "Use a PNG, JPEG, or WebP logo.", message: null };
     if (logo.size >= 2 * 1024 * 1024) return { error: "The logo must be smaller than 2 MB.", message: null };
-    const objectPath = `${context.organization.id}/logo`;
+    const signature = new Uint8Array(await logo.slice(0, 16).arrayBuffer());
+    if (detectOrganizationLogoExtension(signature) !== extension) return { error: "This file does not contain a valid PNG, JPEG, or WebP image.", message: null };
+    const objectPath = `${context.organization.id}/logo.${extension}`;
     const { error: uploadError } = await supabase.storage.from("organization-logos")
       .upload(objectPath, logo, { cacheControl: "3600", contentType: logo.type, upsert: true });
     if (uploadError) {
@@ -44,7 +47,8 @@ export async function updateOrganizationSettings(
       });
       return { error: "The logo could not be uploaded. Check its format and try again.", message: null };
     }
-    logoUrl = supabase.storage.from("organization-logos").getPublicUrl(objectPath).data.publicUrl;
+    const publicUrl = supabase.storage.from("organization-logos").getPublicUrl(objectPath).data.publicUrl;
+    logoUrl = `${publicUrl}?v=${Date.now()}`;
   }
 
   const { error } = await supabase.rpc("update_organization_settings_v2", {

@@ -7,9 +7,11 @@ import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.typ
 import { validateOrganizationName } from "@/lib/auth/access";
 import { accountTypeFromMetadata, workspacePathForRole } from "@/lib/auth/signup-flow";
 import { normalizeOrganizationWebsite } from "@/lib/organizations/website";
+import { formatNigerianOrganizationAddress } from "@/lib/organizations/address";
+import { detectOrganizationLogoExtension } from "@/lib/organizations/logo";
 
 export type OnboardingState = { error: string | null };
-const allowedLogoTypes = new Set(["image/png", "image/jpeg", "image/webp"]);
+const allowedLogoTypes = new Map([["image/png", "png"], ["image/jpeg", "jpg"], ["image/webp", "webp"]]);
 
 export async function createOrganization(_previousState: OnboardingState, formData: FormData): Promise<OnboardingState> {
   const context = await getAccessContext();
@@ -23,17 +25,27 @@ export async function createOrganization(_previousState: OnboardingState, formDa
   const firstName = formData.get("firstName")?.toString().trim() ?? "";
   const lastName = formData.get("lastName")?.toString().trim() ?? "";
   const website = normalizeOrganizationWebsite(formData.get("website")?.toString() ?? "");
-  const physicalAddress = formData.get("physicalAddress")?.toString().trim() ?? "";
+  const address = formatNigerianOrganizationAddress({
+    street: formData.get("street")?.toString() ?? "",
+    landmark: formData.get("landmark")?.toString(),
+    area: formData.get("area")?.toString() ?? "",
+    city: formData.get("city")?.toString() ?? "",
+    state: formData.get("state")?.toString() ?? "",
+    postalCode: formData.get("postalCode")?.toString(),
+  });
   const validationError = validateOrganizationName(name);
   if (firstName.length < 2 || firstName.length > 80 || lastName.length < 2 || lastName.length > 80) return { error: "Enter your first and last name." };
   if (validationError) return { error: validationError };
   if (!website) return { error: "Enter a valid organization website, such as example.com." };
-  if (physicalAddress.length < 5 || physicalAddress.length > 500) return { error: "Enter the organization's physical address." };
+  if (address.error || !address.value) return { error: address.error ?? "Enter the organization's physical address." };
 
   const logo = formData.get("logo");
   if (logo instanceof File && logo.size > 0) {
-    if (!allowedLogoTypes.has(logo.type)) return { error: "Use a PNG, JPEG, or WebP logo." };
+    const extension = allowedLogoTypes.get(logo.type);
+    if (!extension) return { error: "Use a PNG, JPEG, or WebP logo." };
     if (logo.size >= 2 * 1024 * 1024) return { error: "The logo must be smaller than 2 MB." };
+    const signature = new Uint8Array(await logo.slice(0, 16).arrayBuffer());
+    if (detectOrganizationLogoExtension(signature) !== extension) return { error: "This file does not contain a valid PNG, JPEG, or WebP image." };
   }
 
   const supabase = await createClient<DatabaseWithPendingOnboarding>();
@@ -54,7 +66,7 @@ export async function createOrganization(_previousState: OnboardingState, formDa
   if (profileError || !verifiedProfile) return { error: "Verify your contact phone before creating the organization." };
   const { data, error } = await supabase.rpc("create_organization_with_admin_v2", {
     p_name: name,
-    p_physical_address: physicalAddress,
+    p_physical_address: address.value,
     p_website_url: website,
     p_timezone: "Africa/Lagos",
   });
@@ -75,14 +87,17 @@ export async function createOrganization(_previousState: OnboardingState, formDa
 
   const organizationId = data?.[0]?.organization_id;
   if (organizationId && logo instanceof File && logo.size > 0) {
-    const objectPath = `${organizationId}/logo`;
+    const extension = allowedLogoTypes.get(logo.type);
+    if (!extension) redirect("/app/admin/settings?logo=upload_failed");
+    const objectPath = `${organizationId}/logo.${extension}`;
     const { error: uploadError } = await supabase.storage.from("organization-logos")
       .upload(objectPath, logo, { cacheControl: "3600", contentType: logo.type, upsert: true });
     if (uploadError) {
       console.error("Onboarding logo upload failed", { message: uploadError.message, name: uploadError.name });
       redirect("/app/admin/settings?logo=upload_failed");
     }
-    const logoUrl = supabase.storage.from("organization-logos").getPublicUrl(objectPath).data.publicUrl;
+    const publicUrl = supabase.storage.from("organization-logos").getPublicUrl(objectPath).data.publicUrl;
+    const logoUrl = `${publicUrl}?v=${Date.now()}`;
     const { error: settingsError } = await supabase.rpc("update_organization_settings", {
       p_logo_url: logoUrl,
       p_website_url: website,

@@ -1,4 +1,5 @@
-import Image from "next/image";
+import { AlertTriangle, Settings2, ShieldCheck } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { requireActiveMembership } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
@@ -12,20 +13,21 @@ export default async function OrganizationSettingsPage({ searchParams }: { searc
     .select("name, logo_url, website_url, physical_address").eq("id", context.organization.id).single();
   if (error) throw new Error("Unable to load organization settings.");
 
-  return (
-    <main className="content-shell">
-      <section className="card">
-        <p className="eyebrow">Organization settings</p>
-        <div className="mt-3 flex items-center gap-4">
-          {organization.logo_url
-            ? <Image unoptimized src={organization.logo_url} alt={`${organization.name} logo`} width={64} height={64} className="size-16 rounded-xl border border-slate-200 object-contain" />
-            : <span className="flex size-16 items-center justify-center rounded-xl bg-emerald-100 text-2xl font-black text-emerald-900">{organization.name.charAt(0)}</span>}
-          <div><h1 className="title mt-0">Organization details</h1><p className="copy mt-1">Used for onboarding, security operations, and visitor invitations.</p></div>
-        </div>
-        {notice ? <p className="alert-error mt-5" role="alert">Your organization was created, but its logo could not be saved. Upload it again below.</p> : null}
-      </section>
-      {!organization.physical_address ? <p className="alert-error mt-6" role="alert">Add the physical address before new residents can apply to join this organization. Existing access and gate operations are not affected.</p> : null}
-      <OrganizationSettingsForm website={organization.website_url} physicalAddress={organization.physical_address} />
-    </main>
-  );
+  const profileComplete = Boolean(organization.logo_url && organization.website_url && organization.physical_address);
+  return <main className="content-shell">
+    <section className="admin-page-heading">
+      <div><p className="eyebrow">Workspace administration</p><h1 className="title">Organization settings</h1><p className="copy">Manage the trusted identity residents, visitors and Security see across Movmak.</p></div>
+      <div className="hidden items-center gap-3 sm:flex"><span className={`status-badge ${profileComplete ? "status-active" : "status-expected"}`}>{profileComplete ? "Profile complete" : "Action required"}</span><span className="admin-heading-icon"><Settings2 className="size-7" /></span></div>
+    </section>
+
+    {notice ? <Alert className="mt-6 border-red-300/35 bg-red-950/35 text-red-100" variant="destructive"><AlertTriangle /><AlertTitle>Logo needs attention</AlertTitle><AlertDescription className="text-red-100/80">Your organization was created, but its logo could not be saved. Upload it again below.</AlertDescription></Alert> : null}
+    {!organization.physical_address ? <Alert className="mt-6 border-amber-300/35 bg-amber-950/30 text-amber-100"><ShieldCheck /><AlertTitle>Add the physical address</AlertTitle><AlertDescription className="text-amber-100/75">New residents cannot apply until this address is saved. Existing access and gate operations continue normally.</AlertDescription></Alert> : null}
+
+    <OrganizationSettingsForm
+      organizationName={organization.name}
+      logoUrl={organization.logo_url}
+      website={organization.website_url}
+      physicalAddress={organization.physical_address}
+    />
+  </main>;
 }

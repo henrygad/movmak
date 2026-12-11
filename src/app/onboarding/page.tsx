@@ -25,11 +25,9 @@ export default async function OnboardingPage() {
     : null;
 
   return (
-    <main className="page-shell">
-      <section className="card w-full max-w-lg" aria-labelledby="onboarding-title">
-        <p className="eyebrow">Organization setup</p>
-        <h1 id="onboarding-title" className="title">Create your organization</h1>
-        <p className="copy">You will become its first administrator. This action is recorded for accountability.</p>
+    <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,_#d8f7e8,_transparent_32rem),linear-gradient(145deg,_#f8fafc,_#eef5f2)] px-4 py-8 sm:px-8 sm:py-12">
+      <section className="mx-auto w-full max-w-5xl" aria-labelledby="onboarding-title">
+        <header className="rounded-3xl border border-white/70 bg-white/80 p-6 shadow-[0_22px_65px_-40px_rgba(4,66,48,0.45)] backdrop-blur-xl sm:p-8"><p className="eyebrow">Organization setup</p><h1 id="onboarding-title" className="title">Create your organization</h1><p className="copy">Set up the trusted identity and physical location your residents, visitors and Security will use.</p></header>
         <OnboardingForm fullName={profile?.full_name ?? null} verifiedPhone={verifiedPhone} />
         <form action={logout} className="mt-6 text-center"><button className="link-button" type="submit">Sign out</button></form>
       </section>

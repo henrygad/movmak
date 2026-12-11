@@ -1,32 +1,112 @@
 "use client";
 
-import { useActionState } from "react";
+import Image from "next/image";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
+import { AlertCircle, CheckCircle2, ExternalLink, Globe2, ImageIcon, LoaderCircle, MapPin, Save, Upload } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
 import { updateOrganizationSettings } from "./actions";
 
-export function OrganizationSettingsForm({ website, physicalAddress }: { website: string | null; physicalAddress: string | null }) {
+const MAX_LOGO_BYTES = 2 * 1024 * 1024;
+const LOGO_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+
+export function OrganizationSettingsForm({ organizationName, logoUrl, website, physicalAddress }: {
+  organizationName: string;
+  logoUrl: string | null;
+  website: string | null;
+  physicalAddress: string | null;
+}) {
   const [state, action, pending] = useActionState(updateOrganizationSettings, { error: null, message: null });
-  return (
-    <form action={action} className="card mt-6" encType="multipart/form-data">
-      <div className="grid gap-5">
-        <label className="text-sm font-semibold text-slate-800">
-          Physical address
-          <textarea className="field min-h-24 font-normal" name="physicalAddress" defaultValue={physicalAddress ?? ""} minLength={5} maxLength={500} autoComplete="street-address" required />
-          <span className="mt-2 block text-xs font-normal text-slate-500">Required before a new resident can apply. Existing users and gate operations remain available while a legacy address is incomplete.</span>
-        </label>
-        <label className="text-sm font-semibold text-slate-800">
-          Organization URL
-          <input className="field font-normal" name="website" defaultValue={website ?? ""} placeholder="example.com" inputMode="url" autoComplete="url" required />
-          <span className="mt-2 block text-xs font-normal text-slate-500">Your official website. HTTPS is added when the scheme is omitted.</span>
-        </label>
-        <label className="text-sm font-semibold text-slate-800">
-          Organization logo
-          <input className="field font-normal file:mr-4 file:rounded-lg file:border-0 file:bg-emerald-100 file:px-3 file:py-2 file:font-semibold file:text-emerald-900" name="logo" type="file" accept="image/png,image/jpeg,image/webp" />
-          <span className="mt-2 block text-xs font-normal text-slate-500">PNG, JPEG, or WebP. Must be smaller than 2 MB.</span>
-        </label>
-      </div>
-      {state.error ? <p className="alert-error mt-5" role="alert">{state.error}</p> : null}
-      {state.message ? <p className="alert-success mt-5" role="status">{state.message}</p> : null}
-      <button className="button-primary mt-6" disabled={pending}>{pending ? "Saving…" : "Save settings"}</button>
-    </form>
-  );
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [logoName, setLogoName] = useState<string | null>(null);
+  const [logoError, setLogoError] = useState<string | null>(null);
+  const logoInput = useRef<HTMLInputElement>(null);
+  const logoId = useId();
+
+  useEffect(() => () => { if (logoPreview) URL.revokeObjectURL(logoPreview); }, [logoPreview]);
+  function chooseLogo(file: File | undefined) {
+    setLogoError(null);
+    setLogoName(null);
+    if (logoPreview) URL.revokeObjectURL(logoPreview);
+    setLogoPreview(null);
+    if (!file) return;
+    if (!LOGO_TYPES.has(file.type)) {
+      setLogoError("Choose a PNG, JPEG, or WebP image.");
+      if (logoInput.current) logoInput.current.value = "";
+      return;
+    }
+    if (file.size >= MAX_LOGO_BYTES) {
+      setLogoError("Choose an image smaller than 2 MB.");
+      if (logoInput.current) logoInput.current.value = "";
+      return;
+    }
+    setLogoName(`${file.name} · ${(file.size / 1024).toFixed(0)} KB`);
+    setLogoPreview(URL.createObjectURL(file));
+  }
+
+  const displayLogo = logoPreview ?? logoUrl;
+  const websiteHost = website ? (() => { try { return new URL(website).hostname; } catch { return website; } })() : null;
+
+  return <form action={action} className="mt-6 space-y-6" encType="multipart/form-data">
+    <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(280px,0.75fr)_minmax(0,1.25fr)]">
+      <Card className="border-white/15 bg-white/[0.055] text-white ring-white/10 backdrop-blur-xl">
+        <CardHeader className="border-b border-white/10 pb-5">
+          <CardTitle className="flex items-center gap-2 text-lg font-semibold"><ImageIcon className="size-5 text-emerald-300" />Organization logo</CardTitle>
+          <CardDescription className="leading-6 text-emerald-50/65">Shown during onboarding, invitations and security operations.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-5 pt-1">
+          <div className="flex flex-col items-center rounded-2xl border border-dashed border-emerald-200/30 bg-black/10 px-5 py-7 text-center">
+            <div className="grid size-28 place-items-center overflow-hidden rounded-2xl border border-white/15 bg-white/[0.07] shadow-[0_18px_45px_rgba(0,0,0,0.2)]">
+              {displayLogo ? <Image unoptimized alt={`${organizationName} logo preview`} className="size-full object-contain p-2" height={112} src={displayLogo} width={112} /> : <span className="text-4xl font-black text-emerald-200">{organizationName.charAt(0).toUpperCase()}</span>}
+            </div>
+            <p className="mt-4 max-w-64 text-sm font-medium text-white">Use a clear square logo</p>
+            <p className="mt-1 max-w-64 text-xs leading-5 text-emerald-50/60">PNG, JPEG or WebP. Transparent backgrounds work best. Maximum 2 MB.</p>
+            <Input ref={logoInput} className="sr-only" id={logoId} name="logo" type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => chooseLogo(event.target.files?.[0])} />
+            <Label className="mt-5 inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-emerald-200/30 bg-emerald-300/10 px-4 text-sm font-semibold text-emerald-100 transition hover:border-emerald-200/60 hover:bg-emerald-300/20 focus-within:ring-2 focus-within:ring-emerald-300" htmlFor={logoId}><Upload className="size-4" />{logoUrl ? "Replace logo" : "Upload logo"}</Label>
+            {logoName ? <p className="mt-3 max-w-full truncate text-xs text-emerald-200" role="status">{logoName}</p> : null}
+            {logoError ? <p className="mt-3 text-xs font-medium text-red-300" role="alert">{logoError}</p> : null}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="border-white/15 bg-white/[0.055] text-white ring-white/10 backdrop-blur-xl">
+        <CardHeader className="border-b border-white/10 pb-5">
+          <CardTitle className="text-lg font-semibold">Organization profile</CardTitle>
+          <CardDescription className="leading-6 text-emerald-50/65">Keep these details accurate. Residents see your identity when joining.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6 pt-1">
+          <div className="space-y-2.5">
+            <Label className="text-sm font-semibold text-emerald-50" htmlFor="physicalAddress"><MapPin className="mr-2 inline size-4 text-emerald-300" />Physical address</Label>
+            <Textarea className="min-h-28 resize-y border-white/20 bg-black/15 px-4 py-3 text-base leading-6 text-white placeholder:text-emerald-50/35 focus-visible:border-emerald-300 focus-visible:ring-emerald-300/20" id="physicalAddress" name="physicalAddress" defaultValue={physicalAddress ?? ""} minLength={5} maxLength={500} autoComplete="street-address" placeholder="Estate or organization address" required />
+            <p className="text-xs leading-5 text-emerald-50/55">Required before a new resident can apply. Address changes do not alter existing gate records.</p>
+          </div>
+          <Separator className="bg-white/10" />
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Label className="text-sm font-semibold text-emerald-50" htmlFor="website"><Globe2 className="mr-2 inline size-4 text-emerald-300" />Official website or domain</Label>
+              {website ? <a className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-300 hover:text-emerald-200 hover:underline" href={website} rel="noreferrer" target="_blank">{websiteHost}<ExternalLink className="size-3" /></a> : null}
+            </div>
+            <div className="relative">
+              <Globe2 aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-emerald-200/60" />
+              <Input className="h-12 border-white/20 bg-black/15 pr-4 pl-11 text-base text-white placeholder:text-emerald-50/35 focus-visible:border-emerald-300 focus-visible:ring-emerald-300/20" id="website" name="website" defaultValue={website ?? ""} placeholder="example.com" inputMode="url" autoComplete="url" spellCheck={false} required />
+            </div>
+            <p className="text-xs leading-5 text-emerald-50/55">Enter a domain such as <strong className="font-semibold text-emerald-100">example.com</strong>. Movmak securely adds HTTPS when omitted.</p>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    {state.error ? <Alert className="border-red-300/35 bg-red-950/35 text-red-100" variant="destructive"><AlertCircle /><AlertTitle>Settings not saved</AlertTitle><AlertDescription className="text-red-100/80">{state.error}</AlertDescription></Alert> : null}
+    {state.message ? <Alert className="border-emerald-300/35 bg-emerald-950/35 text-emerald-100"><CheckCircle2 /><AlertTitle>Changes saved</AlertTitle><AlertDescription className="text-emerald-100/80">{state.message}</AlertDescription></Alert> : null}
+
+    <div className="flex flex-col gap-4 rounded-2xl border border-white/15 bg-[#073d30]/90 p-4 shadow-[0_18px_45px_rgba(0,0,0,0.16)] backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between sm:p-5">
+      <div><p className="font-semibold text-white">Ready to update your organization?</p><p className="mt-1 text-xs leading-5 text-emerald-50/60">Changes appear across authorized Movmak screens after saving.</p></div>
+      <Button className="h-11 min-w-40 rounded-xl bg-emerald-300 px-5 font-bold text-emerald-950 shadow-lg shadow-black/15 hover:bg-emerald-200" disabled={pending || Boolean(logoError)} size="lg" type="submit">{pending ? <><LoaderCircle className="animate-spin" />Saving changes…</> : <><Save />Save changes</>}</Button>
+    </div>
+  </form>;
 }
