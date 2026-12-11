@@ -28,7 +28,7 @@ export function PendingWorkspace({ role, request, children }: { role: "host" | "
         </p>
         <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-700">
           {isHost
-            ? "Visitor invitation links and four-digit resident codes will unlock after approval."
+            ? "Visitor invitations and your temporary resident QR will unlock after approval."
             : "QR verification, check-in, checkout, manual registration, and visitor inventory will unlock after approval."}
         </div>
         <form action={logout} className="mt-6"><button className="button-ghost" type="submit">Sign out</button></form>

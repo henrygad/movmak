@@ -185,6 +185,14 @@ type PendingFunctions = Omit<
     };
     Returns: boolean;
   };
+  update_my_member_personal_details: {
+    Args: { p_contact_email: string | null; p_full_name: string; p_profile_photo_path?: string | null };
+    Returns: boolean;
+  };
+  update_my_residence_details: {
+    Args: { p_area_zone: string; p_flat_unit?: string | null; p_house_number: string; p_property_status: string };
+    Returns: boolean;
+  };
   create_family_invitation: {
     Args: { p_email: string; p_expires_at: string; p_full_name: string; p_token_hash: string };
     Returns: { household_id: string; invitation_id: string }[];
@@ -275,19 +283,15 @@ type PendingFunctions = Omit<
     Returns: boolean;
   };
   issue_resident_access_credential: {
-    Args: { p_token_hash: string; p_code_hash: string };
+    Args: { p_token_hash: string };
     Returns: { credential_id: string; expires_at: string }[];
   };
   check_my_resident_access_credential: {
-    Args: { p_token_hash: string; p_code_hash: string };
+    Args: { p_token_hash: string };
     Returns: { credential_id: string; expires_at: string }[];
   };
   preview_resident_access_by_qr: {
     Args: { p_token_hash: string };
-    Returns: ResidentAccessPreview[];
-  };
-  preview_resident_access_by_code: {
-    Args: { p_code_hash: string };
     Returns: ResidentAccessPreview[];
   };
   list_organization_gates: {

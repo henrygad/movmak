@@ -8,7 +8,7 @@ import {
   residentAccessCredentialBelongsTo,
   unsealResidentAccessCredential,
 } from "./credential-cookie";
-import { formatResidentAccessQr, hashResidentAccessCode, hashResidentAccessToken } from "./credentials";
+import { formatResidentAccessQr, hashResidentAccessToken } from "./credentials";
 import type { ResidentPassState } from "./pass-state";
 
 export async function readCurrentResidentPass(
@@ -22,7 +22,6 @@ export async function readCurrentResidentPass(
   const supabase = await createClient<DatabaseWithPendingOnboarding>();
   const { data, error } = await supabase.rpc("check_my_resident_access_credential", {
     p_token_hash: hashResidentAccessToken(stored.token),
-    p_code_hash: hashResidentAccessCode(stored.code, serverSecret),
   });
   const current = data?.[0];
   if (error || !current || current.credential_id !== stored.credentialId
@@ -31,7 +30,6 @@ export async function readCurrentResidentPass(
     error: null,
     credentialId: stored.credentialId,
     qrPayload: formatResidentAccessQr(stored.token),
-    code: stored.code,
     expiresAt: stored.expiresAt,
   };
 }

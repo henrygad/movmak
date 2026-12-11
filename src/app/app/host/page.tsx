@@ -8,6 +8,8 @@ import { getMyJoinRequest } from "@/lib/auth/join-status";
 import { accountTypeFromMetadata } from "@/lib/auth/signup-flow";
 import { CredentialPanel } from "./credential-panel";
 import { MemberProfileForm } from "@/components/member-profile-form";
+import { ResidenceDetailsForm } from "@/components/residence-details-form";
+import Link from "next/link";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
 import { recoverJoinIntentPath } from "@/lib/auth/join-intent";
 import { markAllNotificationsRead, markNotificationRead } from "./notification-actions";
@@ -28,7 +30,7 @@ export async function ResidentAccessPage() {
       .eq("user_id", context.user.id)
       .maybeSingle();
     return <PendingWorkspace role="host" request={request}>
-      {profileError || !profile ? <p className="alert-error mt-6">Your profile could not be loaded.</p> : <MemberProfileForm role="host" contactEmail={profile.contact_email} fullName={profile.full_name} phone={profile.phone} verifiedPhone={profile.verified_phone_e164} address={profile.address} occupancyType={profile.occupancy_type} residentStatus={profile.resident_status} areaZone={profile.area_zone} houseNumber={profile.house_number} flatUnit={profile.flat_unit} />}
+      {profileError || !profile ? <p className="alert-error mt-6">Your profile could not be loaded.</p> : <><MemberProfileForm role="host" contactEmail={profile.contact_email} fullName={profile.full_name} phone={profile.phone} verifiedPhone={profile.verified_phone_e164} /><ResidenceDetailsForm residentStatus={profile.resident_status} occupancyType={profile.occupancy_type} areaZone={profile.area_zone} houseNumber={profile.house_number} flatUnit={profile.flat_unit} legacyAddress={profile.address} /></>}
     </PendingWorkspace>;
   }
   if (context.membership.role !== "host") redirect("/app");
@@ -78,7 +80,7 @@ export async function ResidentAccessPage() {
     {profile?.full_name && profile.verified_phone_e164 && profile.area_zone && profile.house_number && profile.property_status !== null && verification?.location_verified_at
       ? <CredentialPanel initialState={initialState} />
       : <section className="card mt-6"><p className="eyebrow">Invitation access</p><h2 className="section-heading mt-2">Location verification required</h2><p className="copy">Complete your profile, then ask security to confirm your address in person. Invitations remain locked until verification.</p></section>}
-    {profile ? <MemberProfileForm role="host" contactEmail={profile.contact_email} fullName={profile.full_name} phone={profile.phone} verifiedPhone={profile.verified_phone_e164} address={profile.address} occupancyType={profile.occupancy_type} residentStatus={profile.resident_status} areaZone={profile.area_zone} houseNumber={profile.house_number} flatUnit={profile.flat_unit} /> : null}
+    <section className="mt-6 grid gap-4 sm:grid-cols-2"><Link className="card transition hover:-translate-y-0.5 hover:border-emerald-300" href="/app/resident/profile"><p className="eyebrow">Personal details</p><h2 className="mt-2 text-xl font-bold">Name and contact</h2><p className="mt-2 text-sm leading-6 text-slate-600">Change your name, contact email, or verified phone without pausing access.</p></Link><Link className="card transition hover:-translate-y-0.5 hover:border-emerald-300" href="/app/resident/residence"><p className="eyebrow">Residence details</p><h2 className="mt-2 text-xl font-bold">Address and occupancy</h2><p className="mt-2 text-sm leading-6 text-slate-600">Review household location and resident status separately.</p></Link></section>
     <section className="card mt-6" aria-labelledby="host-help-heading">
       <p className="eyebrow">How visitor invitations work</p><h2 id="host-help-heading" className="section-heading mt-2">A simple visit from invite to exit</h2>
       <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-6 text-slate-700">

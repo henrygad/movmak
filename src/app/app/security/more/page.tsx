@@ -2,8 +2,9 @@ import Link from "next/link";
 import { requireActiveMembership } from "@/lib/auth/dal";
 
 const tools = [
+  ["Personal details", "Update your name, contact email, verified phone, or profile photo.", "/app/security/profile"],
   ["Visit history", "Search expected, inside and past visits.", "/app/security/visits"],
-  ["Resident access", "Verify a resident QR or four-digit gate code.", "/app/security/resident-access"],
+  ["Resident access", "Verify a temporary resident QR.", "/app/security/resident-access"],
   ["Resident records", "Review restricted resident entry and exit records.", "/app/security/residents"],
   ["Resident vehicles", "Physically verify registered vehicles.", "/app/security/vehicles"],
   ["Resident locations", "Verify household addresses before approval.", "/app/security/locations"],

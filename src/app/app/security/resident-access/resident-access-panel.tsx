@@ -25,7 +25,7 @@ export function ResidentAccessPanel({
 }) {
   const [cameraEnabled, setCameraEnabled] = useState(false);
   const [cameraAttempt, setCameraAttempt] = useState(0);
-  const [code, setCode] = useState("");
+  const [manualQr, setManualQr] = useState("");
   const [resident, setResident] = useState<ResidentAccessPreview | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -35,14 +35,14 @@ export function ResidentAccessPanel({
   const [pending, startTransition] = useTransition();
   const scanLocked = useRef(false);
 
-  function inspect(value: string, method: "qr" | "code") {
+  function inspect(value: string) {
     if (scanLocked.current) return;
     scanLocked.current = true;
     setError(null); setMessage(null); setResident(null);
-    if (method === "qr") setCameraEnabled(false);
+    setCameraEnabled(false);
     startTransition(async () => {
       try {
-        const result = await previewResidentAccess(value, method);
+        const result = await previewResidentAccess(value);
         setError(result.error);
         setResident(result.resident);
       } finally {
@@ -52,7 +52,7 @@ export function ResidentAccessPanel({
   }
 
   function reset() {
-    setResident(null); setError(null); setMessage(null); setReviewNote(""); setDirection(null); setCode("");
+    setResident(null); setError(null); setMessage(null); setReviewNote(""); setDirection(null); setManualQr("");
   }
 
   return (
@@ -60,7 +60,7 @@ export function ResidentAccessPanel({
       <section className="card">
         <p className="eyebrow">Resident access</p>
         <h1 className="title">Verify a resident pass</h1>
-        <p className="copy">Scan the resident QR or enter the four-digit gate code. Verification never records movement automatically.</p>
+        <p className="copy">Scan the resident QR. Verification never records movement automatically.</p>
         {!gates.length ? <p className="alert-error mt-5">No active gate is configured. Ask an administrator to activate a gate.</p> : null}
         {cameraEnabled ? (
           <div className="mt-6">
@@ -74,7 +74,7 @@ export function ResidentAccessPanel({
                 constraints={{ facingMode: { ideal: "environment" } }}
                 components={{ finder: true }}
                 styles={{ container: { minHeight: "18rem" }, video: { minHeight: "18rem", objectFit: "cover" } }}
-                onScan={(codes) => { const value = codes[0]?.rawValue; if (value) inspect(value, "qr"); }}
+                onScan={(codes) => { const value = codes[0]?.rawValue; if (value) inspect(value); }}
                 onError={(scannerError: IScannerError) => { setCameraEnabled(false); setError(cameraErrorMessage(scannerError.kind)); }}
               />
             </div>
@@ -83,10 +83,14 @@ export function ResidentAccessPanel({
         ) : (
           <button className="button-primary mt-6" type="button" disabled={pending || !gates.length} onClick={() => { reset(); setCameraAttempt((value) => value + 1); setCameraEnabled(true); }}>Scan resident QR</button>
         )}
-        <form className="mt-6 border-t border-slate-200 pt-5" onSubmit={(event) => { event.preventDefault(); inspect(code, "code"); }}>
-          <label className="text-sm font-semibold">Four-digit resident gate code<input className="field max-w-64 font-mono text-xl tracking-[0.2em]" value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 4))} inputMode="numeric" autoComplete="off" maxLength={4} /></label>
-          <button className="button-secondary mt-3" disabled={pending || code.length !== 4 || !gates.length}>{pending ? "Verifying..." : "Verify code"}</button>
-        </form>
+        <details className="mt-6 border-t border-slate-200 pt-5">
+          <summary className="cursor-pointer text-sm font-semibold text-slate-700">Camera unavailable?</summary>
+          <form className="mt-4" onSubmit={(event) => { event.preventDefault(); inspect(manualQr); }}>
+            <label className="text-sm font-semibold">Paste the scanned Movmak QR value<textarea className="field min-h-24 font-mono text-xs" value={manualQr} onChange={(event) => setManualQr(event.target.value)} autoComplete="off" /></label>
+            <p className="mt-2 text-xs text-slate-500">Use the device camera or another trusted QR scanner, then paste the complete Movmak value here.</p>
+            <button className="button-secondary mt-3" disabled={pending || !manualQr.trim() || !gates.length}>{pending ? "Verifying..." : "Verify QR value"}</button>
+          </form>
+        </details>
       </section>
 
       {error ? <p className="alert-error" role="alert">{error}</p> : null}
@@ -137,7 +141,7 @@ export function ResidentAccessPanel({
               reviewNote,
             });
             setError(result.error); setMessage(result.message);
-            if (!result.error) { setResident(null); setCode(""); setReviewNote(""); }
+            if (!result.error) { setResident(null); setManualQr(""); setReviewNote(""); }
           });
         }}
       />

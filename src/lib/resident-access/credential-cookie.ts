@@ -8,7 +8,6 @@ export type StoredResidentAccessCredential = {
   organizationId: string;
   credentialId: string;
   token: string;
-  code: string;
   expiresAt: string;
 };
 
@@ -47,11 +46,11 @@ export function unsealResidentAccessCredential(raw: string, serverSecret: string
     const record = value as Record<string, unknown>;
     if (typeof record.userId !== "string" || typeof record.membershipId !== "string"
       || typeof record.organizationId !== "string" || typeof record.credentialId !== "string"
-      || typeof record.token !== "string" || typeof record.code !== "string"
+      || typeof record.token !== "string"
       || typeof record.expiresAt !== "string") return null;
     const expiry = Date.parse(record.expiresAt);
     if (!/^[0-9a-f-]{36}$/i.test(record.credentialId)
-      || !/^[A-Za-z0-9_-]{43}$/.test(record.token) || !/^\d{4}$/.test(record.code)
+      || !/^[A-Za-z0-9_-]{43}$/.test(record.token)
       || !Number.isFinite(expiry) || expiry <= now || expiry > now + 5 * 60_000 + 5_000) return null;
     return {
       userId: record.userId,
@@ -59,7 +58,6 @@ export function unsealResidentAccessCredential(raw: string, serverSecret: string
       organizationId: record.organizationId,
       credentialId: record.credentialId,
       token: record.token,
-      code: record.code,
       expiresAt: record.expiresAt,
     } satisfies StoredResidentAccessCredential;
   } catch {

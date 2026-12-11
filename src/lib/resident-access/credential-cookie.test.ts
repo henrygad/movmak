@@ -14,7 +14,6 @@ const value: StoredResidentAccessCredential = {
   organizationId: "org-1",
   credentialId: "11111111-1111-4111-8111-111111111111",
   token: "A".repeat(43),
-  code: "0427",
   expiresAt: new Date(now + 300_000).toISOString(),
 };
 

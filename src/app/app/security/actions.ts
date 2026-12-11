@@ -9,7 +9,7 @@ import { totalGroupSize, validateVisitorDetails } from "@/lib/visits/validation"
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
 import { normalizePhoneNumber } from "@/lib/phones/normalize";
 import { fingerprintGateVisitInput, hashIdempotencyKey, idempotencyKeyPattern } from "@/lib/visits/idempotency";
-import { hashResidentAccessCode, hashResidentAccessToken, parseResidentAccessQr } from "@/lib/resident-access/credentials";
+import { hashResidentAccessToken, parseResidentAccessQr } from "@/lib/resident-access/credentials";
 
 export type GateResult = { error: string | null; message: string | null };
 export type QrPreview = { error: string | null; visit: DatabaseWithPendingOnboarding["public"]["Functions"]["preview_visit_by_qr"]["Returns"][number] | null; payload: string | null };
@@ -207,20 +207,8 @@ export async function verifyHostLocation(_state: LocationVerificationState, form
   return { error: null, message: "Location verified. The administrator can now review this resident." };
 }
 
-export async function previewResidentAccess(value: string, method: "qr" | "code"): Promise<ResidentAccessPreviewResult> {
-  const serverSecret = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!serverSecret) return { error: "Resident access verification is not configured.", resident: null };
+export async function previewResidentAccess(value: string): Promise<ResidentAccessPreviewResult> {
   const { supabase } = await securityClient();
-  if (method === "code") {
-    const code = value.trim();
-    if (!/^\d{4}$/.test(code)) return { error: "Enter the four-digit resident gate code.", resident: null };
-    const { data, error } = await supabase.rpc("preview_resident_access_by_code", {
-      p_code_hash: hashResidentAccessCode(code, serverSecret),
-    });
-    if (error?.message.includes("rate limited")) return { error: "Too many code attempts. Wait five minutes and try again.", resident: null };
-    if (error || !data?.[0]) return { error: "This resident code is invalid, expired, used, or unavailable.", resident: null };
-    return { error: null, resident: data[0] };
-  }
   const token = parseResidentAccessQr(value);
   if (!token) return { error: "Scan a valid Movmak resident gate QR.", resident: null };
   const { data, error } = await supabase.rpc("preview_resident_access_by_qr", {

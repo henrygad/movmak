@@ -28,10 +28,9 @@ export async function getResidentPass(refresh = false): Promise<ResidentPassStat
     if (current && !refresh) return current;
     const supabase = await createClient<DatabaseWithPendingOnboarding>();
     for (let attempt = 0; attempt < 5; attempt += 1) {
-      const credential = createResidentAccessCredential(serverSecret);
+      const credential = createResidentAccessCredential();
       const { data, error } = await supabase.rpc("issue_resident_access_credential", {
         p_token_hash: credential.tokenHash,
-        p_code_hash: credential.codeHash,
       });
       const issued = data?.[0];
       if (error?.code === "23505" && attempt < 4) continue;
@@ -47,7 +46,6 @@ export async function getResidentPass(refresh = false): Promise<ResidentPassStat
         ...identity,
         credentialId: issued.credential_id,
         token: credential.token,
-        code: credential.code,
         expiresAt: issued.expires_at,
       };
       (await cookies()).set(
@@ -65,11 +63,10 @@ export async function getResidentPass(refresh = false): Promise<ResidentPassStat
         error: null,
         credentialId: issued.credential_id,
         qrPayload: credential.qrPayload,
-        code: credential.code,
         expiresAt: issued.expires_at,
       };
     }
-    return { ...emptyResidentPassState, error: "A unique resident code could not be prepared. Try again." };
+    return { ...emptyResidentPassState, error: "A unique resident pass could not be prepared. Try again." };
   } catch {
     return { ...emptyResidentPassState, error: "Resident passes are temporarily unavailable." };
   }

@@ -7,6 +7,7 @@ import { AppNavigation } from "@/components/app-navigation";
 import { accountTypeFromMetadata, workspacePathForRole } from "@/lib/auth/signup-flow";
 import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
+import { WorkspaceLiveRefresh } from "@/components/workspace-live-refresh";
 
 export default async function ProtectedLayout({ children }: { children: ReactNode }) {
   const context = await requireUser();
@@ -16,6 +17,7 @@ export default async function ProtectedLayout({ children }: { children: ReactNod
     if (accountType !== "host" && accountType !== "security") redirect("/onboarding");
     return (
       <div className="min-h-screen bg-slate-50">
+        <WorkspaceLiveRefresh />
         <header className="app-header">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
             <Link href={workspacePathForRole(accountType)} className="wordmark" aria-label="Movmak home"><span className="wordmark-mark">M</span><span>Movmak</span></Link>
@@ -35,6 +37,7 @@ export default async function ProtectedLayout({ children }: { children: ReactNod
   }
   return (
     <div className="min-h-screen bg-slate-50">
+      <WorkspaceLiveRefresh />
       <header className="app-header">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
           <div className="flex min-w-0 items-center gap-3"><Link href="/app" className="wordmark" aria-label="Movmak home"><span className="wordmark-mark">M</span><span>Movmak</span></Link><span className="hidden h-6 w-px bg-slate-200 sm:block" /><p className="truncate text-sm text-slate-500">{context.organization.name}</p></div>

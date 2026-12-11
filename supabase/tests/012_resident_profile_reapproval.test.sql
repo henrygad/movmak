@@ -1,15 +1,15 @@
 begin;
-select plan(22);
+select plan(24);
 
 select has_column('public', 'user_profiles', 'contact_email', 'profiles store an optional contact email');
 select has_column('public', 'organization_memberships', 'profile_reapproval_required_at', 'memberships track resident reapproval');
 select ok(
   has_function_privilege(
     'authenticated',
-    'public.update_my_primary_resident_profile(text,text,text,text,text,text)',
+    'public.update_my_member_personal_details(text,text,text)',
     'EXECUTE'
   ),
-  'authenticated residents may update their profile through the protected RPC'
+  'authenticated members may update personal details through the protected RPC'
 );
 
 insert into auth.users (
@@ -59,7 +59,7 @@ where id = 'e3000000-0000-0000-0000-000000000003';
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"e1000000-0000-0000-0000-000000000003","role":"authenticated"}', true);
 select lives_ok(
-  $$select public.update_my_primary_resident_profile('Primary Resident', ' PRIMARY@EXAMPLE.TEST ', 'tenant', 'Zone One', '10', 'Flat A')$$,
+  $$select public.update_my_member_personal_details('Primary Resident', ' PRIMARY@EXAMPLE.TEST ', null)$$,
   'a primary resident can save a contact email without changing access'
 );
 reset role;
@@ -83,7 +83,7 @@ select is(
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"e1000000-0000-0000-0000-000000000003","role":"authenticated"}', true);
 select lives_ok(
-  $$select public.update_my_primary_resident_profile('Primary Resident', 'primary@example.test', 'landlord', 'Zone Two', '22', null)$$,
+  $$select public.update_my_residence_details('landlord', 'Zone Two', '22', null)$$,
   'a primary resident can submit changed household details'
 );
 reset role;
@@ -154,12 +154,23 @@ select is(
   null::timestamptz,
   'Admin approval clears the reapproval marker'
 );
+select is(
+  (select row(property_status, area_zone, house_number, flat_unit)::text from public.residential_households where primary_membership_id = 'e3000000-0000-0000-0000-000000000003'),
+  '(landlord,"Zone Two",22,)',
+  'Admin reapproval synchronizes the approved household residence'
+);
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"e1000000-0000-0000-0000-000000000004","role":"authenticated"}', true);
 select lives_ok(
-  $$select public.update_my_primary_resident_profile('Updated Family Resident', ' FAMILY@EXAMPLE.TEST ', 'landlord', 'Forbidden Zone', '999', 'Forbidden Flat')$$,
+  $$select public.update_my_member_personal_details('Updated Family Resident', ' FAMILY@EXAMPLE.TEST ', null)$$,
   'a family member can save personal contact details'
+);
+select throws_ok(
+  $$select public.update_my_residence_details('landlord', 'Forbidden Zone', '999', 'Forbidden Flat')$$,
+  '42501',
+  'family members cannot change residence details',
+  'a family member cannot submit residence changes'
 );
 reset role;
 
