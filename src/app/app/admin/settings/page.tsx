@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { Building2, Contact, LogOut } from "lucide-react";
+import { Building2, Contact, LogOut, SlidersHorizontal } from "lucide-react";
 
 const sections = [
   { href: "/app/admin/settings/organization", title: "Organization", copy: "Change the organization name, address, website and logo.", icon: Building2 },
   { href: "/app/admin/settings/contact", title: "Contact details", copy: "Manage the administrator contact email and phone number.", icon: Contact },
+  { href: "/app/admin/settings/policies", title: "Organization policies", copy: "Set visitor purposes, companion limits, retention and gate instructions.", icon: SlidersHorizontal },
   { href: "/app/admin/settings/account", title: "Account", copy: "Review the signed-in account or securely sign out.", icon: LogOut },
 ];
 

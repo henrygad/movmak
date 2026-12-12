@@ -160,6 +160,21 @@ type PendingFunctions = Omit<
     Args: { p_contact_email: string | null; p_contact_phone: string };
     Returns: boolean;
   };
+  get_organization_policies: {
+    Args: never;
+    Returns: { organization_timezone: string; emergency_contact_name: string | null; emergency_contact_phone: string | null; gate_instructions: string | null; max_visitor_companions: number; allowed_visitor_purposes: string[]; visitor_data_retention_days: number; updated_at: string }[];
+  };
+  update_organization_policies: {
+    Args: { p_timezone: string; p_emergency_contact_name: string | null; p_emergency_contact_phone: string | null; p_gate_instructions: string | null; p_max_visitor_companions: number; p_allowed_visitor_purposes: string[]; p_visitor_data_retention_days: number };
+    Returns: boolean;
+  };
+  list_my_admin_notifications: {
+    Args: { p_filter?: string };
+    Returns: { notification_id: string; notification_type: string; title: string; message: string; action_path: string; severity: string; created_at: string; read_at: string | null }[];
+  };
+  get_my_admin_notification_count: { Args: never; Returns: number };
+  manage_my_admin_notification: { Args: { p_notification_id: string; p_action: "read" | "archive" }; Returns: boolean };
+  mark_all_my_admin_notifications_read: { Args: never; Returns: number };
   register_invited_visit_idempotent: {
     Args: {
       p_full_name: string;

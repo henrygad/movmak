@@ -47,12 +47,15 @@ export async function ResidentAccessPage() {
   const notificationsPromise = supabase.from("resident_notifications")
     .select("id, event_type, message, read_at, created_at")
     .eq("resident_membership_id", context.membership.id).order("created_at", { ascending: false }).limit(10);
-  const [{ data: profile, error: profileError }, { data: verification }, initialState, { data: notifications }] = await Promise.all([
+  const policyPromise = supabase.rpc("get_organization_policies");
+  const [{ data: profile, error: profileError }, { data: verification }, initialState, { data: notifications }, { data: policyData }] = await Promise.all([
     profilePromise,
     verificationPromise,
     credentialPromise,
     notificationsPromise,
+    policyPromise,
   ]);
+  const policy = policyData?.[0];
   const logoUrl = context.organization.logo_url?.startsWith("https://") ? context.organization.logo_url : null;
   const unreadNotifications = notifications?.filter((notification) => !notification.read_at).length ?? 0;
 
@@ -78,7 +81,7 @@ export async function ResidentAccessPage() {
       {notifications?.length ? <ul className="mt-5 grid gap-3">{notifications.map((notification) => <li key={notification.id} className={`rounded-xl border p-4 ${notification.read_at ? "border-slate-200 bg-slate-50" : "border-emerald-200 bg-emerald-50"}`}><div className="flex items-start justify-between gap-3"><div><p className="font-semibold text-slate-900">{notification.message}</p><p className="mt-1 text-xs text-slate-500">{new Date(notification.created_at).toLocaleString("en-NG", { timeZone: context.organization.timezone })}</p></div>{!notification.read_at ? <form action={markNotificationRead}><input type="hidden" name="notificationId" value={notification.id} /><button className="link-button text-xs">Mark read</button></form> : null}</div></li>)}</ul> : <p className="copy">Gate updates will appear here when a visitor arrives.</p>}
     </section>
     {profile?.full_name && profile.verified_phone_e164 && profile.area_zone && profile.house_number && profile.property_status !== null && verification?.location_verified_at
-      ? <CredentialPanel initialState={initialState} />
+      ? <CredentialPanel initialState={initialState} allowedPurposes={policy?.allowed_visitor_purposes ?? []} maxAllowedCompanions={policy?.max_visitor_companions ?? 9} />
       : <section className="card mt-6"><p className="eyebrow">Invitation access</p><h2 className="section-heading mt-2">Location verification required</h2><p className="copy">Complete your profile, then ask security to confirm your address in person. Invitations remain locked until verification.</p></section>}
     <section className="mt-6 grid gap-4 sm:grid-cols-2"><Link className="card transition hover:-translate-y-0.5 hover:border-emerald-300" href="/app/resident/profile"><p className="eyebrow">Personal details</p><h2 className="mt-2 text-xl font-bold">Name and contact</h2><p className="mt-2 text-sm leading-6 text-slate-600">Change your name, contact email, or verified phone without pausing access.</p></Link><Link className="card transition hover:-translate-y-0.5 hover:border-emerald-300" href="/app/resident/residence"><p className="eyebrow">Residence details</p><h2 className="mt-2 text-xl font-bold">Address and occupancy</h2><p className="mt-2 text-sm leading-6 text-slate-600">Review household location and resident status separately.</p></Link></section>
     <section className="card mt-6" aria-labelledby="host-help-heading">

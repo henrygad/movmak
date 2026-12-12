@@ -4,13 +4,12 @@ import { useCallback, useEffect, useState, useSyncExternalStore, useTransition }
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { getHostCredentials } from "./actions";
 import type { HostCredentialState } from "@/lib/host/current-credentials";
-import { VISIT_PURPOSES } from "@/lib/visits/validation";
 
 const subscribeToOrigin = () => () => {};
 const getBrowserOrigin = (): string | null => window.location.origin;
 const getServerOrigin = (): string | null => null;
 
-export function CredentialPanel({ initialState }: { initialState: HostCredentialState }) {
+export function CredentialPanel({ initialState, allowedPurposes, maxAllowedCompanions }: { initialState: HostCredentialState; allowedPurposes: string[]; maxAllowedCompanions: number }) {
   const [state, setState] = useState(initialState);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [copied, setCopied] = useState<"code" | "link" | null>(null);
@@ -72,8 +71,8 @@ export function CredentialPanel({ initialState }: { initialState: HostCredential
       <button className="button-primary shrink-0" type="button" onClick={() => state.hostCode ? setReplaceConfirmOpen(true) : load(false)} disabled={pending || !purpose}>{pending ? "Preparing…" : state.hostCode ? "Replace link and code" : "Get invitation and code"}</button>
     </div>
     <div className="mt-5 grid gap-4 sm:grid-cols-2">
-      <label className="text-sm font-semibold">Reason for visit<select className="field font-normal" value={purpose} onChange={(event) => setPurpose(event.target.value)} disabled={pending}><option value="" disabled>Choose a reason</option>{VISIT_PURPOSES.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
-      <label className="text-sm font-semibold">Maximum companions<input className="field font-normal" type="number" min={0} max={99} value={maxCompanionCount} onChange={(event) => setMaxCompanionCount(Number(event.target.value))} disabled={pending} /></label>
+      <label className="text-sm font-semibold">Reason for visit<select className="field font-normal" value={purpose} onChange={(event) => setPurpose(event.target.value)} disabled={pending}><option value="" disabled>Choose a reason</option>{allowedPurposes.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+      <label className="text-sm font-semibold">Maximum companions<input className="field font-normal" type="number" min={0} max={maxAllowedCompanions} value={maxCompanionCount} onChange={(event) => setMaxCompanionCount(Number(event.target.value))} disabled={pending} /><span className="mt-1 block text-xs font-normal text-slate-500">Organization limit: {maxAllowedCompanions}</span></label>
     </div>
     {state.error ? <p className="alert-error mt-5" role="alert">{state.error}</p> : null}
     {feedback ? <p className="alert-success mt-5" role="status">{feedback}</p> : null}

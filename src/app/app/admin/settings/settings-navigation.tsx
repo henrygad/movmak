@@ -8,6 +8,7 @@ const items = [
   ["/app/admin/settings", "Settings home"],
   ["/app/admin/settings/organization", "Organization"],
   ["/app/admin/settings/contact", "Contact details"],
+  ["/app/admin/settings/policies", "Policies"],
   ["/app/admin/settings/account", "Account"],
 ] as const;
 

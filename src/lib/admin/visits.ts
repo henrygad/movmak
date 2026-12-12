@@ -9,9 +9,9 @@ import { matchesInventoryQuery } from "@/lib/admin/inventory";
 type VisitStatus = Database["public"]["Enums"]["visit_status"];
 type VisitRow = DatabaseWithPendingOnboarding["public"]["Tables"]["visits"]["Row"];
 
-export type AdminVisit = VisitRow & { visitorName: string; visitorPhone: string | null; hostName: string; hostPhone: string | null; hostAddress: string | null; checkInGateName: string | null; checkOutGateName: string | null };
+export type AdminVisit = VisitRow & { visitorName: string; visitorPhone: string | null; hostName: string; hostPhone: string | null; hostAddress: string | null; checkInGateName: string | null; checkOutGateName: string | null; checkedInByName: string | null; checkedOutByName: string | null };
 
-export async function loadAdminVisits(filters: { status?: string; query?: string; from?: string; to?: string } = {}) {
+export async function loadAdminVisits(filters: { status?: string; query?: string; from?: string; to?: string; gate?: string; officer?: string } = {}) {
   const context = await requireActiveMembership(["admin"]);
   const supabase = await createClient<DatabaseWithPendingOnboarding>();
   let request = supabase.from("visits").select("*").eq("organization_id", context.organization.id).order("registered_at", { ascending: false }).limit(500);
@@ -24,10 +24,12 @@ export async function loadAdminVisits(filters: { status?: string; query?: string
 
   const visitorIds = [...new Set(visits.map((visit) => visit.visitor_id))];
   const hostIds = [...new Set(visits.map((visit) => visit.host_membership_id))];
+  const actorIds = [...new Set(visits.flatMap((visit) => [visit.checked_in_by_membership_id, visit.checked_out_by_membership_id]).filter((value): value is string => Boolean(value)))];
+  const membershipIds = [...new Set([...hostIds, ...actorIds])];
   const gateIds = [...new Set(visits.flatMap((visit) => [visit.check_in_gate_id, visit.check_out_gate_id]).filter((value): value is string => Boolean(value)))];
   const [{ data: visitors, error: visitorError }, { data: hosts, error: hostError }, { data: gates, error: gateError }] = await Promise.all([
     supabase.from("visitors").select("id, full_name, phone").eq("organization_id", context.organization.id).in("id", visitorIds),
-    supabase.from("organization_memberships").select("id, user_id").eq("organization_id", context.organization.id).in("id", hostIds),
+    supabase.from("organization_memberships").select("id, user_id").eq("organization_id", context.organization.id).in("id", membershipIds),
     gateIds.length ? supabase.from("organization_gates").select("id, name").eq("organization_id", context.organization.id).in("id", gateIds) : Promise.resolve({ data: [], error: null }),
   ]);
   if (visitorError || hostError || gateError) throw new Error("Unable to load visitor inventory details.");
@@ -50,10 +52,14 @@ export async function loadAdminVisits(filters: { status?: string; query?: string
     hostAddress: hostMap.get(visit.host_membership_id)?.address ?? null,
     checkInGateName: visit.check_in_gate_id ? gateMap.get(visit.check_in_gate_id) ?? null : null,
     checkOutGateName: visit.check_out_gate_id ? gateMap.get(visit.check_out_gate_id) ?? null : null,
+    checkedInByName: visit.checked_in_by_membership_id ? hostMap.get(visit.checked_in_by_membership_id)?.full_name ?? "Authorized Security" : null,
+    checkedOutByName: visit.checked_out_by_membership_id ? hostMap.get(visit.checked_out_by_membership_id)?.full_name ?? "Authorized Security" : null,
   }));
   return {
     context,
-    visits: rows.filter((visit) => matchesInventoryQuery({
+    visits: rows.filter((visit) => (!filters.gate || visit.check_in_gate_id === filters.gate || visit.check_out_gate_id === filters.gate)
+      && (!filters.officer || visit.checked_in_by_membership_id === filters.officer || visit.checked_out_by_membership_id === filters.officer)
+      && matchesInventoryQuery({
       visitReference: visit.visit_reference,
       visitorName: visit.visitorName,
       hostName: visit.hostName,
