@@ -147,6 +147,11 @@ body {
 .movmak-logo[data-size="medium"] { font-size: 1.22rem; }
 .movmak-logo[data-size="large"] { gap: .7rem; font-size: 1.55rem; }
 .wordmark::before { display: block; width: 2.35rem; height: 1.75rem; flex: 0 0 auto; background: url("/brand/movmak-mark.svg") center / contain no-repeat; content: ""; filter: drop-shadow(0 5px 10px rgb(8 117 82 / 13%)); }
+.back-icon-link { display: inline-flex; width: 2.6rem; height: 2.6rem; align-items: center; justify-content: center; border: 1px solid #d7e2dd; border-radius: .75rem; background: white; color: #17483a; box-shadow: 0 6px 18px rgb(5 50 37 / 8%); transition: transform 160ms ease, border-color 160ms ease, background 160ms ease; }
+.back-icon-link:hover { border-color: #41c983; background: #effcf5; transform: translateX(-2px); }
+.back-icon-link:focus-visible { outline: 3px solid rgb(52 211 153 / 38%); outline-offset: 2px; }
+.admin-shell .back-icon-link { border-color: rgb(213 255 234 / 22%); background: rgb(255 255 255 / 7%); color: #d9ffeb; box-shadow: none; }
+.admin-shell .back-icon-link:hover { border-color: #50e394; background: rgb(80 227 148 / 14%); }
 
 @keyframes landing-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes landing-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }

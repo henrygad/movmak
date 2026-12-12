@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BackLink } from "@/components/back-link";
 import { VisitDetail } from "@/components/visit-detail";
 import { requireActiveMembership } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
@@ -14,5 +14,5 @@ export default async function SecurityVisitDetailPage({ params }: { params: Prom
   const visit = data[0];
   if (!visit) notFound();
 
-  return <main className="content-shell"><Link className="link-button" href="/app/security/visits">Back to visit history</Link><VisitDetail visit={visit} timezone={context.organization.timezone} /></main>;
+  return <main className="content-shell"><BackLink href="/app/security/visits" label="Back to visit history" /><VisitDetail visit={visit} timezone={context.organization.timezone} /></main>;
 }

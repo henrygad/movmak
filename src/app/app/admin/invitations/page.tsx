@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { BackLink } from "@/components/back-link";
 import { requireActiveMembership } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
@@ -148,7 +148,7 @@ export default async function InvitationsPage() {
             </article>
           ))}
         </div>
-        <p className="mt-6"><Link className="link-button" href="/app/admin">Back to administrator dashboard</Link></p>
+        <div className="mt-6"><BackLink href="/app/admin" label="Back to administrator dashboard" /></div>
       </section>
     </main>
   );

@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
 import { CheckoutButton } from "./checkout-button";
 import { CompanionCountForm } from "../companion-count-form";
+import { BackLink } from "@/components/back-link";
 
 export default async function CurrentlyInsidePage({ searchParams }: { searchParams: Promise<{ query?: string }> }) {
   const params = await searchParams;
@@ -24,7 +25,7 @@ export default async function CurrentlyInsidePage({ searchParams }: { searchPara
 
   return (
     <main className="content-shell">
-      <div className="mb-3 text-sm text-slate-500"><Link className="hover:text-slate-900" href="/app/security">Gate desk</Link><span className="mx-2">/</span><span>Currently inside</span></div>
+      <BackLink className="mb-5" href="/app/security" label="Back to gate desk" />
       <section className="card">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div><p className="eyebrow">Live occupancy</p><h1 className="title">{headcount} {headcount === 1 ? "person" : "people"} inside</h1><p className="copy">{visits?.length ?? 0} active {visits?.length === 1 ? "visit" : "visits"}. Group totals include unnamed companions.</p></div>

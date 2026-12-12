@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BackLink } from "@/components/back-link";
 import { logout } from "@/app/login/actions";
 import { PhoneSignupForm } from "@/app/signup/phone-signup-form";
 import { acceptFamilyInvitation } from "@/app/app/resident/family/actions";
@@ -18,6 +18,6 @@ export default async function AcceptFamilyInvitationPage({ searchParams }: { sea
     {validShape && !signedIn ? <PhoneSignupForm role="host" nextPath={nextPath} /> : null}
     {validShape && signedIn && verifiedPhone ? <><p className="alert-success mt-5" role="status">Phone verified: {verifiedPhone}</p><form action={acceptFamilyInvitation} className="mt-5"><input type="hidden" name="token" value={token} /><button className="button-primary w-full">Accept household invitation</button></form></> : null}
     {validShape && signedIn && !verifiedPhone ? <div className="alert-error mt-5"><p>This account does not have a verified phone. Sign out, then continue with the invited phone number.</p><form action={logout} className="mt-3"><button className="button-secondary">Sign out</button></form></div> : null}
-    {signedIn ? <Link className="link-button mt-5 inline-block" href="/app">Return to workspace</Link> : null}
+    {signedIn ? <div className="mt-5"><BackLink href="/app" label="Return to workspace" /></div> : null}
   </section></main>;
 }

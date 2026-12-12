@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BackLink } from "@/components/back-link";
 import { requireActiveMembership } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
@@ -26,6 +26,6 @@ export default async function HostLocationsPage() {
       </article>)}
       {!requests.length ? <div className="card text-center"><h2 className="text-xl font-bold">No resident locations are waiting</h2><p className="copy mx-auto">New resident requests will appear here before administrator approval.</p></div> : null}
     </section>
-    <p className="mt-6"><Link className="link-button" href="/app/security">Back to gate desk</Link></p>
+    <div className="mt-6"><BackLink href="/app/security" label="Back to gate desk" /></div>
   </main>;
 }
