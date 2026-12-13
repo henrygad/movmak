@@ -1,10 +1,15 @@
-import { requireActiveMembership } from "@/lib/auth/dal";
+import { redirect } from "next/navigation";
+import { requireUser } from "@/lib/auth/dal";
+import { accountTypeFromMetadata } from "@/lib/auth/signup-flow";
 import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
 import { MemberProfileForm } from "@/components/member-profile-form";
 
 export default async function SecurityProfilePage() {
-  const context = await requireActiveMembership(["security"]);
+  const context = await requireUser();
+  if (context.kind === "inactive") redirect("/access-inactive");
+  if (context.kind === "active" && context.membership.role !== "security") redirect("/app");
+  if (context.kind === "no_membership" && accountTypeFromMetadata(context.user.user_metadata) !== "security") redirect("/app");
   const supabase = await createClient<DatabaseWithPendingOnboarding>();
   const { data: profile, error } = await supabase.from("user_profiles").select("full_name, contact_email, phone, verified_phone_e164").eq("user_id", context.user.id).single();
   if (error) throw new Error("Unable to load personal details.");

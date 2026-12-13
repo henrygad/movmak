@@ -28,10 +28,10 @@ export function ActionToastBridge() {
   }, []);
 
   return <Toast.Provider swipeDirection="right" duration={5000}>
-    {notice ? <Toast.Root key={notice.id} open onOpenChange={(open) => { if (!open) setNotice(null); }} className={`grid grid-cols-[auto_1fr_auto] items-start gap-3 rounded-2xl border bg-white p-4 shadow-2xl ${notice.kind === "error" ? "border-red-200" : "border-emerald-200"}`}>
-      {notice.kind === "error" ? <CircleAlert className="mt-0.5 text-red-700" size={20} /> : <CheckCircle2 className="mt-0.5 text-emerald-700" size={20} />}
-      <Toast.Description className="text-sm font-medium leading-6 text-slate-800">{notice.message}</Toast.Description>
-      <Toast.Close className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-950" aria-label="Close notification"><X size={18} /></Toast.Close>
+    {notice ? <Toast.Root key={notice.id} open onOpenChange={(open) => { if (!open) setNotice(null); }} className={`grid grid-cols-[auto_1fr_auto] items-start gap-3 rounded-2xl border p-4 shadow-2xl ${notice.kind === "error" ? "border-red-400/60 bg-red-950 text-red-50" : "border-emerald-400/60 bg-emerald-950 text-emerald-50"}`}>
+      {notice.kind === "error" ? <CircleAlert className="mt-0.5 text-red-300" size={20} /> : <CheckCircle2 className="mt-0.5 text-emerald-300" size={20} />}
+      <Toast.Description className="text-sm font-semibold leading-6 text-current">{notice.message}</Toast.Description>
+      <Toast.Close className="rounded-lg p-1 text-current/75 hover:bg-white/10 hover:text-white" aria-label="Close notification"><X size={18} /></Toast.Close>
     </Toast.Root> : null}
     <Toast.Viewport className="fixed right-4 top-4 z-[70] flex w-[min(24rem,calc(100%-2rem))] flex-col gap-3 outline-none" />
   </Toast.Provider>;

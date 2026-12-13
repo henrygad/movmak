@@ -1,5 +1,7 @@
 import Image from "next/image";
+import { AppIcon } from "@/components/app-icon";
 import { BackLink } from "@/components/back-link";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { requireActiveMembership } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
@@ -52,13 +54,22 @@ export default async function InvitationsPage() {
     <main className="content-shell">
       <section className="card">
         <p className="eyebrow">Authorized access</p>
-        <h1 className="title">Members and join links</h1>
-        <p className="copy">Share a secure role-specific link. New members remain blocked until an administrator approves them.</p>
-        <JoinLinkForm />
+        <h1 className="title">Members</h1>
+        <p className="copy">Create access links, review applicants, and manage everyone who belongs to this organization.</p>
       </section>
 
-      <section className="card mt-6">
+      <Tabs defaultValue="links" className="mt-6">
+        <TabsList aria-label="Member management sections">
+          <TabsTrigger value="links"><AppIcon name="user-plus" size={18} /><span className="hidden sm:inline">Join links</span><span className="admin-tab-count">{links.length}</span></TabsTrigger>
+          <TabsTrigger value="pending"><AppIcon name="pending" size={18} /><span className="hidden sm:inline">Pending members</span><span className="admin-tab-count">{requests.length}</span></TabsTrigger>
+          <TabsTrigger value="members"><AppIcon name="members" size={18} /><span className="hidden sm:inline">Organization members</span><span className="admin-tab-count">{memberships.length}</span></TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="links" className="grid gap-6">
+          <JoinLinkForm />
+      <section className="card">
         <h2 className="section-heading">Active join links</h2>
+        <p className="copy">View or revoke links already issued by your organization.</p>
         <div className="mt-5 grid gap-3">
           {links.map((link) => (
             <article className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 p-4 sm:flex-row sm:items-center" key={link.record_id}>
@@ -75,8 +86,10 @@ export default async function InvitationsPage() {
           {!links.length ? <p className="text-slate-600">No join links have been created.</p> : null}
         </div>
       </section>
+        </TabsContent>
 
-      <section className="card mt-6">
+        <TabsContent value="pending">
+      <section className="card">
         <h2 className="section-heading">Pending members</h2>
         <p className="copy">Review the submitted profile and verification status before granting access.</p>
         <div className="mt-5 grid gap-4">
@@ -125,8 +138,10 @@ export default async function InvitationsPage() {
           {!requests.length ? <p className="text-slate-600">No membership requests are waiting for review.</p> : null}
         </div>
       </section>
+        </TabsContent>
 
-      <section className="card mt-6">
+        <TabsContent value="members">
+      <section className="card">
         <h2 className="section-heading">Organization members</h2>
         <div className="mt-5 grid gap-4">
           {memberships.map((member) => (
@@ -150,6 +165,8 @@ export default async function InvitationsPage() {
         </div>
         <div className="mt-6"><BackLink href="/app/admin" label="Back to administrator dashboard" /></div>
       </section>
+        </TabsContent>
+      </Tabs>
     </main>
   );
 }

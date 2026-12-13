@@ -2,8 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/dal";
-import { PendingWorkspace } from "@/components/pending-workspace";
 import { MemberProfileForm } from "@/components/member-profile-form";
+import { AppIcon } from "@/components/app-icon";
 import { getMyJoinRequest } from "@/lib/auth/join-status";
 import { accountTypeFromMetadata } from "@/lib/auth/signup-flow";
 import { recoverJoinIntentPath } from "@/lib/auth/join-intent";
@@ -25,9 +25,39 @@ export default async function SecurityAccessPage() {
     const request = await getMyJoinRequest();
     const recoveryPath = request ? null : recoverJoinIntentPath(context.user.user_metadata);
     if (recoveryPath) redirect(recoveryPath);
-    return <PendingWorkspace role="security" request={request}>
+    const rejected = request?.request_status === "rejected";
+    const profileReady = Boolean(profile?.full_name?.trim() && (profile.phone?.trim() || profile.verified_phone_e164));
+    return <main className="content-shell">
+      <section className="card">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div><p className="eyebrow">Security dashboard</p><h1 className="title">Gate desk</h1><p className="copy">Complete your profile while your organization reviews your Security access.</p></div>
+          <span className={`status-badge ${rejected ? "status-suspended" : "status-expected"}`}>{rejected ? "Request not approved" : "Pending approval"}</span>
+        </div>
+        {request?.organization_name ? <p className="mt-5 text-sm text-slate-600">Organization: <strong className="text-slate-900">{request.organization_name}</strong></p> : null}
+      </section>
+
+      <section className="mt-6 grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
+        <article className="card">
+          <div className="flex items-start gap-3"><span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800"><AppIcon name="security" size={23} /></span><div><h2 className="section-heading">Account setup</h2><p className="copy mt-1">Admin can approve you after your required details are available.</p></div></div>
+          <div className="mt-5 grid gap-3">
+            <SetupCheck complete={Boolean(profile?.full_name?.trim())} label="Full name added" />
+            <SetupCheck complete={Boolean(profile?.phone?.trim() || profile?.verified_phone_e164)} label="Phone number verified" />
+            <SetupCheck complete={profileReady && request?.request_status === "pending"} label="Ready for administrator review" />
+          </div>
+        </article>
+        <article className="card">
+          <p className="eyebrow">Locked until approval</p>
+          <h2 className="section-heading mt-2">Security operations</h2>
+          <div className="mt-5 grid gap-3 text-sm text-slate-600">
+            <LockedFeature icon="gate" label="Scan visitor and resident QR codes" />
+            <LockedFeature icon="visitors" label="View visitor activity and people inside" />
+            <LockedFeature icon="resident-access" label="Verify or approve resident details" />
+          </div>
+        </article>
+      </section>
+
       {profileError || !profile ? <p className="alert-error mt-6">Your profile could not be loaded.</p> : <MemberProfileForm role="security" contactEmail={profile.contact_email} fullName={profile.full_name} phone={profile.phone} verifiedPhone={profile.verified_phone_e164} />}
-    </PendingWorkspace>;
+    </main>;
   }
 
   if (context.membership.role !== "security") redirect("/app");
@@ -59,4 +89,12 @@ export default async function SecurityAccessPage() {
     <section className="card mt-6"><p className="eyebrow">Personal details</p><h2 className="section-heading mt-2">Your profile</h2><p className="copy">Update your name, contact email, verified phone, or private profile photo.</p><Link className="button-secondary mt-5 inline-block" href="/app/security/profile">Manage personal details</Link></section>
     <aside className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-950"><strong>Gate reminder:</strong> Confirm the person physically before recording entry.</aside>
   </main>;
+}
+
+function SetupCheck({ complete, label }: { complete: boolean; label: string }) {
+  return <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3"><span className={`flex size-7 items-center justify-center rounded-full text-sm font-black ${complete ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`}>{complete ? "✓" : "•"}</span><span className="font-semibold text-slate-800">{label}</span></div>;
+}
+
+function LockedFeature({ icon, label }: { icon: "gate" | "visitors" | "resident-access"; label: string }) {
+  return <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3"><AppIcon className="text-slate-500" name={icon} size={20} /><span>{label}</span><span className="ml-auto text-xs font-bold uppercase tracking-wide text-amber-800">Locked</span></div>;
 }

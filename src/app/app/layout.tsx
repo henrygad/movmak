@@ -27,6 +27,7 @@ export default async function ProtectedLayout({ children }: { children: ReactNod
             <div className="flex shrink-0 items-center gap-3"><span className="status-badge status-expected capitalize">{accountType === "host" ? "resident" : accountType} account</span><form action={logout}><button className="button-ghost" type="submit">Sign out</button></form></div>
           </div>
         </header>
+        {accountType === "security" ? <nav className="mx-auto flex max-w-6xl gap-1 px-4 pt-3 sm:px-8" aria-label="Pending Security navigation"><Link className="app-nav-link" href="/app/security">Dashboard</Link><Link className="app-nav-link" href="/app/security/profile">Personal details</Link></nav> : null}
         {children}
       </div>
     );

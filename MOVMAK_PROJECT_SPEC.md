@@ -23,6 +23,7 @@ These approved rules replace any older conflicting text later in this document:
 - `/` is the public Movmak landing page. `/login` is the account chooser.
 - Administrators authenticate with email/password or Google. Their verified phone is contact information only and is required during organization onboarding.
 - Residents and Security authenticate with phone number and OTP for both registration and login. Personal details are collected during onboarding. Resident signup requires an organization link; Security signup is invitation-only.
+- Pending Security applicants may enter a limited dashboard immediately after phone authentication to add their full name and contact details. Until an administrator approves the membership, server-side authorization blocks QR scanning, visitor inventory, gate actions, vehicle verification, and resident verification or approval.
 - A QR scan previews the visit only. Security manually chooses Allow entry, Contact resident, Deny entry, Cancel, or Checkout. A scan never silently changes visit status.
 - The resident chooses the visit reason before sharing a link or QR.
 - Resident authorization, visitor-declared companions, and Security-admitted companions are stored separately. Security may admit fewer companions but cannot exceed the resident limit. Resident-created QR authorization cannot be edited.

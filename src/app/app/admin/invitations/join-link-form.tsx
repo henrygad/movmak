@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState, useTransition } from "react";
+import { AppIcon } from "@/components/app-icon";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { createJoinLink, revokeJoinLink, type JoinLinkState } from "./actions";
 
@@ -16,32 +17,73 @@ export function JoinLinkForm() {
     }
   }, [state.joinLinkId, state.joinPath]);
 
-  return <form action={action} className="mt-6 grid gap-4 sm:grid-cols-3">
-    <label className="text-sm font-semibold">Role
-      <select className="field" name="role" defaultValue="host"><option value="host">Resident</option><option value="security">Security</option></select>
-    </label>
-    <label className="text-sm font-semibold">Expires after
-      <select className="field" name="durationDays" defaultValue="7"><option value="1">1 day</option><option value="7">7 days</option><option value="30">30 days</option></select>
-    </label>
+  return <>
+    {state.joinPath ? <JoinPath key={state.joinLinkId} path={state.joinPath} message={state.message} /> : null}
+    <form action={action} className="admin-link-builder">
+    <div className="admin-link-builder-heading">
+      <span><AppIcon name="user-plus" size={24} /></span>
+      <div><h2>Create a secure join link</h2><p>Choose who may use this link and how long it should remain available.</p></div>
+    </div>
+    <fieldset className="admin-link-choice-group">
+      <legend>Member type</legend>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Choice name="role" value="host" title="Resident" description="For residents and household account holders" defaultChecked icon="members" />
+        <Choice name="role" value="security" title="Security" description="For authorized gate security personnel" icon="security" />
+      </div>
+    </fieldset>
+    <fieldset className="admin-link-choice-group">
+      <legend>Link expiry</legend>
+      <div className="grid grid-cols-3 gap-2">
+        <Duration value="1" label="1 day" />
+        <Duration value="7" label="7 days" defaultChecked />
+        <Duration value="30" label="30 days" />
+      </div>
+    </fieldset>
     <button className="button-primary self-end" disabled={pending}>{pending ? "Creating…" : "Create join link"}</button>
     {state.error ? <p className="alert-error sm:col-span-3" role="alert">{state.error}</p> : null}
-    {state.joinPath ? <JoinPath path={state.joinPath} message={state.message} /> : null}
-  </form>;
+    </form>
+  </>;
+}
+
+function Choice({ name, value, title, description, defaultChecked = false, icon }: { name: string; value: string; title: string; description: string; defaultChecked?: boolean; icon: "members" | "security" }) {
+  return <label className="admin-link-choice">
+    <input className="peer sr-only" type="radio" name={name} value={value} defaultChecked={defaultChecked} />
+    <span className="admin-link-choice-icon"><AppIcon name={icon} size={21} /></span>
+    <span><strong>{title}</strong><small>{description}</small></span>
+    <i aria-hidden="true" />
+  </label>;
+}
+
+function Duration({ value, label, defaultChecked = false }: { value: string; label: string; defaultChecked?: boolean }) {
+  return <label className="admin-link-duration">
+    <input className="peer sr-only" type="radio" name="durationDays" value={value} defaultChecked={defaultChecked} />
+    <span>{label}</span>
+  </label>;
 }
 
 function JoinPath({ path, message }: { path: string; message: string | null }) {
   const [feedback, setFeedback] = useState(message);
   const [copied, setCopied] = useState(false);
-  return <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 sm:col-span-3">
-    <p className="font-semibold text-emerald-950" role="status">{feedback}</p>
-    <p className="mt-2 break-all text-sm text-emerald-900">{path}</p>
-    <button className="button-secondary mt-3" type="button" onClick={async () => {
+
+  return <section className="admin-join-link-result" aria-labelledby="new-join-link-title">
+    <div className="admin-join-link-result-heading">
+      <span><AppIcon name="arrow-right" size={22} /></span>
+      <div>
+        <p className="eyebrow">New link created</p>
+        <h2 id="new-join-link-title">Ready to share</h2>
+        <p role="status">{feedback}</p>
+      </div>
+    </div>
+    <div className="admin-join-link-copy-row">
+      <p className="admin-join-link-path">{path}</p>
+      <button className="button-primary" type="button" onClick={async () => {
       await navigator.clipboard.writeText(`${window.location.origin}${path}`);
       setCopied(true);
       setFeedback("Join link copied.");
       window.setTimeout(() => setCopied(false), 2000);
     }}>{copied ? "Copied" : "Copy link"}</button>
-  </div>;
+    </div>
+  </section>;
 }
 
 export function JoinLinkActions({ id }: { id: string }) {
