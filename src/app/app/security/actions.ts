@@ -194,13 +194,20 @@ export async function updateVisitCompanions(_state: GateResult, formData: FormDa
 export async function verifyHostLocation(_state: LocationVerificationState, formData: FormData): Promise<LocationVerificationState> {
   const targetId = formData.get("targetId")?.toString() ?? "";
   const targetType = formData.get("targetType")?.toString() ?? "";
-  const address = formData.get("address")?.toString().trim() ?? "";
+  const areaZone = formData.get("areaZone")?.toString().trim() ?? "";
+  const houseNumber = formData.get("houseNumber")?.toString().trim() ?? "";
+  const flatUnit = formData.get("flatUnit")?.toString().trim() ?? "";
   const occupancyType = formData.get("occupancyType")?.toString() ?? "";
-  if (!targetId || (targetType !== "request" && targetType !== "membership") || address.length < 5 || address.length > 300) return { error: "Enter the resident's full house or unit address.", message: null };
+  if (!targetId || (targetType !== "request" && targetType !== "membership")) return { error: "This resident verification request is invalid.", message: null };
   if (occupancyType !== "landlord" && occupancyType !== "tenant") return { error: "Choose landlord or tenant.", message: null };
+  if (areaZone.length < 2 || areaZone.length > 120) return { error: "Enter the resident's area or zone.", message: null };
+  if (houseNumber.length < 1 || houseNumber.length > 80) return { error: "Enter the resident's house number or name.", message: null };
+  if (flatUnit.length > 80) return { error: "The flat or unit is too long.", message: null };
   const { supabase } = await securityClient();
   const { data, error } = await supabase.rpc("verify_pending_host_location", {
-    p_address: address,
+    p_area_zone: areaZone,
+    p_flat_unit: flatUnit || null,
+    p_house_number: houseNumber,
     p_occupancy_type: occupancyType,
     p_target_id: targetId,
     p_target_type: targetType,

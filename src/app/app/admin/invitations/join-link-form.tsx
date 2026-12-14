@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { AppIcon } from "@/components/app-icon";
+import { announceActionToast } from "@/components/action-toast-bridge";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { createJoinLink, revokeJoinLink, type JoinLinkState } from "./actions";
 
@@ -18,7 +19,6 @@ export function JoinLinkForm() {
   }, [state.joinLinkId, state.joinPath]);
 
   return <>
-    {state.joinPath ? <JoinPath key={state.joinLinkId} path={state.joinPath} message={state.message} /> : null}
     <form action={action} className="admin-link-builder">
     <div className="admin-link-builder-heading">
       <span><AppIcon name="user-plus" size={24} /></span>
@@ -42,6 +42,7 @@ export function JoinLinkForm() {
     <button className="button-primary self-end" disabled={pending}>{pending ? "Creating…" : "Create join link"}</button>
     {state.error ? <p className="alert-error sm:col-span-3" role="alert">{state.error}</p> : null}
     </form>
+    {state.joinPath ? <JoinPath key={state.joinLinkId} path={state.joinPath} message={state.message} /> : null}
   </>;
 }
 
@@ -64,6 +65,10 @@ function Duration({ value, label, defaultChecked = false }: { value: string; lab
 function JoinPath({ path, message }: { path: string; message: string | null }) {
   const [feedback, setFeedback] = useState(message);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (feedback) announceActionToast(feedback);
+  }, [feedback]);
 
   return <section className="admin-join-link-result" aria-labelledby="new-join-link-title">
     <div className="admin-join-link-result-heading">
@@ -92,6 +97,10 @@ export function JoinLinkActions({ id }: { id: string }) {
   const [viewPath, setViewPath] = useState<string | null>(null);
   const [viewOpen, setViewOpen] = useState(false);
   const [revokeOpen, setRevokeOpen] = useState(false);
+
+  useEffect(() => {
+    if (message) announceActionToast(message, message.includes("no longer") ? "error" : "success");
+  }, [message]);
 
   function viewLink() {
     const path = window.sessionStorage.getItem(storageKey(id));

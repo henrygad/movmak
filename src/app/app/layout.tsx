@@ -10,6 +10,8 @@ import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.typ
 import { WorkspaceLiveRefresh } from "@/components/workspace-live-refresh";
 import { AdminShell } from "@/components/admin-shell";
 import { ActionToastBridge } from "@/components/action-toast-bridge";
+import { SecurityShell } from "@/components/security-shell";
+import { ResidentShell } from "@/components/resident-shell";
 
 export default async function ProtectedLayout({ children }: { children: ReactNode }) {
   const context = await requireUser();
@@ -17,6 +19,16 @@ export default async function ProtectedLayout({ children }: { children: ReactNod
   if (context.kind === "no_membership") {
     const accountType = accountTypeFromMetadata(context.user.user_metadata);
     if (accountType !== "host" && accountType !== "security") redirect("/onboarding");
+    if (accountType === "security") return <>
+      <ActionToastBridge />
+      <WorkspaceLiveRefresh />
+      <SecurityShell active={false}>{children}</SecurityShell>
+    </>;
+    if (accountType === "host") return <>
+      <ActionToastBridge />
+      <WorkspaceLiveRefresh />
+      <ResidentShell active={false}>{children}</ResidentShell>
+    </>;
     return (
       <div className="min-h-screen bg-slate-50">
         <ActionToastBridge />
@@ -27,7 +39,6 @@ export default async function ProtectedLayout({ children }: { children: ReactNod
             <div className="flex shrink-0 items-center gap-3"><span className="status-badge status-expected capitalize">{accountType === "host" ? "resident" : accountType} account</span><form action={logout}><button className="button-ghost" type="submit">Sign out</button></form></div>
           </div>
         </header>
-        {accountType === "security" ? <nav className="mx-auto flex max-w-6xl gap-1 px-4 pt-3 sm:px-8" aria-label="Pending Security navigation"><Link className="app-nav-link" href="/app/security">Dashboard</Link><Link className="app-nav-link" href="/app/security/profile">Personal details</Link></nav> : null}
         {children}
       </div>
     );
@@ -46,6 +57,28 @@ export default async function ProtectedLayout({ children }: { children: ReactNod
         organizationName={context.organization.name}
         unreadNotifications={unreadNotifications ?? 0}
       >{children}</AdminShell>
+    </>;
+  }
+  if (context.membership.role === "security") {
+    const supabase = await createClient<DatabaseWithPendingOnboarding>();
+    const [{ data: locations }, { data: vehicles }] = await Promise.all([
+      supabase.rpc("list_pending_host_location_verifications"),
+      supabase.rpc("list_resident_vehicle_inventory", { p_status: "pending" }),
+    ]);
+    const notificationCount = (locations ?? []).filter((item) => !item.location_verified_at).length + (vehicles?.length ?? 0);
+    return <>
+      <ActionToastBridge />
+      <WorkspaceLiveRefresh />
+      <SecurityShell active organizationName={context.organization.name} notificationCount={notificationCount}>{children}</SecurityShell>
+    </>;
+  }
+  if (context.membership.role === "host") {
+    const supabase = await createClient<DatabaseWithPendingOnboarding>();
+    const { count } = await supabase.from("resident_notifications").select("id", { count: "exact", head: true }).eq("resident_membership_id", context.membership.id).is("read_at", null);
+    return <>
+      <ActionToastBridge />
+      <WorkspaceLiveRefresh />
+      <ResidentShell active organizationName={context.organization.name} notificationCount={count ?? 0}>{children}</ResidentShell>
     </>;
   }
   return (

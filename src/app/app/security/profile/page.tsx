@@ -11,7 +11,8 @@ export default async function SecurityProfilePage() {
   if (context.kind === "active" && context.membership.role !== "security") redirect("/app");
   if (context.kind === "no_membership" && accountTypeFromMetadata(context.user.user_metadata) !== "security") redirect("/app");
   const supabase = await createClient<DatabaseWithPendingOnboarding>();
-  const { data: profile, error } = await supabase.from("user_profiles").select("full_name, contact_email, phone, verified_phone_e164").eq("user_id", context.user.id).single();
+  const { data: profile, error } = await supabase.from("user_profiles").select("full_name, contact_email, phone, verified_phone_e164, profile_photo_path").eq("user_id", context.user.id).single();
   if (error) throw new Error("Unable to load personal details.");
-  return <main className="content-shell"><section className="card"><p className="eyebrow">Security profile</p><h1 className="title">Personal details</h1><p className="copy">Update your contact information. Phone changes still require OTP verification.</p></section><MemberProfileForm role="security" contactEmail={profile.contact_email} fullName={profile.full_name} phone={profile.phone} verifiedPhone={profile.verified_phone_e164} /></main>;
+  const { data: signedPhoto } = profile.profile_photo_path ? await supabase.storage.from("member-profile-photos").createSignedUrl(profile.profile_photo_path, 3600) : { data: null };
+  return <main className="content-shell"><section className="card"><p className="eyebrow">Security profile</p><h1 className="title">Personal details</h1><p className="copy">Update your contact information. Phone changes still require OTP verification.</p></section><MemberProfileForm role="security" contactEmail={profile.contact_email} fullName={profile.full_name} phone={profile.phone} verifiedPhone={profile.verified_phone_e164} profilePhotoUrl={signedPhoto?.signedUrl ?? null} /></main>;
 }

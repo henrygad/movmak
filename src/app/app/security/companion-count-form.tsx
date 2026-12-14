@@ -27,8 +27,8 @@ export function CompanionCountForm({ visitId, groupSize }: { visitId: string; gr
         <input className="field max-w-32 font-normal" name="companionCount" type="number" min={0} max={99} value={companionCount} onChange={(event) => setCompanionCount(event.target.value)} required />
       </label>
       <button className="button-secondary mt-3" disabled={pending}>{pending ? "Updating…" : "Update companions"}</button>
-      {state.error ? <p className="mt-3 text-sm text-red-800" role="alert">{state.error}</p> : null}
-      {state.message ? <p className="mt-3 text-sm text-emerald-800" role="status">{state.message}</p> : null}
+      {state.error ? <p className="alert-error mt-3 text-sm" role="alert">{state.error}</p> : null}
+      {state.message ? <p className="alert-success mt-3 text-sm" role="status">{state.message}</p> : null}
     </form>
     <ConfirmDialog
       open={confirmOpen}

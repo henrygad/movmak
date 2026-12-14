@@ -66,8 +66,8 @@ export function RequestReviewForm({
         {approvalDisabled && approvalDisabledReason ? (
           <p className="w-full text-xs font-medium text-amber-800" role="status">{approvalDisabledReason}</p>
         ) : null}
-        {state.error ? <p className="w-full text-xs text-red-800" role="alert">{state.error}</p> : null}
-        {state.message ? <p className="w-full text-xs text-emerald-800" role="status">{state.message}</p> : null}
+        {state.error ? <p className="alert-error w-full text-xs" role="alert">{state.error}</p> : null}
+        {state.message ? <p className="alert-success w-full text-xs" role="status">{state.message}</p> : null}
       </form>
       <ConfirmDialog
         open={decision !== null}

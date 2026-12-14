@@ -27,10 +27,11 @@ export default async function SecurityAccessPage() {
     if (recoveryPath) redirect(recoveryPath);
     const rejected = request?.request_status === "rejected";
     const profileReady = Boolean(profile?.full_name?.trim() && (profile.phone?.trim() || profile.verified_phone_e164));
+    const { data: pendingPhoto } = profile?.profile_photo_path ? await supabase.storage.from("member-profile-photos").createSignedUrl(profile.profile_photo_path, 3600) : { data: null };
     return <main className="content-shell">
       <section className="card">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div><p className="eyebrow">Security dashboard</p><h1 className="title">Gate desk</h1><p className="copy">Complete your profile while your organization reviews your Security access.</p></div>
+          <div><p className="eyebrow">Dashboard</p><h1 className="title">Security dashboard</h1><p className="copy">Complete your profile while your organization reviews your Security access.</p></div>
           <span className={`status-badge ${rejected ? "status-suspended" : "status-expected"}`}>{rejected ? "Request not approved" : "Pending approval"}</span>
         </div>
         {request?.organization_name ? <p className="mt-5 text-sm text-slate-600">Organization: <strong className="text-slate-900">{request.organization_name}</strong></p> : null}
@@ -56,7 +57,7 @@ export default async function SecurityAccessPage() {
         </article>
       </section>
 
-      {profileError || !profile ? <p className="alert-error mt-6">Your profile could not be loaded.</p> : <MemberProfileForm role="security" contactEmail={profile.contact_email} fullName={profile.full_name} phone={profile.phone} verifiedPhone={profile.verified_phone_e164} />}
+      {profileError || !profile ? <p className="alert-error mt-6">Your profile could not be loaded.</p> : <MemberProfileForm role="security" contactEmail={profile.contact_email} fullName={profile.full_name} phone={profile.phone} verifiedPhone={profile.verified_phone_e164} profilePhotoUrl={pendingPhoto?.signedUrl ?? null} />}
     </main>;
   }
 
@@ -68,15 +69,15 @@ export default async function SecurityAccessPage() {
   }
 
   return <main className="content-shell">
-    <section className="card">
+    <section className="card security-dashboard-hero">
       <div className="flex items-center gap-4">
         {profilePhotoUrl ? <Image unoptimized src={profilePhotoUrl} alt="Security profile" width={56} height={56} className="size-14 rounded-full object-cover" /> : <span className="flex size-14 items-center justify-center rounded-full bg-emerald-100 text-xl font-black text-emerald-800">{profile?.full_name?.charAt(0) ?? "S"}</span>}
-        <div><p className="eyebrow">Security</p><h1 className="title mt-1">Gate desk</h1></div>
+        <div><p className="eyebrow">Dashboard</p><h1 className="title mt-1">Security dashboard</h1></div>
       </div>
       <p className="copy">Manage visitor entry and exit for {context.organization.name}.</p>
       {!profile?.full_name || !profile.phone ? <p className="alert-error mt-5">Add your full name and phone number below.</p> : null}
     </section>
-    <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <section className="security-action-grid mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Link className="rounded-2xl bg-slate-950 p-6 text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-slate-800" href="/app/security/resident-access"><span className="text-sm font-black tracking-wider text-emerald-300" aria-hidden="true">PASS</span><h2 className="mt-5 text-xl font-bold">Resident access</h2><p className="mt-2 text-sm leading-6 text-slate-300">Verify a temporary resident QR.</p></Link>
       <Link className="card transition hover:-translate-y-0.5 hover:border-emerald-300" href="/app/security/residents"><span className="text-sm font-black tracking-wider text-emerald-700" aria-hidden="true">LOG</span><h2 className="mt-5 text-xl font-bold">Resident records</h2><p className="mt-2 text-sm leading-6 text-slate-500">Restricted entry and exit inventory.</p></Link>
       <Link className="card transition hover:-translate-y-0.5 hover:border-emerald-300" href="/app/security/vehicles"><span className="text-sm font-black tracking-wider text-emerald-700" aria-hidden="true">CAR</span><h2 className="mt-5 text-xl font-bold">Resident vehicles</h2><p className="mt-2 text-sm leading-6 text-slate-500">Physically verify registered vehicles.</p></Link>

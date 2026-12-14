@@ -22,7 +22,7 @@ export default async function HostLocationsPage() {
           <div><h2 className="text-xl font-bold text-slate-950">{request.full_name ?? "Resident applicant"}</h2><p className="mt-1 text-sm text-slate-600">{request.phone ?? "Phone not provided"}</p></div>
           <span className={`status-badge ${request.location_verified_at ? "status-active" : "status-expected"}`}>{request.location_verified_at ? "Verified" : "Needs verification"}</span>
         </div>
-        {request.location_verified_at ? <p className="alert-success mt-5">Verified by {request.location_verified_by_name ?? "security"}.</p> : <LocationVerificationForm targetId={request.verification_target_id} targetType={request.verification_target_type} address={request.address} occupancyType={request.occupancy_type} />}
+        {request.location_verified_at ? <p className="alert-success mt-5">Verified by {request.location_verified_by_name ?? "security"}.</p> : <LocationVerificationForm targetId={request.verification_target_id} targetType={request.verification_target_type} occupancyType={request.property_status ?? request.occupancy_type} areaZone={request.area_zone} houseNumber={request.house_number} flatUnit={request.flat_unit} />}
       </article>)}
       {!requests.length ? <div className="card text-center"><h2 className="text-xl font-bold">No resident locations are waiting</h2><p className="copy mx-auto">New resident requests will appear here before administrator approval.</p></div> : null}
     </section>

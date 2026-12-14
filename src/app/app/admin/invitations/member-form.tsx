@@ -35,8 +35,8 @@ export function MemberForm({ id, role, status, disabled, activationBlocked = fal
       <button className="button-secondary" disabled={disabled || pending || (selectedStatus === "active" && activationBlocked)}>{pending ? "Saving…" : "Save status"}</button>
       {disabled ? <p className="w-full text-xs text-slate-500">You cannot change your own membership.</p> : <p className="w-full text-xs text-slate-500">Roles are permanent. Create another account if a person needs a different role.</p>}
       {selectedStatus === "active" && activationBlocked ? <p className="w-full text-xs font-semibold text-amber-800">Security must verify the changed household details before administrator reapproval.</p> : null}
-      {state.error ? <p className="w-full text-sm text-red-800" role="alert">{state.error}</p> : null}
-      {state.message ? <p className="w-full text-sm text-emerald-800" role="status">{state.message}</p> : null}
+      {state.error ? <p className="alert-error w-full text-sm" role="alert">{state.error}</p> : null}
+      {state.message ? <p className="alert-success w-full text-sm" role="status">{state.message}</p> : null}
     </form>
     <ConfirmDialog
       open={confirmOpen}

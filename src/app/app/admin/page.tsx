@@ -47,7 +47,7 @@ export default async function AdminAccessPage() {
   ];
 
   return <main className="content-shell admin-overview">
-    <section className="admin-overview-heading"><div><p className="eyebrow">Administrator workspace</p><h1>Overview</h1><p>Live estate activity at a glance</p></div><span className="admin-updated-note"><i />Updates automatically</span></section>
+    <section className="admin-overview-heading"><div><p className="eyebrow">Dashboard</p><h1>Administrator dashboard</h1><p>Live organization activity at a glance</p></div><span className="admin-updated-note"><i />Updates automatically</span></section>
     <section className="admin-stat-grid" aria-label="Visitor overview">{cards.map((card, index) => <Link className="admin-stat-card" href={card.href} key={card.label} style={{ animationDelay: `${index * 70}ms` }}><span className="admin-stat-icon" data-tone={card.tone}><AppIcon name={card.icon} size={29} /></span><span><small>{card.label}</small><strong>{card.value}</strong></span></Link>)}</section>
 
     <section className="admin-dashboard-grid">

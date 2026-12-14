@@ -77,7 +77,8 @@ type MembershipsWithVerification = {
 type PendingFunctions = Omit<
   PublicSchema["Functions"],
   "create_organization_with_admin" | "preview_visit_by_qr" | "get_currently_inside" |
-  "update_organization_settings" | "update_visit_companions" | "update_my_primary_resident_profile"
+  "update_organization_settings" | "update_visit_companions" | "update_my_primary_resident_profile" |
+  "list_pending_host_location_verifications" | "verify_pending_host_location"
 > & {
   create_organization_with_admin: {
     Args: { p_name: string; p_website_url: string; p_timezone?: string };
@@ -333,9 +334,10 @@ type PendingFunctions = Omit<
   list_pending_host_location_verifications: {
     Args: never;
     Returns: {
-      address: string | null; full_name: string | null; host_user_id: string;
+      address: string | null; area_zone: string | null; flat_unit: string | null;
+      full_name: string | null; host_user_id: string; house_number: string | null;
       location_verified_at: string | null; location_verified_by_name: string | null;
-      occupancy_type: string | null; phone: string | null; profile_photo_path: string | null;
+      occupancy_type: string | null; phone: string | null; profile_photo_path: string | null; property_status: string | null;
       requested_at: string; verification_target_id: string; verification_target_type: string;
     }[];
   };
@@ -357,7 +359,7 @@ type PendingFunctions = Omit<
     }[];
   };
   verify_pending_host_location: {
-    Args: { p_address: string; p_occupancy_type: string; p_target_id: string; p_target_type: string };
+    Args: { p_area_zone: string; p_flat_unit: string | null; p_house_number: string; p_occupancy_type: string; p_target_id: string; p_target_type: string };
     Returns: boolean;
   };
   issue_resident_access_credential: {

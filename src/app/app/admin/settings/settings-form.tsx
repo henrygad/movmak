@@ -112,8 +112,8 @@ export function OrganizationSettingsForm({ organizationName, logoUrl, website, a
       </Card>
     </div>
 
-    {state.error ? <Alert className="border-red-300/35 bg-red-950/35 text-red-100" variant="destructive"><AlertCircle /><AlertTitle>Settings not saved</AlertTitle><AlertDescription className="text-red-100/80">{state.error}</AlertDescription></Alert> : null}
-    {state.message ? <Alert className="border-emerald-300/35 bg-emerald-950/35 text-emerald-100"><CheckCircle2 /><AlertTitle>Changes saved</AlertTitle><AlertDescription className="text-emerald-100/80">{state.message}</AlertDescription></Alert> : null}
+    {state.error ? <Alert data-action-toast="error" data-toast-message={state.error} className="border-red-300/35 bg-red-950/35 text-red-100" variant="destructive"><AlertCircle /><AlertTitle>Settings not saved</AlertTitle><AlertDescription className="text-red-100/80">{state.error}</AlertDescription></Alert> : null}
+    {state.message ? <Alert data-action-toast="success" data-toast-message={state.message} className="border-emerald-300/35 bg-emerald-950/35 text-emerald-100"><CheckCircle2 /><AlertTitle>Changes saved</AlertTitle><AlertDescription className="text-emerald-100/80">{state.message}</AlertDescription></Alert> : null}
 
     <div className="flex flex-col gap-4 rounded-2xl border border-white/15 bg-[#073d30]/90 p-4 shadow-[0_18px_45px_rgba(0,0,0,0.16)] backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between sm:p-5">
       <div><p className="font-semibold text-white">Ready to update your organization?</p><p className="mt-1 text-xs leading-5 text-emerald-50/60">Changes appear across authorized Movmak screens after saving.</p></div>

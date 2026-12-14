@@ -71,7 +71,7 @@ export function ResidentPassPanel({
   const usable = Boolean(qrImage && secondsLeft !== null && secondsLeft > 0);
 
   return (
-    <section className="card mt-6" aria-labelledby="resident-pass-heading">
+    <section className="card resident-pass-card mt-6" aria-labelledby="resident-pass-heading">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="eyebrow">Resident access</p>

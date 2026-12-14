@@ -13,6 +13,7 @@ export async function markNotificationRead(formData: FormData) {
   await supabase.from("resident_notifications").update({ read_at: new Date().toISOString() })
     .eq("id", id).eq("resident_membership_id", context.membership.id);
   revalidatePath("/app/resident");
+  revalidatePath("/app/resident/notifications");
 }
 
 export async function markAllNotificationsRead() {
@@ -21,4 +22,5 @@ export async function markAllNotificationsRead() {
   await supabase.from("resident_notifications").update({ read_at: new Date().toISOString() })
     .eq("resident_membership_id", context.membership.id).is("read_at", null);
   revalidatePath("/app/resident");
+  revalidatePath("/app/resident/notifications");
 }

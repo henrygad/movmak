@@ -5,6 +5,11 @@ import { CheckCircle2, CircleAlert, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 type Notice = { id: number; message: string; kind: "success" | "error" };
+type ActionToastDetail = { message: string; kind?: "success" | "error" };
+
+export function announceActionToast(message: string, kind: "success" | "error" = "success") {
+  window.dispatchEvent(new CustomEvent<ActionToastDetail>("movmak:action-toast", { detail: { message, kind } }));
+}
 
 export function ActionToastBridge() {
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -12,19 +17,36 @@ export function ActionToastBridge() {
 
   useEffect(() => {
     const show = (element: Element) => {
-      if (!element.matches(".alert-success, .alert-error")) return;
-      const message = element.textContent?.trim();
+      if (!element.matches(".alert-success, .alert-error, [data-action-toast]")) return;
+      const message = element.getAttribute("data-toast-message")?.trim() || element.textContent?.trim();
       if (!message || message === previous.current) return;
       previous.current = message;
-      setNotice({ id: Date.now(), message, kind: element.classList.contains("alert-error") ? "error" : "success" });
+      const kind = element.getAttribute("data-action-toast") === "error" || element.classList.contains("alert-error") ? "error" : "success";
+      setNotice({ id: Date.now(), message, kind });
     };
-    const observer = new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach((node) => {
-      if (!(node instanceof Element)) return;
-      show(node);
-      node.querySelectorAll(".alert-success, .alert-error").forEach(show);
-    })));
-    observer.observe(document.body, { childList: true, subtree: true });
-    return () => observer.disconnect();
+    const onActionToast = (event: Event) => {
+      const detail = (event as CustomEvent<ActionToastDetail>).detail;
+      if (!detail?.message || detail.message === previous.current) return;
+      previous.current = detail.message;
+      setNotice({ id: Date.now(), message: detail.message, kind: detail.kind ?? "success" });
+    };
+    const observer = new MutationObserver((records) => records.forEach((record) => {
+      record.addedNodes.forEach((node) => {
+        if (!(node instanceof Element)) return;
+        show(node);
+        node.querySelectorAll(".alert-success, .alert-error, [data-action-toast]").forEach(show);
+      });
+      if (record.type === "characterData" && record.target.parentElement) {
+        const feedback = record.target.parentElement.closest(".alert-success, .alert-error, [data-action-toast]");
+        if (feedback) show(feedback);
+      }
+    }));
+    window.addEventListener("movmak:action-toast", onActionToast);
+    observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+    return () => {
+      window.removeEventListener("movmak:action-toast", onActionToast);
+      observer.disconnect();
+    };
   }, []);
 
   return <Toast.Provider swipeDirection="right" duration={5000}>
