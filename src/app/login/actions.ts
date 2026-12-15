@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { safeNextPath, validateLoginCredentials } from "@/lib/auth/access";
 import { hostCredentialCookieName } from "@/lib/host/credential-cookie";
+import { hostCodeCookieName, visitorInvitationCookieName } from "@/lib/host/visitor-credential-cookie";
 import { cookies } from "next/headers";
 import { resolvePostAuthPath } from "@/lib/auth/join-intent";
 
@@ -52,6 +53,9 @@ export async function login(
 export async function logout() {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  (await cookies()).set(hostCredentialCookieName, "", { path: "/app/host", maxAge: 0 });
+  const cookieStore = await cookies();
+  cookieStore.set(hostCredentialCookieName, "", { path: "/app", maxAge: 0 });
+  cookieStore.set(hostCodeCookieName, "", { path: "/app", maxAge: 0 });
+  cookieStore.set(visitorInvitationCookieName, "", { path: "/app", maxAge: 0 });
   redirect("/login");
 }

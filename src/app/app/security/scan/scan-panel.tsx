@@ -31,7 +31,7 @@ export function ScanPanel({ gates }: { gates: { gate_id: string; gate_name: stri
   const [keepCameraReady, setKeepCameraReady] = useState(true);
   const [awaitingNextScan, setAwaitingNextScan] = useState(false);
   const [decision, setDecision] = useState<GateDecision | "checkout" | null>(null);
-  const [admittedCompanions, setAdmittedCompanions] = useState(0);
+  const [admittedCompanions, setAdmittedCompanions] = useState<number | "">(0);
   const [denialReason, setDenialReason] = useState("resident_unavailable");
   const [reviewNote, setReviewNote] = useState("");
   const [arrivalMode, setArrivalMode] = useState<VisitorArrivalMode | "">("");
@@ -179,7 +179,7 @@ export function ScanPanel({ gates }: { gates: { gate_id: string; gate_name: stri
             <span className="mt-1 block text-xs font-normal text-slate-500">This gate will be saved on the visitor record.</span>
           </label>
           {result.visit.visit_status === "expected" && !result.resultingStatus ? <div className="mt-6 grid gap-4">
-            <label className="text-sm font-semibold">Companions admitted<input className="field font-normal" type="number" min={0} max={result.visit.authorized_companion_count} value={admittedCompanions} onChange={(event) => setAdmittedCompanions(Number(event.target.value))} /><span className="mt-1 block text-xs font-normal text-slate-500">You may admit fewer people, but never more than the resident authorized.</span></label>
+            <label className="text-sm font-semibold">Companions admitted<input className="field font-normal" type="number" min={0} max={result.visit.authorized_companion_count} value={admittedCompanions} onChange={(event) => setAdmittedCompanions(event.target.value === "" ? "" : Number(event.target.value))} /><span className="mt-1 block text-xs font-normal text-slate-500">You may admit fewer people, but never more than the resident authorized.</span></label>
             <fieldset>
               <legend className="text-sm font-semibold">How did the visitor arrive?</legend>
               <div className="mt-2 grid gap-3 sm:grid-cols-2">
@@ -190,7 +190,7 @@ export function ScanPanel({ gates }: { gates: { gate_id: string; gate_name: stri
             </fieldset>
             <label className="text-sm font-semibold">Security review note {result.visit.possible_restriction_match ? "(required to allow)" : "(optional)"}<textarea className="field min-h-24 font-normal" maxLength={1000} value={reviewNote} onChange={(event) => setReviewNote(event.target.value)} /></label>
             <label className="text-sm font-semibold">Reason if denied<select className="field font-normal" value={denialReason} onChange={(event) => setDenialReason(event.target.value)}><option value="resident_unavailable">Resident unavailable</option><option value="resident_declined">Resident declined</option><option value="identity_concern">Identity concern</option><option value="access_restriction">Access restriction</option><option value="unexpected_companions">Unexpected companions</option><option value="other">Other</option></select></label>
-            <div className="flex flex-wrap gap-3"><button className="button-primary" type="button" disabled={!arrivalMode} onClick={() => setDecision("allowed")}>Allow entry</button><button className="button-secondary" type="button" onClick={() => setDecision("contact_resident")}>Contact resident</button><button className="button-secondary" type="button" onClick={() => setDecision("denied")}>Deny entry</button><button className="button-secondary" type="button" onClick={() => { setResult(emptyResult); setDecision(null); }}>Cancel</button></div>
+            <div className="flex flex-wrap gap-3"><button className="button-primary" type="button" disabled={!arrivalMode || admittedCompanions === ""} onClick={() => setDecision("allowed")}>Allow entry</button><button className="button-secondary" type="button" onClick={() => setDecision("contact_resident")}>Contact resident</button><button className="button-secondary" type="button" onClick={() => setDecision("denied")}>Deny entry</button><button className="button-secondary" type="button" onClick={() => { setResult(emptyResult); setDecision(null); }}>Cancel</button></div>
           </div> : null}
           {result.visit.visit_status === "inside" && !result.resultingStatus ? <button className="button-primary mt-6" type="button" onClick={() => setDecision("checkout")}>Check visitor out</button> : null}
         </section>
@@ -205,7 +205,7 @@ export function ScanPanel({ gates }: { gates: { gate_id: string; gate_name: stri
             setResult((current) => ({ ...current, error: outcome.error, message: outcome.message, resultingStatus: outcome.error ? null : "left" }));
             return;
           }
-          setResult(await decideQrVisit({ payload: activePayload, decision: chosen, admittedCompanionCount: admittedCompanions, reasonCategory: chosen === "denied" ? denialReason : undefined, confidentialNote: reviewNote, arrivalMode: chosen === "allowed" ? arrivalMode || undefined : undefined, gateId }));
+          setResult(await decideQrVisit({ payload: activePayload, decision: chosen, admittedCompanionCount: admittedCompanions === "" ? 0 : admittedCompanions, reasonCategory: chosen === "denied" ? denialReason : undefined, confidentialNote: reviewNote, arrivalMode: chosen === "allowed" ? arrivalMode || undefined : undefined, gateId }));
         });
       }} />
     </div>

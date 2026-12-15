@@ -5,7 +5,7 @@ import { registerGateVisitor, verifyHostCode, type GateResult, type HostVerifica
 import { VISIT_PURPOSES } from "@/lib/visits/validation";
 
 const initial: GateResult = { error: null, message: null };
-const noVerification: HostVerification = { error: null, hostMembershipId: null, hostName: null, attemptId: null };
+const noVerification: HostVerification = { error: null, hostMembershipId: null, hostName: null, purpose: null, attemptId: null };
 
 export function NewVisitorForm({ hosts, gates, idempotencyKey }: { hosts: { host_membership_id: string; host_name: string }[]; gates: { gate_id: string; gate_name: string }[]; idempotencyKey: string }) {
   const [state, action, pending] = useActionState(registerGateVisitor, initial);
@@ -25,12 +25,12 @@ export function NewVisitorForm({ hosts, gates, idempotencyKey }: { hosts: { host
           inputMode="numeric"
           maxLength={4}
           value={code}
-          onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 4))}
+          onChange={(event) => { setCode(event.target.value.replace(/\D/g, "").slice(0, 4)); setVerification(noVerification); }}
         />
       </label>
-      <button type="button" className="button-secondary mt-3" disabled={verifying || (code.length !== 4 && code.length !== 6)} onClick={() => startVerification(async () => setVerification(await verifyHostCode(code)))}>{verifying ? "Verifying…" : "Verify code"}</button>
+      <button type="button" className="button-secondary mt-3" disabled={verifying || code.length !== 4} onClick={() => startVerification(async () => setVerification(await verifyHostCode(code)))}>{verifying ? "Verifying…" : "Verify code"}</button>
       {verification.error ? <p className="alert-error mt-4" role="alert">{verification.error}</p> : null}
-      {verification.hostMembershipId ? <p className="mt-4 rounded-lg bg-emerald-50 p-4 font-semibold text-emerald-900">Verified: {verification.hostName}</p> : null}
+      {verification.hostMembershipId ? <div className="mt-4 rounded-lg bg-emerald-50 p-4 text-emerald-900"><p className="font-semibold">Verified: {verification.hostName}</p><p className="mt-1 text-sm">Resident-selected reason: <strong>{verification.purpose}</strong></p></div> : null}
     </section>
 
     <form action={action} className="card">
@@ -54,12 +54,12 @@ export function NewVisitorForm({ hosts, gates, idempotencyKey }: { hosts: { host
             {hosts.map((host) => <option key={host.host_membership_id} value={host.host_membership_id}>{host.host_name}</option>)}
           </select>
         </label>}
-        <label className="font-semibold">Purpose
+        {verification.hostMembershipId && verification.purpose ? <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4"><input type="hidden" name="purpose" value={verification.purpose} /><p className="text-sm text-emerald-700">Resident-selected reason</p><p className="mt-1 font-bold text-emerald-950">{verification.purpose}</p></div> : <label className="font-semibold">Purpose
           <select className="field font-normal" name="purpose" defaultValue="" required>
             <option value="" disabled>Choose a reason</option>
             {VISIT_PURPOSES.map((purpose) => <option key={purpose} value={purpose}>{purpose}</option>)}
           </select>
-        </label>
+        </label>}
         <fieldset>
           <legend className="font-semibold">Arrival</legend>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">

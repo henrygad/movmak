@@ -15,7 +15,7 @@ export function CredentialPanel({ initialState, allowedPurposes, maxAllowedCompa
   const [copied, setCopied] = useState<"code" | "link" | null>(null);
   const [replaceConfirmOpen, setReplaceConfirmOpen] = useState(false);
   const [purpose, setPurpose] = useState(initialState.purpose ?? "");
-  const [maxCompanionCount, setMaxCompanionCount] = useState(initialState.maxCompanionCount ?? 0);
+  const [maxCompanionCount, setMaxCompanionCount] = useState<number | "">(initialState.maxCompanionCount ?? 0);
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const [pending, startTransition] = useTransition();
   const origin = useSyncExternalStore(subscribeToOrigin, getBrowserOrigin, getServerOrigin);
@@ -23,9 +23,14 @@ export function CredentialPanel({ initialState, allowedPurposes, maxAllowedCompa
 
   const load = useCallback((refresh: boolean) => {
     setFeedback(null);
+    if (maxCompanionCount === "") {
+      setFeedback("Enter the maximum number of companions.");
+      return;
+    }
+    const companionCount = maxCompanionCount;
     startTransition(async () => {
       try {
-        const next = await getHostCredentials(refresh, purpose, maxCompanionCount);
+        const next = await getHostCredentials(refresh, purpose, companionCount);
         setState(next);
         if (!next.error) setFeedback(refresh ? "New credentials are ready. The previous pair is no longer valid." : "Your invitation and code are ready.");
       } catch {
@@ -68,11 +73,11 @@ export function CredentialPanel({ initialState, allowedPurposes, maxAllowedCompa
   return <section className="card mt-6" aria-labelledby="host-credentials-heading">
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
       <div><p className="eyebrow">Temporary visitor access</p><h2 id="host-credentials-heading" className="section-heading mt-2">Visitor invitation and verification code</h2><p className="copy">Use these only for visitor registration. Your personal resident gate pass is separate. This pair is valid for five minutes.</p></div>
-      <button className="button-primary shrink-0" type="button" onClick={() => state.hostCode ? setReplaceConfirmOpen(true) : load(false)} disabled={pending || !purpose}>{pending ? "Preparing…" : state.hostCode ? "Replace link and code" : "Get invitation and code"}</button>
+      <button className="button-primary shrink-0" type="button" onClick={() => state.hostCode ? setReplaceConfirmOpen(true) : load(false)} disabled={pending || !purpose || maxCompanionCount === ""}>{pending ? "Preparing…" : state.hostCode ? "Replace link and code" : "Get invitation and code"}</button>
     </div>
     <div className="mt-5 grid gap-4 sm:grid-cols-2">
       <label className="text-sm font-semibold">Reason for visit<select className="field font-normal" value={purpose} onChange={(event) => setPurpose(event.target.value)} disabled={pending}><option value="" disabled>Choose a reason</option>{allowedPurposes.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
-      <label className="text-sm font-semibold">Maximum companions<input className="field font-normal" type="number" min={0} max={maxAllowedCompanions} value={maxCompanionCount} onChange={(event) => setMaxCompanionCount(Number(event.target.value))} disabled={pending} /><span className="mt-1 block text-xs font-normal text-slate-500">Organization limit: {maxAllowedCompanions}</span></label>
+      <label className="text-sm font-semibold">Maximum companions<input className="field font-normal" type="number" min={0} max={maxAllowedCompanions} value={maxCompanionCount} onChange={(event) => setMaxCompanionCount(event.target.value === "" ? "" : Number(event.target.value))} disabled={pending} /><span className="mt-1 block text-xs font-normal text-slate-500">Organization limit: {maxAllowedCompanions}</span></label>
     </div>
     {state.error ? <p className="alert-error mt-5" role="alert">{state.error}</p> : null}
     {feedback ? <p className="alert-success mt-5" role="status">{feedback}</p> : null}

@@ -93,6 +93,17 @@ body {
 
 ::selection { background: #a7f3d0; color: #064e3b; }
 
+input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
 @media print {
   body { background: white; color: black; }
   header { display: none; }

@@ -5,6 +5,7 @@ type OrganizationTable = PublicSchema["Tables"]["organizations"];
 type ProfileTable = PublicSchema["Tables"]["user_profiles"];
 type MembershipTable = PublicSchema["Tables"]["organization_memberships"];
 type InvitationTable = PublicSchema["Tables"]["invitation_credentials"];
+type HostCodeTable = PublicSchema["Tables"]["host_verification_codes"];
 type VisitTable = PublicSchema["Tables"]["visits"];
 
 type InvitationsWithAuthorization = {
@@ -12,6 +13,13 @@ type InvitationsWithAuthorization = {
   Insert: InvitationTable["Insert"] & { purpose?: string | null; max_companion_count?: number | null; invitation_kind?: string };
   Update: InvitationTable["Update"] & { purpose?: string | null; max_companion_count?: number | null; invitation_kind?: string };
   Relationships: InvitationTable["Relationships"];
+};
+
+type HostCodesWithPurpose = {
+  Row: HostCodeTable["Row"] & { purpose: string | null };
+  Insert: HostCodeTable["Insert"] & { purpose?: string | null };
+  Update: HostCodeTable["Update"] & { purpose?: string | null };
+  Relationships: HostCodeTable["Relationships"];
 };
 
 type ResidentNotificationsTable = {
@@ -197,6 +205,18 @@ type PendingFunctions = Omit<
     Args: { p_invitation_token_hash: string; p_host_code_hash: string; p_purpose: string; p_max_companion_count: number };
     Returns: { invitation_expires_at: string; host_code_expires_at: string }[];
   };
+  issue_resident_host_code: {
+    Args: { p_code_hash: string; p_purpose: string };
+    Returns: { host_code_expires_at: string }[];
+  };
+  issue_resident_invitation_link: {
+    Args: { p_invitation_token_hash: string; p_purpose: string };
+    Returns: { invitation_expires_at: string; max_companion_count: number }[];
+  };
+  verify_host_code_v2: {
+    Args: { p_code_hash: string; p_organization_id: string };
+    Returns: { verified_attempt_id: number; verified_host_membership_id: string; verified_host_name: string; verified_host_user_id: string; verified_purpose: string }[];
+  };
   register_invited_visit_v2: {
     Args: { p_invitation_token_hash: string; p_full_name: string; p_phone: string; p_qr_token_hash: string; p_idempotency_key_hash: string; p_input_fingerprint: string; p_declared_companion_count: number };
     Returns: { registered_visit_id: string; registered_visit_reference: string; replayed: boolean }[];
@@ -294,6 +314,10 @@ type PendingFunctions = Omit<
     Returns: { registered_visit_id: string; registered_visit_reference: string; replayed: boolean }[];
   };
   register_gate_visit_idempotent_v3: {
+    Args: { p_host_membership_id: string; p_full_name: string; p_phone: string; p_phone_not_provided: boolean; p_purpose: string; p_group_size: number; p_host_code_attempt_id?: number; p_idempotency_key_hash: string; p_input_fingerprint: string; p_arrival_mode: "on_foot" | "vehicle"; p_gate_id: string };
+    Returns: { registered_visit_id: string; registered_visit_reference: string; replayed: boolean }[];
+  };
+  register_gate_visit_idempotent_v4: {
     Args: { p_host_membership_id: string; p_full_name: string; p_phone: string; p_phone_not_provided: boolean; p_purpose: string; p_group_size: number; p_host_code_attempt_id?: number; p_idempotency_key_hash: string; p_input_fingerprint: string; p_arrival_mode: "on_foot" | "vehicle"; p_gate_id: string };
     Returns: { registered_visit_id: string; registered_visit_reference: string; replayed: boolean }[];
   };
@@ -468,11 +492,12 @@ type ResidentVehicleInventory = ResidentVehicle & {
 
 export type DatabaseWithPendingOnboarding = Omit<Database, "public"> & {
   public: Omit<PublicSchema, "Tables" | "Functions"> & {
-    Tables: Omit<PublicSchema["Tables"], "organizations" | "organization_memberships" | "user_profiles" | "invitation_credentials" | "visits"> & {
+    Tables: Omit<PublicSchema["Tables"], "organizations" | "organization_memberships" | "user_profiles" | "invitation_credentials" | "host_verification_codes" | "visits"> & {
       organizations: OrganizationsWithWebsite;
       organization_memberships: MembershipsWithVerification;
       user_profiles: ProfilesWithAddress;
       invitation_credentials: InvitationsWithAuthorization;
+      host_verification_codes: HostCodesWithPurpose;
       visits: VisitsWithGates;
       resident_notifications: ResidentNotificationsTable;
       organization_gates: OrganizationGatesTable;

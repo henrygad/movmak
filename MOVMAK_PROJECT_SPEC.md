@@ -2,6 +2,14 @@
 
 **Product:** Movmak | **Company:** Zeerol | **Status:** Locked V1 scope; implementation in progress
 
+## Approved V1 visitor-credential separation — 14 December 2026
+
+- The resident four-digit visitor pass and public visitor invitation link are independent credentials. Creating or replacing one never creates, replaces, revokes, or changes the other.
+- The resident must choose the visit reason before issuing either credential. A verified four-digit pass carries that resident-selected reason into Security's gate-registration flow; Security cannot replace it.
+- The resident does not choose companions for a four-digit pass. Security records the arriving companions during gate registration.
+- The resident does not choose companions for a public invitation link. The visitor declares companions within the organization's configured limit.
+- The resident chooses the authorized companion count only when using **Create QR pass**, where the resident enters the visitor details and creates the QR directly.
+
 ## Approved V1 resident-access and profile update — 11 December 2026
 
 These rules replace older conflicting resident-access and vehicle-scope text:

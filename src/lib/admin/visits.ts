@@ -30,9 +30,16 @@ export async function loadAdminVisits(filters: { status?: string; query?: string
   const [{ data: visitors, error: visitorError }, { data: hosts, error: hostError }, { data: gates, error: gateError }] = await Promise.all([
     supabase.from("visitors").select("id, full_name, phone").eq("organization_id", context.organization.id).in("id", visitorIds),
     supabase.from("organization_memberships").select("id, user_id").eq("organization_id", context.organization.id).in("id", membershipIds),
-    gateIds.length ? supabase.from("organization_gates").select("id, name").eq("organization_id", context.organization.id).in("id", gateIds) : Promise.resolve({ data: [], error: null }),
+    gateIds.length ? supabase.rpc("list_organization_gates") : Promise.resolve({ data: [], error: null }),
   ]);
-  if (visitorError || hostError || gateError) throw new Error("Unable to load visitor inventory details.");
+  if (visitorError || hostError || gateError) {
+    console.error("Admin visitor inventory detail lookup failed", {
+      visitors: visitorError ? { code: visitorError.code, message: visitorError.message } : null,
+      memberships: hostError ? { code: hostError.code, message: hostError.message } : null,
+      gates: gateError ? { code: gateError.code, message: gateError.message } : null,
+    });
+    throw new Error("Unable to load visitor inventory details.");
+  }
   const userIds = hosts.map((host) => host.user_id);
   const { data: profiles, error: profileError } = userIds.length
     ? await supabase.from("user_profiles").select("user_id, full_name, phone, address").in("user_id", userIds)
@@ -42,7 +49,8 @@ export async function loadAdminVisits(filters: { status?: string; query?: string
   const visitorMap = new Map(visitors.map((visitor) => [visitor.id, visitor]));
   const profileMap = new Map(profiles.map((profile) => [profile.user_id, profile]));
   const hostMap = new Map(hosts.map((host) => [host.id, profileMap.get(host.user_id)]));
-  const gateMap = new Map(gates.map((gate) => [gate.id, gate.name]));
+  const requiredGateIds = new Set(gateIds);
+  const gateMap = new Map(gates.filter((gate) => requiredGateIds.has(gate.gate_id)).map((gate) => [gate.gate_id, gate.gate_name]));
   const rows = visits.map((visit) => ({
     ...visit,
     visitorName: visitorMap.get(visit.visitor_id)?.full_name ?? "Unknown visitor",

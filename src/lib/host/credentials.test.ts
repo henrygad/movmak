@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createHostCredentials, hashHostCode, hashInvitationToken } from "./credentials";
+import { createHostCodeCredential, createHostCredentials, createVisitorInvitationCredential, hashHostCode, hashInvitationToken } from "./credentials";
 
 const serverSecret = "a-test-only-secret-that-is-longer-than-32-characters";
 
@@ -23,6 +23,15 @@ describe("host credentials", () => {
     const second = createHostCredentials(serverSecret);
     expect(first.invitationToken).not.toBe(second.invitationToken);
     expect(first.invitationTokenHash).not.toBe(second.invitationTokenHash);
+  });
+
+  it("can create the invitation and four-digit pass independently", () => {
+    const invitation = createVisitorInvitationCredential();
+    const code = createHostCodeCredential(serverSecret);
+    expect(invitation.invitationToken).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(invitation).not.toHaveProperty("hostCode");
+    expect(code.hostCode).toMatch(/^\d{4}$/);
+    expect(code).not.toHaveProperty("invitationToken");
   });
 
   it("rejects a weak server pepper", () => {

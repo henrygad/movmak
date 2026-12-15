@@ -21,7 +21,7 @@ export type QrProcessResult = {
 };
 export type GateDecision = "allowed" | "denied" | "contact_resident";
 export type VisitorArrivalMode = "on_foot" | "vehicle";
-export type HostVerification = { error: string | null; hostMembershipId: string | null; hostName: string | null; attemptId: number | null };
+export type HostVerification = { error: string | null; hostMembershipId: string | null; hostName: string | null; purpose: string | null; attemptId: number | null };
 export type LocationVerificationState = { error: string | null; message: string | null };
 export type ResidentAccessPreview = DatabaseWithPendingOnboarding["public"]["Functions"]["preview_resident_access_by_qr"]["Returns"][number];
 export type ResidentAccessPreviewResult = { error: string | null; resident: ResidentAccessPreview | null };
@@ -118,14 +118,14 @@ export async function checkOutVisit(visitId: string, gateId: string): Promise<Ga
 }
 
 export async function verifyHostCode(code: string): Promise<HostVerification> {
-  if (!/^\d{4}$/.test(code)) return { error: "Enter the current four-digit Resident code.", hostMembershipId: null, hostName: null, attemptId: null };
+  if (!/^\d{4}$/.test(code)) return { error: "Enter the current four-digit Resident code.", hostMembershipId: null, hostName: null, purpose: null, attemptId: null };
   const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!secret) return { error: "Resident verification is not configured.", hostMembershipId: null, hostName: null, attemptId: null };
+  if (!secret) return { error: "Resident verification is not configured.", hostMembershipId: null, hostName: null, purpose: null, attemptId: null };
   const { context, supabase } = await securityClient();
-  const { data, error } = await supabase.rpc("verify_host_code", { p_code_hash: hashHostCode(code, secret), p_organization_id: context.organization.id });
+  const { data, error } = await supabase.rpc("verify_host_code_v2", { p_code_hash: hashHostCode(code, secret), p_organization_id: context.organization.id });
   const match = data?.[0];
-  if (error || !match) return { error: "The code is invalid, expired, or temporarily unavailable.", hostMembershipId: null, hostName: null, attemptId: null };
-  return { error: null, hostMembershipId: match.verified_host_membership_id, hostName: match.verified_host_name || "Verified resident", attemptId: match.verified_attempt_id };
+  if (error || !match) return { error: "The code is invalid, expired, or temporarily unavailable.", hostMembershipId: null, hostName: null, purpose: null, attemptId: null };
+  return { error: null, hostMembershipId: match.verified_host_membership_id, hostName: match.verified_host_name || "Verified resident", purpose: match.verified_purpose, attemptId: match.verified_attempt_id };
 }
 
 export async function registerGateVisitor(_state: GateResult, formData: FormData): Promise<GateResult> {
@@ -154,7 +154,7 @@ export async function registerGateVisitor(_state: GateResult, formData: FormData
   if (!gateId) return { error: "Choose the entry gate.", message: null };
 
   const { supabase } = await securityClient();
-  const { data, error } = await supabase.rpc("register_gate_visit_idempotent_v3", {
+  const { data, error } = await supabase.rpc("register_gate_visit_idempotent_v4", {
     p_full_name: details.fullName.trim(), p_group_size: totalGroupSize(details.companionCount),
     p_host_code_attempt_id: attemptId ?? undefined, p_host_membership_id: hostId,
     p_phone: phone.value, p_phone_not_provided: noPhone,

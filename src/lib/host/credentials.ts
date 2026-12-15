@@ -16,6 +16,17 @@ export function createHostCredentials(serverSecret: string) {
   };
 }
 
+export function createVisitorInvitationCredential() {
+  const invitationToken = randomBytes(32).toString("base64url");
+  return { invitationToken, invitationTokenHash: hashInvitationToken(invitationToken) };
+}
+
+export function createHostCodeCredential(serverSecret: string) {
+  if (serverSecret.trim().length < 32) throw new Error("A strong server credential is required.");
+  const hostCode = randomInt(0, 10_000).toString().padStart(4, "0");
+  return { hostCode, hostCodeHash: hashHostCode(hostCode, serverSecret) };
+}
+
 export function hashInvitationToken(token: string) {
   return toPostgresBytea(createHash("sha256").update(token, "utf8").digest("hex"));
 }

@@ -1,9 +1,12 @@
-import { RegistrationForm } from "./registration-form";
+import { VisitorPassRegistrationForm } from "./visitor-pass-registration-form";
 import { previewVisitorInvitation } from "@/lib/visits/invitation-preview";
 import type { Metadata } from "next";
-import Image from "next/image";
 import { readSavedVisitQr } from "@/lib/visits/saved-visit";
 import { randomUUID } from "node:crypto";
+import { AlertTriangle, RefreshCw } from "lucide-react";
+import { ActionToastBridge } from "@/components/action-toast-bridge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 
 export const metadata: Metadata = { referrer: "no-referrer" };
 
@@ -16,17 +19,15 @@ export default async function VisitorRegistrationPage({ searchParams }: { search
   } catch {
     savedUnavailable = true;
   }
-  if (saved) return <main className="page-shell"><div className="w-full max-w-xl"><RegistrationForm token={token} initialState={{ error: null, visitReference: saved.visitReference, qrDataUrl: saved.qrDataUrl, organization: saved.organization }} /></div></main>;
-  if (savedUnavailable) return <main className="page-shell"><div className="w-full max-w-xl"><section className="card"><p className="eyebrow">Visitor registration</p><h1 className="title">Could not check this visit</h1><p className="copy">Your saved QR could not be checked right now. Please try again shortly.</p><a className="button-secondary mt-6 inline-flex" href="">Try again</a></section></div></main>;
+  if (saved) return <main className="page-shell"><ActionToastBridge /><div className="w-full max-w-xl"><VisitorPassRegistrationForm token={token} initialState={{ error: null, visitReference: saved.visitReference, qrDataUrl: saved.qrDataUrl, organization: saved.organization }} /></div></main>;
+  if (savedUnavailable) return <main className="page-shell"><div className="w-full max-w-xl"><UnavailableCard title="Could not check this visit" message="Your saved pass could not be checked right now. Please try again shortly." retry /></div></main>;
   const preview = await previewVisitorInvitation(token);
   return <main className="page-shell"><div className="w-full max-w-xl">
-    {preview.kind === "valid" ? <>
-      <section className="card mb-4" aria-label="Organization inviting you"><div className="flex items-center gap-3">
-        {preview.logoUrl ? <Image unoptimized src={preview.logoUrl} alt={`${preview.organizationName} logo`} width={48} height={48} className="size-12 rounded-xl object-contain" /> : <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-xl bg-emerald-100 text-lg font-black text-emerald-800">{preview.organizationName.charAt(0)}</span>}
-        <div><p className="eyebrow">Invited to visit</p><p className="text-lg font-bold text-slate-950">{preview.organizationName}</p>{preview.hostName ? <p className="text-sm text-slate-600">Resident: {preview.hostName}</p> : null}</div>
-      </div></section>
-      <RegistrationForm token={token} idempotencyKey={randomUUID()} purpose={preview.purpose} maxCompanionCount={preview.maxCompanionCount} />
-    </> :
-      <section className="card"><p className="eyebrow">Visitor registration</p><h1 className="title">{preview.kind === "invalid" ? "Invitation unavailable" : "Could not check this invitation"}</h1><p className="copy">{preview.kind === "invalid" ? "This link is missing, expired, used, or revoked. Ask your resident for a new link." : "Please try again shortly. If the problem continues, ask your resident for a new link."}</p>{preview.kind === "unavailable" ? <a className="button-secondary mt-6 inline-flex" href="">Try again</a> : null}</section>}
+    <ActionToastBridge />
+    {preview.kind === "valid" ? <VisitorPassRegistrationForm token={token} idempotencyKey={randomUUID()} purpose={preview.purpose} maxCompanionCount={preview.maxCompanionCount} invitation={{ name: preview.organizationName, logoUrl: preview.logoUrl, hostName: preview.hostName }} /> : <UnavailableCard title={preview.kind === "invalid" ? "Invitation unavailable" : "Could not check this invitation"} message={preview.kind === "invalid" ? "This link is missing, expired, used, or revoked. Ask your resident for a new link." : "Please try again shortly. If the problem continues, ask your resident for a new link."} retry={preview.kind === "unavailable"} />}
   </div></main>;
+}
+
+function UnavailableCard({ title, message, retry = false }: { title: string; message: string; retry?: boolean }) {
+  return <Card className="border-white/90 bg-white/80 text-center shadow-[0_24px_80px_rgba(25,38,29,0.13)] ring-black/5 backdrop-blur-2xl"><CardContent className="py-8"><span className="mx-auto grid size-12 place-items-center rounded-full bg-amber-100 text-amber-800"><AlertTriangle className="size-6" /></span><p className="eyebrow mt-5">Visitor invitation</p><h1 className="title">{title}</h1><p className="copy mx-auto">{message}</p>{retry ? <Button asChild className="mt-6 h-11 rounded-xl bg-emerald-700 px-5 font-bold text-white hover:bg-emerald-800"><a href=""><RefreshCw />Try again</a></Button> : null}</CardContent></Card>;
 }

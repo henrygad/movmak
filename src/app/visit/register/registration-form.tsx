@@ -92,7 +92,7 @@ export function RegistrationForm({ token, initialState = emptyRegistrationState,
         <label className="text-sm font-bold text-slate-800">Full name<input className="field font-normal" name="fullName" minLength={2} maxLength={160} autoComplete="name" required /></label>
         <label className="text-sm font-bold text-slate-800">Phone number<input className="field font-normal" name="phone" minLength={3} maxLength={40} inputMode="tel" autoComplete="tel" value={phone} onChange={(event) => { setPhone(event.target.value); setPhoneError(null); }} required /></label>
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4"><p className="text-sm text-slate-500">Resident-selected reason</p><p className="font-semibold text-slate-900">{purpose}</p></div>
-        <label className="text-sm font-bold text-slate-800">Companions<input className="field font-normal" name="companionCount" type="number" min={0} max={maxCompanionCount} defaultValue={0} required /><span className="mt-2 block text-xs font-normal text-slate-500">Do not include yourself. The resident allowed up to {maxCompanionCount} companion{maxCompanionCount === 1 ? "" : "s"}.</span></label>
+        <label className="text-sm font-bold text-slate-800">Companions<input className="field font-normal" name="companionCount" type="number" min={0} max={maxCompanionCount} defaultValue={0} required /><span className="mt-2 block text-xs font-normal text-slate-500">Do not include yourself. This organization allows up to {maxCompanionCount} companion{maxCompanionCount === 1 ? "" : "s"}.</span></label>
       </div>
       <button className="button-primary mt-7 w-full" disabled={pending}>{pending ? "Registering…" : "Confirm and get QR"}</button>
     </form>
