@@ -10,9 +10,8 @@ export default async function SecurityVehiclesPage() {
   if (error) throw new Error("Unable to load resident vehicles.");
   return (
     <main className="content-shell">
-      <section className="card">
-        <p className="eyebrow">Physical verification</p>
-        <h1 className="title">Resident vehicles</h1>
+      <section className="workspace-page-label">
+        <h1 className="section-heading">Resident vehicles</h1>
         <p className="copy">Compare the plate, colour, make, and model with the physical vehicle. Vehicle verification does not grant gate access in V1.</p>
       </section>
       <section className="mt-6 grid gap-4">

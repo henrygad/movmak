@@ -30,7 +30,7 @@ export default async function ResidentVisitorsPage() {
   const policy = policyData?.[0];
 
   return <main className="content-shell">
-    <section className="card"><p className="eyebrow">Resident visitors</p><h1 className="title">Visitor passes</h1><p className="copy">Choose how you want to prepare a pass for your visitor.</p></section>
-    {ready ? <section className="mt-6"><VisitorPassHub initialCode={initialCode} initialInvitation={initialInvitation} allowedPurposes={policy?.allowed_visitor_purposes ?? []} createPassForm={<CreateVisitorPassForm idempotencyKey={randomUUID()} allowedPurposes={policy?.allowed_visitor_purposes ?? []} maxAllowedCompanions={policy?.max_visitor_companions ?? 9} />} /></section> : <section className="card mt-6"><p className="eyebrow">Visitor passes locked</p><h2 className="section-heading mt-2">Location verification required</h2><p className="copy">Complete your personal and residence details, then ask Security to verify your location. Visitor passes unlock after approval.</p></section>}
+    <h1 className="sr-only">Visitor passes</h1>
+    {ready ? <section><VisitorPassHub initialCode={initialCode} initialInvitation={initialInvitation} allowedPurposes={policy?.allowed_visitor_purposes ?? []} createPassForm={<CreateVisitorPassForm idempotencyKey={randomUUID()} allowedPurposes={policy?.allowed_visitor_purposes ?? []} maxAllowedCompanions={policy?.max_visitor_companions ?? 9} />} /></section> : <section className="card"><p className="eyebrow">Visitor passes locked</p><h2 className="section-heading mt-2">Location verification required</h2><p className="copy">Complete your personal and residence details, then ask Security to verify your location. Visitor passes unlock after approval.</p></section>}
   </main>;
 }

@@ -24,7 +24,7 @@ export default async function SecuritySettingsPage() {
   await requireActiveMembership(["security"]);
   return <main className="content-shell">
     <BackLink className="mb-5" href="/app/security" label="Back to gate desk" />
-    <section className="card"><p className="eyebrow">Security workspace</p><h1 className="title">Settings</h1><p className="copy">Manage your account, open additional Security tools, and control this device session.</p></section>
+    <section className="workspace-page-label"><h1 className="section-heading">Settings</h1><p className="copy">Manage your account, open additional Security tools, and control this device session.</p></section>
     <div className="mt-6"><p className="eyebrow">Security tools</p><h2 className="section-heading mt-2">Operations and records</h2></div>
     <section className="mt-4 grid gap-4 sm:grid-cols-2">
       {securityTools.map((item) => <Card className="border-white/90 bg-white/65 py-0 shadow-lg ring-black/5 backdrop-blur-xl" key={item.title}><CardHeader className="border-b border-black/5 py-4"><div className="flex items-start gap-3"><span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><item.icon className="size-5" /></span><div><CardTitle>{item.title}</CardTitle><CardDescription className="mt-1">{item.description}</CardDescription></div></div></CardHeader><CardContent className="py-3"><Link className="flex items-center justify-between text-sm font-semibold text-emerald-800" href={item.href}>Open tool <ChevronRight className="size-4" /></Link></CardContent></Card>)}

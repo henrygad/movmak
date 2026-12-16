@@ -28,7 +28,7 @@ export default async function CurrentlyInsidePage({ searchParams }: { searchPara
       <BackLink className="mb-5" href="/app/security" label="Back to gate desk" />
       <section className="card">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-          <div><p className="eyebrow">Live occupancy</p><h1 className="title">{headcount} {headcount === 1 ? "person" : "people"} inside</h1><p className="copy">{visits?.length ?? 0} active {visits?.length === 1 ? "visit" : "visits"}. Group totals include unnamed companions.</p></div>
+          <div><h1 className="section-heading">{headcount} {headcount === 1 ? "person" : "people"} inside</h1><p className="copy">{visits?.length ?? 0} active {visits?.length === 1 ? "visit" : "visits"}. Group totals include unnamed companions.</p></div>
           <Link className="button-primary shrink-0" href="/app/security/new">Register visitor</Link>
         </div>
         <form className="mt-7 flex flex-col gap-3 sm:flex-row">

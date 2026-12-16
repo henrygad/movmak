@@ -19,22 +19,8 @@ function SecurityActionSkeleton({ primary = false }: { primary?: boolean }) {
 export default function SecurityDashboardLoading() {
   return (
     <main className="content-shell" aria-busy="true" aria-label="Loading security dashboard">
-      <section className="card security-dashboard-hero">
-        <div className="flex items-center gap-4">
-          <Skeleton className="size-14 shrink-0 rounded-full" />
-          <div className="flex-1 space-y-2">
-            <Skeleton className="h-3 w-20" />
-            <Skeleton className="h-8 w-40" />
-          </div>
-        </div>
-        <Skeleton className="mt-5 h-4 w-full max-w-lg" />
-        <Skeleton className="mt-2 h-4 w-2/3 max-w-md" />
-      </section>
-
-      <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="sm:col-span-2 xl:col-span-4">
-          <SecurityActionSkeleton primary />
-        </div>
+      <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <div className="col-span-full"><SecurityActionSkeleton primary /></div>
         <SecurityActionSkeleton />
         <SecurityActionSkeleton />
         <SecurityActionSkeleton />

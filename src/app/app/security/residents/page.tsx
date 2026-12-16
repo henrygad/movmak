@@ -13,9 +13,8 @@ export default async function SecurityResidentInventoryPage() {
   if (inventoryResult.error || historyResult.error) throw new Error("Unable to load resident access records.");
   return (
     <main className="content-shell">
-      <section className="card">
-        <p className="eyebrow">Security only</p>
-        <h1 className="title">Resident access records</h1>
+      <section className="workspace-page-label">
+        <h1 className="section-heading">Resident access records</h1>
         <p className="copy">Review recorded resident movement and append corrections without deleting the original event.</p>
       </section>
       <ResidentAccessRecords inventory={inventoryResult.data} history={historyResult.data} timezone={context.organization.timezone} />

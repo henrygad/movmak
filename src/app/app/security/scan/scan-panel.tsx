@@ -6,6 +6,7 @@ import { useRef, useState, useTransition } from "react";
 import { checkOutVisit, decideQrVisit, processQr, type GateDecision, type QrProcessResult, type VisitorArrivalMode } from "../actions";
 import { cameraErrorMessage } from "@/lib/visits/camera-error";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 
 const Scanner = dynamic(
   () => import("@yudiel/react-qr-scanner").then((module) => module.Scanner),
@@ -67,6 +68,8 @@ export function ScanPanel({ gates }: { gates: { gate_id: string; gate_name: stri
     setActivePayload(value);
     if (!keepCameraReady) setCameraEnabled(false);
     else setAwaitingNextScan(true);
+    setReviewNote("");
+    setDenialReason("resident_unavailable");
     setResult(emptyResult);
     startTransition(async () => {
       try {
@@ -74,6 +77,8 @@ export function ScanPanel({ gates }: { gates: { gate_id: string; gate_name: stri
         setResult(next);
         setAdmittedCompanions(next.visit?.declared_companion_count ?? 0);
         setArrivalMode("");
+      } catch {
+        setResult({ ...emptyResult, error: "The QR could not be checked. Try scanning again." });
       } finally {
         scanLocked.current = false;
       }
@@ -83,11 +88,7 @@ export function ScanPanel({ gates }: { gates: { gate_id: string; gate_name: stri
   return (
     <div className="grid gap-6">
       <section className="card">
-        <p className="eyebrow">QR scanner</p>
-        <h1 className="title">Scan and review</h1>
-        <p className="copy">
-          Scanning only shows the visit. Security must review the visitor and choose the gate action.
-        </p>
+        <h1 className="section-heading">Scan a visitor pass</h1>
 
         {cameraEnabled ? (
           <div className="mt-6">
@@ -117,7 +118,7 @@ export function ScanPanel({ gates }: { gates: { gate_id: string; gate_name: stri
             </div>
           </div>
         ) : (
-          <button className="button-primary mt-6" type="button" disabled={pending} onClick={startCamera}>
+          <button className="button-primary mt-3" type="button" disabled={pending} onClick={startCamera}>
             Start camera
           </button>
         )}
@@ -152,24 +153,37 @@ export function ScanPanel({ gates }: { gates: { gate_id: string; gate_name: stri
         </form>
       </section>
 
-      {result.error ? <p className="alert-error" role="alert">{result.error}</p> : null}
-      {result.message ? <p className="alert-success" role="status">{result.message}</p> : null}
+      {!result.visit && result.error ? <p className="alert-error" role="alert">{result.error}</p> : null}
       {result.visit ? (
-        <section className="card">
+        <Dialog open onOpenChange={(open) => { if (!open && !pending) { setResult(emptyResult); setDecision(null); } }}>
+        <DialogContent className="visit-scan-dialog">
+          <div className="shrink-0 border-b border-slate-200 p-4 sm:px-6">
           <p className="eyebrow">Verified visit</p>
-          <h2 className="mt-2 text-2xl font-semibold">{result.visit.visitor_name}</h2>
-          <dl className="mt-5 grid gap-3 sm:grid-cols-2">
+          <DialogTitle className="mt-1 pr-10 text-xl font-semibold [overflow-wrap:anywhere]">{result.visit.visitor_name}</DialogTitle>
+          <DialogDescription className="mt-2 text-sm text-slate-600">{result.visit.visit_reference} · {result.resultingStatus ?? result.visit.visit_status}</DialogDescription>
+          {result.error ? <p className="alert-error mt-2" role="alert">{result.error}</p> : null}
+          {result.message ? <p className="mt-2 text-sm text-emerald-800" role="status">{result.message}</p> : null}
+          </div>
+          <div className="min-h-0 overflow-y-auto p-4 sm:px-6">
+          <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
             <div><dt className="text-sm text-slate-500">Visitor phone</dt><dd>{result.visit.visitor_phone || "Not provided"}</dd></div>
-            <div><dt className="text-sm text-slate-500">Visit ID</dt><dd className="font-semibold">{result.visit.visit_reference}</dd></div>
             <div><dt className="text-sm text-slate-500">Resident</dt><dd>{result.visit.host_name}</dd></div>
             <div><dt className="text-sm text-slate-500">Resident phone</dt><dd>{result.visit.host_phone || "Not provided"}</dd></div>
-            <div className="sm:col-span-2"><dt className="text-sm text-slate-500">Resident house or unit</dt><dd>{result.visit.host_address || "Not provided"}</dd></div>
+            <div className="col-span-2"><dt className="text-sm text-slate-500">Resident house or unit</dt><dd>{result.visit.host_address || "Not provided"}</dd></div>
             <div><dt className="text-sm text-slate-500">Purpose</dt><dd>{result.visit.purpose}</dd></div>
             <div><dt className="text-sm text-slate-500">Resident authorized</dt><dd>{result.visit.authorized_companion_count} companions</dd></div>
             <div><dt className="text-sm text-slate-500">Visitor declared</dt><dd>{result.visit.declared_companion_count} companions</dd></div>
             <div><dt className="text-sm text-slate-500">Invitation type</dt><dd>{result.visit.authorization_source === "resident_direct" ? "Resident-created QR" : result.visit.authorization_source === "public_link" ? "Visitor registration link" : "Existing invitation"}</dd></div>
-            <div><dt className="text-sm text-slate-500">Status</dt><dd className="uppercase">{result.resultingStatus ?? result.visit.visit_status}</dd></div>
           </dl>
+          <details className="mt-2 text-sm"><summary className="cursor-pointer font-medium text-emerald-800">More visitor details</summary>
+            <dl className="mt-2 grid grid-cols-2 gap-2">
+            <div><dt>Visitor phone</dt><dd>{result.visit.visitor_phone || "Not provided"}</dd></div>
+            <div><dt>Resident phone</dt><dd>{result.visit.host_phone || "Not provided"}</dd></div>
+            <div><dt>Companions declared</dt><dd>{result.visit.declared_companion_count}</dd></div>
+            <div><dt>Companions authorized</dt><dd>{result.visit.authorized_companion_count}</dd></div>
+            <div><dt>Invitation type</dt><dd>{result.visit.authorization_source === "resident_direct" ? "Resident-created QR" : result.visit.authorization_source === "public_link" ? "Visitor registration link" : "Existing invitation"}</dd></div>
+            </dl>
+          </details>
           {result.visit.possible_restriction_match ? <p className="alert-error mt-5" role="alert">Possible access-restriction match. Review carefully. This is a warning, not an identity confirmation. Add a review note before allowing entry.</p> : null}
           <label className="mt-5 block text-sm font-semibold">Gate
             <select className="field font-normal" value={gateId} onChange={(event) => setGateId(event.target.value)} required>
@@ -190,10 +204,20 @@ export function ScanPanel({ gates }: { gates: { gate_id: string; gate_name: stri
             </fieldset>
             <label className="text-sm font-semibold">Security review note {result.visit.possible_restriction_match ? "(required to allow)" : "(optional)"}<textarea className="field min-h-24 font-normal" maxLength={1000} value={reviewNote} onChange={(event) => setReviewNote(event.target.value)} /></label>
             <label className="text-sm font-semibold">Reason if denied<select className="field font-normal" value={denialReason} onChange={(event) => setDenialReason(event.target.value)}><option value="resident_unavailable">Resident unavailable</option><option value="resident_declined">Resident declined</option><option value="identity_concern">Identity concern</option><option value="access_restriction">Access restriction</option><option value="unexpected_companions">Unexpected companions</option><option value="other">Other</option></select></label>
-            <div className="flex flex-wrap gap-3"><button className="button-primary" type="button" disabled={!arrivalMode || admittedCompanions === ""} onClick={() => setDecision("allowed")}>Allow entry</button><button className="button-secondary" type="button" onClick={() => setDecision("contact_resident")}>Contact resident</button><button className="button-secondary" type="button" onClick={() => setDecision("denied")}>Deny entry</button><button className="button-secondary" type="button" onClick={() => { setResult(emptyResult); setDecision(null); }}>Cancel</button></div>
           </div> : null}
-          {result.visit.visit_status === "inside" && !result.resultingStatus ? <button className="button-primary mt-6" type="button" onClick={() => setDecision("checkout")}>Check visitor out</button> : null}
-        </section>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2 border-t border-slate-200 p-3 sm:px-6">
+            {result.visit.visit_status === "expected" && !result.resultingStatus ? <>
+              <button className="button-primary" type="button" disabled={pending || !gateId || !arrivalMode || admittedCompanions === ""} onClick={() => setDecision("allowed")}>Allow entry</button>
+              <button className="button-secondary" type="button" disabled={pending} onClick={() => setDecision("contact_resident")}>Contact resident</button>
+              <button className="button-secondary" type="button" disabled={pending} onClick={() => setDecision("denied")}>Deny entry</button>
+            </> : null}
+            {result.visit.visit_status === "inside" && !result.resultingStatus ? <button className="button-primary" type="button" disabled={pending || !gateId} onClick={() => setDecision("checkout")}>Check visitor out</button> : null}
+            {pending ? <p className="self-center text-sm" role="status">Saving gate action…</p> : null}
+            {result.resultingStatus ? <button className="button-primary" type="button" onClick={() => setResult(emptyResult)}>Done</button> : null}
+          </div>
+        </DialogContent>
+        </Dialog>
       ) : null}
       <ConfirmDialog open={decision !== null} title={decision === "allowed" ? "Allow this visitor to enter?" : decision === "denied" ? "Deny this visitor entry?" : decision === "checkout" ? "Check this visitor out?" : "Contact the resident?"} description="This action will be recorded with your Security account." confirmLabel="Confirm action" onClose={() => setDecision(null)} onConfirm={() => {
         const chosen = decision;

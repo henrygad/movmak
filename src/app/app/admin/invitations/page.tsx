@@ -52,9 +52,8 @@ export default async function InvitationsPage() {
 
   return (
     <main className="content-shell">
-      <section className="card">
-        <p className="eyebrow">Authorized access</p>
-        <h1 className="title">Members</h1>
+      <section className="workspace-page-label">
+        <h1 className="section-heading">Members</h1>
         <p className="copy">Create access links, review applicants, and manage everyone who belongs to this organization.</p>
       </section>
 

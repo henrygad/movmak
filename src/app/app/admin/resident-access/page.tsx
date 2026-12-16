@@ -17,9 +17,8 @@ export default async function AdminResidentAccessPage() {
   }
   return (
     <main className="content-shell">
-      <section className="card">
-        <p className="eyebrow">Administrator only</p>
-        <h1 className="title">Resident access</h1>
+      <section className="workspace-page-label">
+        <h1 className="section-heading">Resident access</h1>
         <p className="copy">Manage gate locations and review restricted resident movement records. Residents cannot access this inventory.</p>
       </section>
       <section className="card mt-6">

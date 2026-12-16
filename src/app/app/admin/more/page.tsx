@@ -13,5 +13,5 @@ const tools = [
 
 export default async function AdminMorePage() {
   await requireActiveMembership(["admin"]);
-  return <main className="content-shell"><section className="card"><p className="eyebrow">Administrator tools</p><h1 className="title">More</h1><p className="copy">Reports, accountability and organization controls.</p></section><section className="mt-6 grid gap-4 sm:grid-cols-2">{tools.map(([title, description, href]) => <Link className="card transition hover:-translate-y-0.5 hover:border-emerald-300" href={href} key={href}><h2 className="text-lg font-bold">{title}</h2><p className="mt-2 text-sm leading-6 text-slate-600">{description}</p></Link>)}</section></main>;
+  return <main className="content-shell"><section className="workspace-page-label"><h1 className="section-heading">More</h1><p className="copy">Reports, accountability and organization controls.</p></section><section className="mt-6 grid gap-4 sm:grid-cols-2">{tools.map(([title, description, href]) => <Link className="card transition hover:-translate-y-0.5 hover:border-emerald-300" href={href} key={href}><h2 className="text-lg font-bold">{title}</h2><p className="mt-2 text-sm leading-6 text-slate-600">{description}</p></Link>)}</section></main>;
 }

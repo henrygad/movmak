@@ -40,15 +40,6 @@ function AttentionSkeleton() {
 export default function AdminDashboardLoading() {
   return (
     <main className="content-shell admin-overview" aria-busy="true" aria-label="Loading administrator dashboard">
-      <section className="admin-overview-heading">
-        <div className="space-y-2">
-          <Skeleton className="h-3 w-40" />
-          <Skeleton className="h-10 w-48" />
-          <Skeleton className="h-4 w-56 max-w-full" />
-        </div>
-        <Skeleton className="h-7 w-40 rounded-full" />
-      </section>
-
       <section className="admin-stat-grid" aria-label="Loading visitor overview">
         <MetricSkeleton />
         <MetricSkeleton />
@@ -57,6 +48,15 @@ export default function AdminDashboardLoading() {
       </section>
 
       <section className="admin-dashboard-grid">
+        <article className="admin-glass-panel">
+          <div className="admin-panel-heading"><Skeleton className="h-6 w-40" /></div>
+          <div className="mt-2">
+            <AttentionSkeleton />
+            <AttentionSkeleton />
+            <AttentionSkeleton />
+          </div>
+        </article>
+
         <article className="admin-glass-panel admin-live-panel">
           <div className="admin-panel-heading">
             <Skeleton className="h-6 w-44" />
@@ -66,15 +66,6 @@ export default function AdminDashboardLoading() {
             <ActivitySkeleton />
             <ActivitySkeleton />
             <ActivitySkeleton />
-          </div>
-        </article>
-
-        <article className="admin-glass-panel">
-          <div className="admin-panel-heading"><Skeleton className="h-6 w-40" /></div>
-          <div className="mt-2">
-            <AttentionSkeleton />
-            <AttentionSkeleton />
-            <AttentionSkeleton />
           </div>
         </article>
 

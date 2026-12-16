@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
@@ -30,15 +29,15 @@ export async function ResidentAccessPage() {
     const personalReady = Boolean(profile?.full_name?.trim() && profile?.verified_phone_e164);
     const residenceReady = Boolean(profile?.area_zone?.trim() && profile?.house_number?.trim() && profile?.property_status);
     return <main className="content-shell">
-      <section className="card resident-dashboard-hero">
-        <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="eyebrow">Dashboard</p><h1 className="title">Resident dashboard</h1><p className="copy">Complete your details while your residence is verified and approved.</p></div><span className={`status-badge ${request?.request_status === "rejected" ? "status-suspended" : "status-expected"}`}>{request?.request_status === "rejected" ? "Request not approved" : "Approval pending"}</span></div>
-        {request?.organization_name ? <p className="mt-5 text-sm text-slate-600">Applying to <strong className="text-slate-900">{request.organization_name}</strong></p> : null}
+      <section className="workspace-page-label">
+        <div className="flex flex-wrap items-start justify-between gap-4"><div><h1 className="section-heading">Complete your profile</h1></div><span className={`status-badge ${request?.request_status === "rejected" ? "status-suspended" : "status-expected"}`}>{request?.request_status === "rejected" ? "Request not approved" : "Approval pending"}</span></div>
+        {request?.organization_name ? <p className="text-sm text-slate-600">Applying to <strong className="text-slate-900">{request.organization_name}</strong></p> : null}
       </section>
+      {profileError || !profile ? <p className="alert-error mt-6">Your profile could not be loaded.</p> : <><MemberProfileForm role="host" contactEmail={profile.contact_email} fullName={profile.full_name} phone={profile.phone} verifiedPhone={profile.verified_phone_e164} /><ResidenceDetailsForm residentStatus={profile.resident_status} occupancyType={profile.occupancy_type} areaZone={profile.area_zone} houseNumber={profile.house_number} flatUnit={profile.flat_unit} legacyAddress={profile.address} /></>}
       <section className="mt-6 grid gap-4 sm:grid-cols-2">
         <article className="card"><div className="flex items-start gap-3"><span className="resident-feature-icon"><AppIcon name="pending" size={22} /></span><div><h2 className="section-heading">Approval progress</h2><p className="copy mt-1">Your account unlocks after verification and approval.</p></div></div><div className="mt-5 grid gap-3"><ResidentSetupCheck complete={personalReady} label="Personal details completed" /><ResidentSetupCheck complete={residenceReady} label="Residence details completed" /><ResidentSetupCheck complete={false} label="Security residence verification" /><ResidentSetupCheck complete={false} label="Administrator approval" /></div></article>
         <article className="card"><p className="eyebrow">Locked until approval</p><h2 className="section-heading mt-2">Resident services</h2><div className="mt-5 grid gap-3"><ResidentLockedFeature icon="resident-access" label="Personal gate-pass QR" /><ResidentLockedFeature icon="user-plus" label="Visitor invitations" /><ResidentLockedFeature icon="members" label="Family invitations" /></div></article>
       </section>
-      {profileError || !profile ? <p className="alert-error mt-6">Your profile could not be loaded.</p> : <><MemberProfileForm role="host" contactEmail={profile.contact_email} fullName={profile.full_name} phone={profile.phone} verifiedPhone={profile.verified_phone_e164} /><ResidenceDetailsForm residentStatus={profile.resident_status} occupancyType={profile.occupancy_type} areaZone={profile.area_zone} houseNumber={profile.house_number} flatUnit={profile.flat_unit} legacyAddress={profile.address} /></>}
     </main>;
   }
   if (context.membership.role !== "host") redirect("/app");
@@ -54,19 +53,11 @@ export async function ResidentAccessPage() {
     verificationPromise,
     notificationsPromise,
   ]);
-  const logoUrl = context.organization.logo_url?.startsWith("https://") ? context.organization.logo_url : null;
   const unreadNotifications = notifications?.filter((notification) => !notification.read_at).length ?? 0;
 
   return <main className="content-shell">
-    <section className="card" aria-labelledby="host-home-heading">
-      <p className="eyebrow">Dashboard</p>
-      <div className="mt-3 flex items-center gap-4">
-        {logoUrl ? <Image unoptimized className="size-14 rounded-xl object-contain" src={logoUrl} alt={`${context.organization.name} logo`} width={56} height={56} /> : <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-xl font-black text-emerald-800">{context.organization.name.charAt(0)}</span>}
-        <div><h1 id="host-home-heading" className="title mt-0">Resident dashboard</h1><p className="text-sm text-slate-600">Signed in as {profile?.full_name ?? context.user.email ?? "Resident"}</p></div>
-      </div>
-      <p className="copy">Open Visitors to send a temporary pass, share an invitation link, or create a QR pass.</p>
-      {profileError || !profile ? <p className="alert-error mt-5" role="alert">Your profile could not be loaded. Refresh this page or ask an administrator for help.</p> : null}
-    </section>
+    <h1 className="sr-only">Resident home</h1>
+    {profileError || !profile ? <p className="alert-error mb-3" role="alert">Your profile could not be loaded. Refresh this page or ask an administrator for help.</p> : null}
     {profile?.full_name && profile.area_zone && profile.house_number && verification?.location_verified_at
       ? <ResidentPassPanel
         residentName={profile.full_name}

@@ -16,20 +16,7 @@ function QuickActionSkeleton() {
 export default function ResidentDashboardLoading() {
   return (
     <main className="content-shell" aria-busy="true" aria-label="Loading resident dashboard">
-      <section className="card">
-        <Skeleton className="h-3 w-28" />
-        <div className="mt-4 flex items-center gap-4">
-          <Skeleton className="size-14 shrink-0 rounded-xl" />
-          <div className="min-w-0 flex-1 space-y-2">
-            <Skeleton className="h-7 w-56 max-w-full" />
-            <Skeleton className="h-4 w-44 max-w-full" />
-          </div>
-        </div>
-        <Skeleton className="mt-5 h-4 w-full max-w-xl" />
-        <Skeleton className="mt-2 h-4 w-3/4 max-w-lg" />
-      </section>
-
-      <section className="card resident-pass-card mt-6">
+      <section className="card resident-pass-card">
         <div className="flex items-center justify-between gap-4">
           <div className="space-y-2">
             <Skeleton className="h-3 w-24" />

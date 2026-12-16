@@ -22,8 +22,7 @@ export default async function SecurityVisitsPage({ searchParams }: { searchParam
   return (
     <main className="content-shell">
       <section className="card">
-        <p className="eyebrow">Gate records</p>
-        <h1 className="title">Visit history</h1>
+        <h1 className="section-heading">Visit history</h1>
         <p className="copy">Expected, inside, and departed visitors recorded since your security account was created.</p>
         <form className="mt-6 grid gap-4 sm:grid-cols-[1fr_12rem_auto_auto]">
           <label className="text-sm font-semibold">Search<input className="field font-normal" name="query" defaultValue={filters.query} placeholder="Visitor, resident, purpose, Visit ID" /></label>

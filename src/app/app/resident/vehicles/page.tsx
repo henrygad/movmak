@@ -11,9 +11,8 @@ export default async function ResidentVehiclesPage() {
   if (error) throw new Error("Unable to load your vehicles.");
   return (
     <main className="content-shell">
-      <section className="card">
-        <p className="eyebrow">Resident vehicles</p>
-        <h1 className="title">Your vehicles</h1>
+      <section className="workspace-page-label">
+        <h1 className="section-heading">Your vehicles</h1>
         <p className="copy">Register vehicles used by you. Security verifies each vehicle physically. Vehicles do not grant automatic gate access in V1.</p>
       </section>
       <VehicleForm />

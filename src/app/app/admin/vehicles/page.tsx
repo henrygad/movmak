@@ -13,7 +13,7 @@ export default async function AdminVehiclesPage() {
     return total;
   }, {} as Record<string, number>);
   return <main className="content-shell">
-    <section className="admin-page-heading"><div><p className="eyebrow">Resident records</p><h1 className="title">Vehicles</h1><p className="copy">A separate view of resident vehicles and their physical verification status.</p></div><div className="admin-heading-icon"><AppIcon name="vehicles" size={28} /></div></section>
+    <section className="workspace-page-label"><div><h1 className="section-heading">Vehicles</h1><p className="copy">A separate view of resident vehicles and their physical verification status.</p></div><div className="admin-heading-icon"><AppIcon name="vehicles" size={28} /></div></section>
     <section className="admin-mini-metrics" aria-label="Vehicle totals">
       {["pending", "verified", "inactive", "stolen"].map((status) => <div className="admin-mini-metric" key={status}><span>{status}</span><strong>{counts[status] ?? 0}</strong></div>)}
     </section>

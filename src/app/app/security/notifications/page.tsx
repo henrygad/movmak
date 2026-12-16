@@ -21,8 +21,8 @@ export default async function SecurityNotificationsPage() {
 
   return <main className="content-shell">
     <BackLink className="mb-5" href="/app/security" label="Back to gate desk" />
-    <section className="card">
-      <div className="flex items-start justify-between gap-4"><div><p className="eyebrow">Attention centre</p><h1 className="title">Notifications</h1><p className="copy">Current verification work that needs Security attention.</p></div><span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700"><Bell className="size-6" /></span></div>
+    <section className="workspace-page-label">
+      <div className="flex items-start justify-between gap-4"><div><h1 className="section-heading">Notifications</h1><p className="copy">Current verification work that needs Security attention.</p></div><span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700"><Bell className="size-6" /></span></div>
     </section>
 
     {!count ? <Card className="mt-6 border-white/90 bg-white/70 text-center shadow-xl ring-black/5 backdrop-blur-xl"><CardContent className="py-10"><span className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"><Bell className="size-5" /></span><h2 className="mt-4 text-lg font-bold">You are all caught up</h2><p className="mt-2 text-sm text-muted-foreground">New resident and vehicle checks will appear here.</p></CardContent></Card> : null}
