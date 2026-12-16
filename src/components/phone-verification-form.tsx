@@ -5,6 +5,10 @@ import { useRouter } from "next/navigation";
 import { normalizePhoneNumber } from "@/lib/phones/normalize";
 import { syncVerifiedPhoneWithSession } from "@/lib/phones/sync-verified-phone";
 import { createClient } from "@/lib/supabase/client";
+import { CheckCircle2, LoaderCircle, MessageSquareText } from "lucide-react";
+import { NigerianPhoneInput } from "@/components/nigerian-phone-input";
+import { OtpInput } from "@/components/otp-input";
+import { Button } from "@/components/ui/button";
 
 export function PhoneVerificationForm({ verifiedPhone }: { verifiedPhone: string | null }) {
   const router = useRouter();
@@ -69,10 +73,10 @@ export function PhoneVerificationForm({ verifiedPhone }: { verifiedPhone: string
     <p className="text-sm font-bold text-slate-900">Verified phone</p>
     <p className="mt-1 text-xs text-slate-600">We will send a secure verification code to this number.</p>
     <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto]">
-      <input className="field mt-0" value={phone} onChange={(event) => { setPhone(event.target.value); setCodeSent(false); setError(null); }} inputMode="tel" autoComplete="tel" placeholder="0803 123 4567" disabled={busy} />
-      <button className="button-secondary" type="button" onClick={sendCode} disabled={busy || (codeSent && secondsUntilResend > 0)}>{busy ? "Please wait…" : codeSent && secondsUntilResend > 0 ? `Resend in ${secondsUntilResend}s` : verifiedPhone ? "Change phone" : codeSent ? "Resend code" : "Send code"}</button>
+      <NigerianPhoneInput id="verified-phone" value={phone} onChange={(value) => { setPhone(value); setCodeSent(false); setError(null); }} disabled={busy} />
+      <Button className="h-12 rounded-xl" variant="outline" type="button" onClick={sendCode} disabled={busy || (codeSent && secondsUntilResend > 0)}>{busy ? <><LoaderCircle className="animate-spin" />Please wait…</> : <><MessageSquareText />{codeSent && secondsUntilResend > 0 ? `Resend in ${secondsUntilResend}s` : verifiedPhone ? "Change phone" : codeSent ? "Resend code" : "Send code"}</>}</Button>
     </div>
-    {codeSent ? <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto]"><input className="field mt-0" value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" placeholder="6-digit code" /><button className="button-primary" type="button" onClick={verifyCode} disabled={busy}>Verify phone</button></div> : null}
+    {codeSent ? <div className="animate-in fade-in slide-in-from-right-2 mt-4 space-y-3"><OtpInput id="phone-change-code" value={code} onChange={(value) => { setCode(value); setError(null); }} disabled={busy} /><Button className="h-11 w-full rounded-xl bg-emerald-700 font-bold text-white hover:bg-emerald-800" type="button" onClick={verifyCode} disabled={busy || code.length !== 6}>{busy ? <><LoaderCircle className="animate-spin" />Verifying…</> : <><CheckCircle2 />Verify phone</>}</Button></div> : null}
     {error ? <p className="alert-error mt-3" role="alert">{error}</p> : null}
     {message ? <p className="alert-success mt-3" role="status">{message}</p> : null}
   </section>;

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
+import { Input } from "@/components/ui/input";
 
 export function PasswordField({
   id = "password",
@@ -16,8 +18,8 @@ export function PasswordField({
   const [visible, setVisible] = useState(false);
   return (
     <div className="relative">
-      <input
-        className="field pr-12"
+      <Input
+        className="h-12 rounded-xl border-slate-300 bg-white pr-12 text-base"
         id={id}
         name={name}
         type={visible ? "text" : "password"}
@@ -32,9 +34,7 @@ export function PasswordField({
         aria-pressed={visible}
         onClick={() => setVisible((current) => !current)}
       >
-        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2">
-          {visible ? <><path d="M3 3l18 18" /><path d="M10.6 10.7a2 2 0 002.7 2.7M9.9 4.2A10.8 10.8 0 0112 4c5 0 9 4 10 8a12.8 12.8 0 01-2 3.9M6.2 6.2C4 7.6 2.6 9.7 2 12c1 4 5 8 10 8 1.4 0 2.7-.3 3.8-.8" /></> : <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>}
-        </svg>
+        {visible ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
       </button>
     </div>
   );

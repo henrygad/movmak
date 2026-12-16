@@ -4,6 +4,11 @@ import { useEffect, useState } from "react";
 import { normalizePhoneNumber } from "@/lib/phones/normalize";
 import { syncVerifiedPhoneWithSession } from "@/lib/phones/sync-verified-phone";
 import { createClient } from "@/lib/supabase/client";
+import { CheckCircle2, LoaderCircle, MessageSquareText } from "lucide-react";
+import { OtpInput } from "@/components/otp-input";
+import { NigerianPhoneInput } from "@/components/nigerian-phone-input";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 
 const resendDelaySeconds = 60;
 
@@ -105,46 +110,21 @@ export function PhoneLoginForm({ nextPath, expectedRole }: { nextPath: string; e
   }
 
   return (
-    <section className="mt-8" aria-labelledby="phone-login-title">
+    <section className="mt-7" aria-labelledby="phone-login-title">
       <h2 id="phone-login-title" className="sr-only">Sign in with phone</h2>
       {!phone ? (
-        <div className="mt-4 space-y-4">
-          <label className="block text-sm font-medium text-slate-800" htmlFor="login-phone">
-            Nigerian phone number
-            <input
-              className="field font-normal"
-              id="login-phone"
-              value={phoneInput}
-              onChange={(event) => { setPhoneInput(event.target.value); setError(null); }}
-              inputMode="tel"
-              autoComplete="tel"
-              placeholder="0803 123 4567"
-              disabled={busy}
-            />
+        <div className="animate-in fade-in slide-in-from-right-2 mt-4 space-y-4">
+          <label className="block text-sm font-bold text-slate-800" htmlFor="login-phone">
+            Phone number
+            <span className="mt-2 block"><NigerianPhoneInput id="login-phone" value={phoneInput} onChange={(value) => { setPhoneInput(value); setError(null); }} disabled={busy} /></span>
           </label>
-          <button className="button-secondary w-full" type="button" onClick={requestCode} disabled={busy}>
-            {busy ? "Requesting code…" : "Send sign-in code"}
-          </button>
+          <Button className="h-12 w-full rounded-xl bg-emerald-700 font-black text-white hover:bg-emerald-800" type="button" onClick={requestCode} disabled={busy}>{busy ? <><LoaderCircle className="animate-spin" />Sending code…</> : <><MessageSquareText />Send sign-in code</>}</Button>
         </div>
       ) : (
-        <div className="mt-4 space-y-4">
-          <p className="text-sm text-slate-700">Code requested for <strong>{phone}</strong></p>
-          <label className="block text-sm font-medium text-slate-800" htmlFor="login-phone-code">
-            Verification code
-            <input
-              className="field font-normal tracking-widest"
-              id="login-phone-code"
-              value={code}
-              onChange={(event) => { setCode(event.target.value.replace(/\D/g, "").slice(0, 6)); setError(null); }}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              placeholder="6-digit code"
-              disabled={busy}
-            />
-          </label>
-          <button className="button-primary w-full" type="button" onClick={verifyCode} disabled={busy || code.length !== 6}>
-            {busy ? "Verifying…" : "Verify and sign in"}
-          </button>
+        <div className="animate-in fade-in slide-in-from-right-2 mt-4 space-y-5">
+          <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-3 text-sm text-emerald-950"><p className="font-bold">Code sent</p><p className="mt-1 text-emerald-800">Enter the six digits sent for {phone}.</p></div>
+          <div><p className="mb-2 text-sm font-bold text-slate-800">Verification code</p><OtpInput id="login-phone-code" value={code} onChange={(value) => { setCode(value); setError(null); }} disabled={busy} /></div>
+          <Button className="h-12 w-full rounded-xl bg-emerald-700 font-black text-white hover:bg-emerald-800" type="button" onClick={verifyCode} disabled={busy || code.length !== 6}>{busy ? <><LoaderCircle className="animate-spin" />Verifying…</> : <><CheckCircle2 />Verify and sign in</>}</Button>
           <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
             <button className="link-button" type="button" onClick={changeNumber} disabled={busy}>Change number</button>
             <button className="link-button" type="button" onClick={requestCode} disabled={busy || secondsUntilResend > 0}>
@@ -153,8 +133,8 @@ export function PhoneLoginForm({ nextPath, expectedRole }: { nextPath: string; e
           </div>
         </div>
       )}
-      {error ? <p className="alert-error mt-4" role="alert">{error}</p> : null}
-      {message ? <p className="alert-success mt-4" role="status">{message}</p> : null}
+      {error ? <Alert className="mt-4 border-red-200 bg-red-50 text-red-900" variant="destructive"><AlertTitle>Could not continue</AlertTitle><AlertDescription className="text-red-800">{error}</AlertDescription></Alert> : null}
+      {message && !phone ? <Alert className="mt-4 border-emerald-200 bg-emerald-50 text-emerald-900"><AlertTitle>Code requested</AlertTitle><AlertDescription>{message}</AlertDescription></Alert> : null}
     </section>
   );
 }

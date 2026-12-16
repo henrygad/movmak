@@ -4,6 +4,11 @@ import { useEffect, useState } from "react";
 import { normalizePhoneNumber } from "@/lib/phones/normalize";
 import { syncVerifiedPhoneWithSession } from "@/lib/phones/sync-verified-phone";
 import { createClient } from "@/lib/supabase/client";
+import { CheckCircle2, LoaderCircle, MessageSquareText } from "lucide-react";
+import { OtpInput } from "@/components/otp-input";
+import { NigerianPhoneInput } from "@/components/nigerian-phone-input";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 
 const resendDelaySeconds = 60;
 
@@ -53,8 +58,8 @@ export function PhoneSignupForm({ role, nextPath }: { role: "host" | "security";
     window.location.assign(nextPath);
   }
 
-  return <div className="mt-8 space-y-4">
-    {!phone ? <><label className="block text-sm font-medium text-slate-800">Nigerian phone number<input className="field font-normal" value={phoneInput} onChange={(event) => { setPhoneInput(event.target.value); setError(null); }} inputMode="tel" autoComplete="tel" placeholder="0803 123 4567" disabled={busy} /></label><button className="button-primary w-full" type="button" onClick={requestCode} disabled={busy}>{busy ? "Sending OTP…" : "Send OTP"}</button></> : <><p className="text-sm text-slate-700">OTP requested for <strong>{phone}</strong></p><label className="block text-sm font-medium text-slate-800">Six-digit OTP<input className="field font-normal tracking-widest" value={code} onChange={(event) => { setCode(event.target.value.replace(/\D/g, "").slice(0, 6)); setError(null); }} inputMode="numeric" autoComplete="one-time-code" placeholder="6-digit code" disabled={busy} /></label><button className="button-primary w-full" type="button" onClick={verifyCode} disabled={busy || code.length !== 6}>{busy ? "Verifying…" : "Verify and continue"}</button><div className="flex items-center justify-between text-sm"><button className="link-button" type="button" onClick={() => { setPhone(null); setCode(""); setError(null); }} disabled={busy}>Change number</button><button className="link-button" type="button" onClick={requestCode} disabled={busy || secondsUntilResend > 0}>{secondsUntilResend > 0 ? `Resend in ${secondsUntilResend}s` : "Resend OTP"}</button></div></>}
-    {error ? <p className="alert-error" role="alert">{error}</p> : null}{message ? <p className="alert-success" role="status">{message}</p> : null}
+  return <div className="mt-7 space-y-4">
+    {!phone ? <div className="animate-in fade-in slide-in-from-right-2 space-y-4"><label className="block text-sm font-bold text-slate-800">Phone number<span className="mt-2 block"><NigerianPhoneInput id="signup-phone" value={phoneInput} onChange={(value) => { setPhoneInput(value); setError(null); }} disabled={busy} /></span></label><Button className="h-12 w-full rounded-xl bg-emerald-700 font-black text-white hover:bg-emerald-800" type="button" onClick={requestCode} disabled={busy}>{busy ? <><LoaderCircle className="animate-spin" />Sending code…</> : <><MessageSquareText />Send verification code</>}</Button></div> : <div className="animate-in fade-in slide-in-from-right-2 space-y-5"><div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-3 text-sm text-emerald-950"><p className="font-bold">Code sent</p><p className="mt-1 text-emerald-800">Enter the six digits sent for {phone}.</p></div><div><p className="mb-2 text-sm font-bold text-slate-800">Verification code</p><OtpInput id="signup-phone-code" value={code} onChange={(value) => { setCode(value); setError(null); }} disabled={busy} /></div><Button className="h-12 w-full rounded-xl bg-emerald-700 font-black text-white hover:bg-emerald-800" type="button" onClick={verifyCode} disabled={busy || code.length !== 6}>{busy ? <><LoaderCircle className="animate-spin" />Verifying…</> : <><CheckCircle2 />Verify and continue</>}</Button><div className="flex items-center justify-between gap-3 text-sm"><button className="link-button" type="button" onClick={() => { setPhone(null); setCode(""); setError(null); setMessage(null); }} disabled={busy}>Change number</button><button className="link-button" type="button" onClick={requestCode} disabled={busy || secondsUntilResend > 0}>{secondsUntilResend > 0 ? `Resend in ${secondsUntilResend}s` : "Resend code"}</button></div></div>}
+    {error ? <Alert className="border-red-200 bg-red-50 text-red-900" variant="destructive"><AlertTitle>Could not continue</AlertTitle><AlertDescription className="text-red-800">{error}</AlertDescription></Alert> : null}{message && !phone ? <Alert className="border-emerald-200 bg-emerald-50 text-emerald-900"><AlertTitle>Code requested</AlertTitle><AlertDescription>{message}</AlertDescription></Alert> : null}
   </div>;
 }
