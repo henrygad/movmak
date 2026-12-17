@@ -26,11 +26,11 @@ export function OtpInput({ value, onChange, disabled = false, id = "otp" }: {
     inputs.current[Math.min(index + incoming.length, otpLength - 1)]?.focus();
   }
 
-  return <div className="grid grid-cols-6 gap-2 sm:gap-2.5" role="group" aria-label="Six-digit verification code">
+  return <div className="grid w-full min-w-0 grid-cols-6 gap-1.5 sm:gap-2.5" role="group" aria-label="Six-digit verification code">
     {digits.map((digit, index) => <input
       aria-label={`Verification code digit ${index + 1}`}
       autoComplete={index === 0 ? "one-time-code" : "off"}
-      className="h-12 min-w-0 rounded-xl border border-slate-300 bg-white text-center text-xl font-black text-slate-950 shadow-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:bg-slate-100 sm:h-14 sm:text-2xl"
+      className="h-12 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-0 text-center text-xl font-black text-slate-950 shadow-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-200 disabled:cursor-not-allowed disabled:bg-slate-100 sm:h-14 sm:rounded-xl sm:text-2xl"
       disabled={disabled}
       id={`${id}-${index + 1}`}
       inputMode="numeric"

@@ -13,10 +13,12 @@ export function AuthShell({ eyebrow, title, description, children, footer, backH
   backHref?: string;
   backLabel?: string;
 }) {
-  return <main className="relative min-h-screen overflow-hidden bg-stone-100 px-4 py-5 sm:px-6 sm:py-8 lg:grid lg:place-items-center lg:px-10">
+  return <main className="relative min-h-dvh min-w-0 bg-stone-100 px-3 py-4 sm:px-6 sm:py-8 lg:grid lg:place-items-center lg:px-10">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
     <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 size-80 rounded-full bg-emerald-300/30 blur-3xl" />
     <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -right-24 size-96 rounded-full bg-emerald-900/15 blur-3xl" />
-    <section className="relative mx-auto grid w-full max-w-6xl overflow-hidden rounded-[2rem] border border-white/80 bg-white/45 shadow-[0_32px_100px_-45px_rgba(15,23,42,0.45)] backdrop-blur-2xl lg:min-h-[690px] lg:grid-cols-[1.02fr_0.98fr]">
+    </div>
+    <section className="relative mx-auto grid w-full min-w-0 max-w-6xl grid-cols-1 rounded-2xl sm:overflow-hidden sm:rounded-[2rem] sm:border sm:border-white/80 sm:bg-white/45 sm:shadow-[0_32px_100px_-45px_rgba(15,23,42,0.45)] sm:backdrop-blur-2xl lg:min-h-[690px] lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)]">
       <div className="relative hidden overflow-hidden bg-[linear-gradient(145deg,#053d2e,#075f44_55%,#0d7a57)] p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
         <div aria-hidden="true" className="absolute -right-20 top-20 size-72 rounded-full border border-emerald-200/15 bg-white/5" />
         <div aria-hidden="true" className="absolute -bottom-20 -left-16 size-80 rounded-full border border-emerald-200/15 bg-black/10" />
@@ -34,16 +36,16 @@ export function AuthShell({ eyebrow, title, description, children, footer, backH
         <p className="relative text-xs text-emerald-100/55">Movmak by Zeerol</p>
       </div>
 
-      <div className="flex items-center justify-center p-3 sm:p-8 lg:p-10 xl:p-14">
-        <Card className="w-full max-w-md gap-0 border-white/90 bg-white/80 py-0 shadow-[0_20px_70px_-38px_rgba(15,23,42,0.45)] backdrop-blur-xl">
-          <CardHeader className="px-5 pb-0 pt-5 sm:px-8 sm:pt-8">
-            <div className="flex items-center justify-between gap-4">
-              <Link className="inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-bold text-slate-600 transition hover:bg-slate-100 hover:text-slate-950" href={backHref}><ArrowLeft className="size-4" />{backLabel}</Link>
-              <Link className="lg:hidden" href="/" aria-label="Movmak home"><MovmakLogo iconOnly size="small" /></Link>
+      <div className="flex min-w-0 items-center justify-center sm:p-8 lg:p-10 xl:p-14">
+        <Card className="w-full min-w-0 max-w-md gap-0 border-white/90 bg-white/80 py-0 shadow-[0_20px_70px_-38px_rgba(15,23,42,0.45)] backdrop-blur-xl">
+          <CardHeader className="min-w-0 grid-cols-1 px-4 pb-0 pt-4 sm:px-8 sm:pt-8">
+            <div className="flex min-w-0 items-center justify-between gap-2 sm:gap-4">
+              <Link className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-xl px-2 text-sm font-bold text-slate-600 transition hover:bg-slate-100 hover:text-slate-950" href={backHref}><ArrowLeft className="size-4 shrink-0" />{backLabel}</Link>
+              <Link className="shrink-0 lg:hidden" href="/" aria-label="Movmak home"><MovmakLogo iconOnly size="small" /></Link>
             </div>
-            <div className="mt-7"><p className="eyebrow">{eyebrow}</p><CardTitle className="mt-2 text-3xl font-black tracking-[-0.035em] text-slate-950">{title}</CardTitle><p className="mt-3 text-sm leading-6 text-slate-600">{description}</p></div>
+            <div className="mt-4 sm:mt-7"><p className="eyebrow">{eyebrow}</p><CardTitle className="mt-2 text-2xl font-black tracking-[-0.035em] text-slate-950 sm:text-3xl">{title}</CardTitle><p className="mt-2 text-sm leading-6 text-slate-600">{description}</p></div>
           </CardHeader>
-          <CardContent className="px-5 pb-6 pt-2 sm:px-8 sm:pb-8">{children}{footer ? <div className="mt-7 border-t border-slate-200 pt-5 text-center text-sm text-slate-600">{footer}</div> : null}<p className="mt-6 text-center text-xs leading-5 text-slate-400">Protected by secure authentication. Movmak will never ask you to share your OTP.<br /><Link className="hover:text-slate-700" href="/privacy">Privacy</Link> · <Link className="hover:text-slate-700" href="/terms">Terms</Link></p></CardContent>
+          <CardContent className="min-w-0 px-4 pb-5 pt-2 [overflow-wrap:anywhere] sm:px-8 sm:pb-8">{children}{footer ? <div className="mt-5 border-t border-slate-200 pt-4 text-center text-sm text-slate-600">{footer}</div> : null}<p className="mt-5 text-center text-xs leading-5 text-slate-600">Protected by secure authentication. Movmak will never ask you to share your OTP.<br /><Link className="hover:text-slate-950" href="/privacy">Privacy</Link> · <Link className="hover:text-slate-950" href="/terms">Terms</Link></p></CardContent>
         </Card>
       </div>
     </section>
