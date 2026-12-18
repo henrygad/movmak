@@ -37,7 +37,7 @@ export function MemberProfileForm({ role, contactEmail, fullName, phone, verifie
     {state.message ? <p className="alert-success mt-5" role="status">{state.message}</p> : null}
     <div className="mt-5 grid gap-4 sm:grid-cols-2">
       <label className="text-sm font-semibold">Full name<input className="field font-normal" name="fullName" defaultValue={fullName ?? ""} minLength={2} maxLength={160} autoComplete="name" required /></label>
-      <label className="text-sm font-semibold">Contact email <span className="font-normal text-slate-500">(optional)</span><input className="field font-normal" name="contactEmail" type="email" defaultValue={contactEmail ?? ""} maxLength={320} autoComplete="email" /><span className="mt-2 block text-xs font-normal text-slate-500">For contact only. You will continue signing in with your phone.</span></label>
+      <label className="text-sm font-semibold">Contact email <span className="font-normal text-slate-500">(optional)</span><input className="field font-normal" name="contactEmail" type="email" defaultValue={contactEmail ?? ""} maxLength={320} autoComplete="email" /><span className="mt-2 block text-xs font-normal text-slate-500">For contact only. It does not change your sign-in method.</span></label>
       {role === "security" ? <SecurityPhotoField currentUrl={profilePhotoUrl ?? null} fullName={fullName} /> : null}
       <div className="sm:col-span-2"><PhoneVerificationForm verifiedPhone={verifiedPhone} />{!verifiedPhone && phone ? <p className="mt-2 text-xs text-amber-800">Legacy profile number: {phone}. Verify it to replace this number.</p> : null}</div>
     </div>

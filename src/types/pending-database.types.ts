@@ -166,7 +166,7 @@ type PendingFunctions = Omit<
     Returns: boolean;
   };
   update_my_admin_contact_details: {
-    Args: { p_contact_email: string | null; p_contact_phone: string };
+    Args: { p_contact_email: string | null; p_contact_phone: string | null };
     Returns: boolean;
   };
   get_organization_policies: {

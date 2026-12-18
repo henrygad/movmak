@@ -20,13 +20,13 @@ export default async function ResidentVisitorsPage() {
     .catch(() => ({ ...emptyVisitorInvitationState, error: "Your current invitation link could not be checked." }))
     : { ...emptyVisitorInvitationState, error: "Invitation generation is not configured." };
   const [{ data: profile }, { data: membership }, { data: policyData }, initialCode, initialInvitation] = await Promise.all([
-    supabase.from("user_profiles").select("full_name, verified_phone_e164, property_status, area_zone, house_number").eq("user_id", context.user.id).maybeSingle(),
+    supabase.from("user_profiles").select("full_name, property_status, area_zone, house_number").eq("user_id", context.user.id).maybeSingle(),
     supabase.from("organization_memberships").select("location_verified_at").eq("id", context.membership.id).maybeSingle(),
     supabase.rpc("get_organization_policies"),
     codePromise,
     invitationPromise,
   ]);
-  const ready = Boolean(profile?.full_name && profile.verified_phone_e164 && profile.property_status && profile.area_zone && profile.house_number && membership?.location_verified_at);
+  const ready = Boolean(profile?.full_name && profile.property_status && profile.area_zone && profile.house_number && membership?.location_verified_at);
   const policy = policyData?.[0];
 
   return <main className="content-shell">

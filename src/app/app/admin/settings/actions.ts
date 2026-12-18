@@ -83,15 +83,16 @@ export async function updateAdministratorContact(
 ): Promise<AdminContactState> {
   await requireActiveMembership(["admin"]);
   const contactEmail = formData.get("contactEmail")?.toString().trim().toLowerCase() ?? "";
-  const normalizedPhone = normalizePhoneNumber(formData.get("contactPhone")?.toString() ?? "");
+  const contactPhone = formData.get("contactPhone")?.toString().trim() ?? "";
+  const normalizedPhone = contactPhone ? normalizePhoneNumber(contactPhone) : null;
   if (contactEmail && (contactEmail.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail))) {
     return { error: "Enter a valid contact email address.", message: null };
   }
-  if (!normalizedPhone.ok) return { error: normalizedPhone.error, message: null };
+  if (normalizedPhone && !normalizedPhone.ok) return { error: normalizedPhone.error, message: null };
   const supabase = await createClient<DatabaseWithPendingOnboarding>();
   const { error } = await supabase.rpc("update_my_admin_contact_details", {
     p_contact_email: contactEmail || null,
-    p_contact_phone: normalizedPhone.value,
+    p_contact_phone: normalizedPhone?.value ?? null,
   });
   if (error) return { error: "Your contact details could not be saved.", message: null };
   revalidatePath("/app", "layout");

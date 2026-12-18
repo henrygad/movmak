@@ -2,12 +2,12 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, LockKeyhole, ShieldCheck } from "lucide-react";
 import { MovmakLogo } from "@/components/movmak-logo";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 export function AuthShell({ eyebrow, title, description, children, footer, backHref = "/login", backLabel = "Choose another account" }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
-  description: string;
+  description?: string;
   children: ReactNode;
   footer?: ReactNode;
   backHref?: string;
@@ -43,7 +43,11 @@ export function AuthShell({ eyebrow, title, description, children, footer, backH
               <Link className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-xl px-2 text-sm font-bold text-slate-600 transition hover:bg-slate-100 hover:text-slate-950" href={backHref}><ArrowLeft className="size-4 shrink-0" />{backLabel}</Link>
               <Link className="shrink-0 lg:hidden" href="/" aria-label="Movmak home"><MovmakLogo iconOnly size="small" /></Link>
             </div>
-            <div className="mt-4 sm:mt-7"><p className="eyebrow">{eyebrow}</p><CardTitle className="mt-2 text-2xl font-black tracking-[-0.035em] text-slate-950 sm:text-3xl">{title}</CardTitle><p className="mt-2 text-sm leading-6 text-slate-600">{description}</p></div>
+            <div className="mt-4 sm:mt-7">
+              {eyebrow ? <p className="eyebrow mb-2">{eyebrow}</p> : null}
+              <h1 className="text-2xl font-black tracking-[-0.035em] text-slate-950 sm:text-3xl">{title}</h1>
+              {description ? <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p> : null}
+            </div>
           </CardHeader>
           <CardContent className="min-w-0 px-4 pb-5 pt-2 [overflow-wrap:anywhere] sm:px-8 sm:pb-8">{children}{footer ? <div className="mt-5 border-t border-slate-200 pt-4 text-center text-sm text-slate-600">{footer}</div> : null}<p className="mt-5 text-center text-xs leading-5 text-slate-600">Protected by secure authentication. Movmak will never ask you to share your OTP.<br /><Link className="hover:text-slate-950" href="/privacy">Privacy</Link> · <Link className="hover:text-slate-950" href="/terms">Terms</Link></p></CardContent>
         </Card>

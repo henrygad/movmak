@@ -27,21 +27,21 @@ export default async function AdminAccessPage() {
 
   const counts = { expected: 0, inside: 0, left: 0 };
   metricsResult.data.forEach((metric) => { counts[metric.visit_status] = metric.people_count; });
-  const pendingResidents = accessResult.data.filter((record) => record.record_type === "request" && record.status === "pending" && record.role === "host");
+  const pendingMembers = accessResult.data.filter((record) => record.record_type === "request" && record.status === "pending");
   const openReports = reportsResult.data.filter((report) => report.status !== "resolved");
   const activeGates = gatesResult.data.filter((gate) => gate.is_active);
   const cards: { label: string; value: number; href: string; icon: AppIconName; tone: string }[] = [
     { label: "Expected", value: counts.expected, href: "/app/admin/visits?status=expected", icon: "calendar", tone: "green" },
     { label: "Inside", value: counts.inside, href: "/app/admin/visits?status=inside", icon: "inside", tone: "green" },
     { label: "Left", value: counts.left, href: "/app/admin/visits?status=left", icon: "exit", tone: "neutral" },
-    { label: "Pending approvals", value: pendingResidents.length, href: "/app/admin/invitations", icon: "pending", tone: "amber" },
+    { label: "Pending approvals", value: pendingMembers.length, href: "/app/admin/invitations?tab=pending", icon: "pending", tone: "amber" },
   ];
   const formatTime = (value: string) => new Intl.DateTimeFormat("en-NG", { hour: "numeric", minute: "2-digit", timeZone: context.organization.timezone }).format(new Date(value));
   const recent = visitsResult.visits
     .toSorted((a, b) => new Date(activityFor(b).time).getTime() - new Date(activityFor(a).time).getTime())
     .slice(0, 3);
   const attention = [
-    { count: pendingResidents.length, label: "residents awaiting approval", href: "/app/admin/invitations", icon: "members" as const, tone: "amber" },
+    { count: pendingMembers.length, label: pendingMembers.length === 1 ? "member awaiting approval" : "members awaiting approval", href: "/app/admin/invitations?tab=pending", icon: "members" as const, tone: "amber" },
     { count: vehiclesResult.data.length, label: "vehicles awaiting verification", href: "/app/admin/vehicles", icon: "vehicles" as const, tone: "amber" },
     { count: openReports.length, label: "open security reports", href: "/app/admin/security-reports", icon: "security-reports" as const, tone: "red" },
   ];

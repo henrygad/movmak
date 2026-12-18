@@ -19,6 +19,15 @@ describe("organization join intent recovery", () => {
     expect(openJoinIntentPath(sealed, `${secret}-different`)).toBeNull();
   });
 
+  it("restores an invited household after Google sign-in and rejects external paths", () => {
+    const path = `/family/accept?token=${token}`;
+    const sealed = sealJoinIntentPath(path, secret) ?? "";
+    expect(sealed).not.toContain(token);
+    expect(openJoinIntentPath(sealed, secret)).toBe(path);
+    expect(sealJoinIntentPath(`//another-domain.test${path}`, secret)).toBeNull();
+    expect(sealJoinIntentPath("/family/accept?token=invalid", secret)).toBeNull();
+  });
+
   it("reads only the encrypted metadata field", () => {
     expect(readSealedJoinIntent({ [joinIntentMetadataKey]: "sealed-value" })).toBe("sealed-value");
     expect(readSealedJoinIntent({ [joinIntentMetadataKey]: 42 })).toBeNull();

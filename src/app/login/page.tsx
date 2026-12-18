@@ -5,13 +5,45 @@ import { ArrowRight, Building2, Home, ShieldCheck } from "lucide-react";
 import { MovmakLogo } from "@/components/movmak-logo";
 
 const options = [
-  { href: "/login/admin", label: "Administrator", copy: "Manage your organization, members and reports.", method: "Email, password or Google", icon: Building2 },
-  { href: "/login/resident", label: "Resident", copy: "Create visitor passes and manage household access.", method: "Phone number and OTP", icon: Home },
-  { href: "/login/security", label: "Security", copy: "Verify passes and record gate activity.", method: "Phone number and OTP", icon: ShieldCheck },
+  { href: "/login/admin", label: "Administrator", copy: "Manage your organization, members and reports.", method: "Email and password or Google", icon: Building2 },
+  { href: "/login/resident", label: "Resident", copy: "Create visitor passes and manage household access.", method: "Google or phone OTP", icon: Home },
+  { href: "/login/security", label: "Security", copy: "Verify passes and record gate activity.", method: "Google or phone OTP", icon: ShieldCheck },
 ];
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const context = await getAccessContext();
   if (context.kind !== "unauthenticated") redirect("/app");
-  return <main className="relative min-h-screen overflow-hidden bg-stone-100 px-4 py-8 sm:px-6 lg:grid lg:place-items-center lg:px-10"><div aria-hidden="true" className="absolute -left-24 -top-24 size-80 rounded-full bg-emerald-300/25 blur-3xl" /><div aria-hidden="true" className="absolute -bottom-32 -right-24 size-96 rounded-full bg-emerald-900/10 blur-3xl" /><section className="relative mx-auto w-full max-w-5xl"><div className="text-center"><Link className="inline-flex" href="/"><MovmakLogo size="large" /></Link><p className="eyebrow mt-9">Secure access</p><h1 className="mt-3 text-4xl font-black tracking-[-0.045em] text-slate-950 sm:text-5xl">Choose your account</h1><p className="mx-auto mt-4 max-w-xl text-base leading-7 text-slate-600">Select how you use Movmak. We will take you to the correct secure sign-in.</p></div><div className="mt-10 grid gap-4 md:grid-cols-3">{options.map((option) => { const Icon = option.icon; return <Link className="group relative overflow-hidden rounded-3xl border border-white/90 bg-white/70 p-6 shadow-[0_20px_60px_-38px_rgba(15,23,42,0.5)] backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:bg-white" href={option.href} key={option.href}><span className="grid size-12 place-items-center rounded-2xl bg-emerald-100 text-emerald-800 transition group-hover:bg-emerald-700 group-hover:text-white"><Icon className="size-6" /></span><h2 className="mt-6 text-xl font-black text-slate-950">{option.label}</h2><p className="mt-2 min-h-12 text-sm leading-6 text-slate-600">{option.copy}</p><div className="mt-6 flex items-center justify-between border-t border-slate-200 pt-4"><span className="text-xs font-bold text-slate-500">{option.method}</span><ArrowRight className="size-5 text-emerald-700 transition group-hover:translate-x-1" /></div></Link>; })}</div><p className="mt-8 text-center text-sm text-slate-600">New organization? <Link className="link-button" href="/signup/admin">Create an administrator account</Link></p><p className="mt-5 text-center text-xs text-slate-400">Protected authentication · <Link className="hover:text-slate-700" href="/privacy">Privacy</Link> · <Link className="hover:text-slate-700" href="/terms">Terms</Link></p></section></main>;
+  const error = (await searchParams).error;
+  const message = error === "callback"
+    ? "Google sign-in didn’t finish. Choose your account type and try again."
+    : error === "confirmation"
+      ? "The email confirmation link could not be used. If you’ve already confirmed your email, choose Administrator to sign in."
+      : null;
+
+  return (
+    <main className="grid min-h-dvh place-items-center bg-stone-100 px-4 py-6 sm:px-6">
+      <section className="w-full min-w-0 max-w-4xl">
+        <header className="text-center">
+          <Link className="inline-flex" href="/"><MovmakLogo size="large" /></Link>
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-950 sm:text-4xl">Choose your account</h1>
+        </header>
+        {message ? <p role="alert" className="alert-error mx-auto mt-4 max-w-lg">{message}</p> : null}
+        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          {options.map(({ href, icon: Icon, label, copy, method }) => (
+            <Link className="group flex min-w-0 items-center gap-3 rounded-2xl border border-stone-200 bg-white/80 p-3 shadow-sm transition hover:border-emerald-300 hover:bg-white sm:flex-col sm:items-start sm:p-5" key={href} href={href}>
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-800"><Icon className="size-5" aria-hidden="true" /></span>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-base font-bold text-slate-950">{label}</h2>
+                <p className="mt-1 text-sm text-slate-700">{method}</p>
+                <p className="mt-2 hidden text-sm leading-5 text-slate-600 sm:block">{copy}</p>
+              </div>
+              <ArrowRight className="ml-auto size-4 shrink-0 text-emerald-800 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
+        <p className="mt-5 text-center text-sm text-slate-700">New organization? <Link className="link-button" href="/signup/admin">Create an administrator account</Link></p>
+        <p className="mt-3 text-center text-xs text-slate-600"><Link className="hover:underline" href="/privacy">Privacy</Link> · <Link className="hover:underline" href="/terms">Terms</Link></p>
+      </section>
+    </main>
+  );
 }

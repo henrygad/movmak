@@ -9,7 +9,8 @@ import { MemberForm } from "./member-form";
 import { JoinLinkActions, JoinLinkForm } from "./join-link-form";
 import { RequestReviewForm } from "./request-review-form";
 
-export default async function InvitationsPage() {
+export default async function InvitationsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const initialTab = (await searchParams).tab === "pending" ? "pending" : "links";
   const context = await requireActiveMembership(["admin"]);
   const supabase = await createClient<DatabaseWithPendingOnboarding>();
   const [
@@ -57,11 +58,11 @@ export default async function InvitationsPage() {
         <p className="copy">Create access links, review applicants, and manage everyone who belongs to this organization.</p>
       </section>
 
-      <Tabs defaultValue="links" className="mt-6">
+      <Tabs key={initialTab} defaultValue={initialTab} className="mt-4">
         <TabsList aria-label="Member management sections">
-          <TabsTrigger value="links"><AppIcon name="user-plus" size={18} /><span className="hidden sm:inline">Join links</span><span className="admin-tab-count">{links.length}</span></TabsTrigger>
-          <TabsTrigger value="pending"><AppIcon name="pending" size={18} /><span className="hidden sm:inline">Pending members</span><span className="admin-tab-count">{requests.length}</span></TabsTrigger>
-          <TabsTrigger value="members"><AppIcon name="members" size={18} /><span className="hidden sm:inline">Organization members</span><span className="admin-tab-count">{memberships.length}</span></TabsTrigger>
+          <TabsTrigger value="links" className="gap-1 px-1 text-xs sm:gap-2 sm:text-sm"><AppIcon className="hidden sm:inline" name="user-plus" size={18} />Join links</TabsTrigger>
+          <TabsTrigger value="pending" className="gap-1 px-1 text-xs sm:gap-2 sm:text-sm"><AppIcon className="hidden sm:inline" name="pending" size={18} /><span>Pending<span className="hidden sm:inline"> members</span></span><span className="admin-tab-count">{requests.length}</span></TabsTrigger>
+          <TabsTrigger value="members" className="gap-1 px-1 text-xs sm:gap-2 sm:text-sm"><AppIcon className="hidden sm:inline" name="members" size={18} /><span><span className="hidden sm:inline">Organization </span>members</span></TabsTrigger>
         </TabsList>
 
         <TabsContent value="links" className="grid gap-6">
@@ -94,12 +95,15 @@ export default async function InvitationsPage() {
         <div className="mt-5 grid gap-4">
           {requests.map((request) => {
             const details = detailsByRequest.get(request.record_id);
-            const hasIdentity = Boolean(details?.full_name?.trim() && details.phone?.trim());
+            const hasName = Boolean(details?.full_name?.trim());
+            const hasIdentity = request.email_verified;
             const hostReady = request.role !== "host" || Boolean(details?.address?.trim() && details.occupancy_type && details.location_verified_at);
-            const approvalDisabled = !hasIdentity || !hostReady;
-            const approvalDisabledReason = !hasIdentity
-              ? "The member must add a full name and phone number."
-              : !hostReady
+            const approvalDisabled = !hasName || !hasIdentity || !hostReady;
+            const approvalDisabledReason = !hasName
+              ? "The member must add a full name."
+              : !hasIdentity
+                ? "The member must verify an eligible sign-in method."
+                : !hostReady
                 ? "Security must verify the resident's address and landlord or tenant status."
                 : undefined;
 

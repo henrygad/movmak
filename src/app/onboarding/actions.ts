@@ -48,21 +48,11 @@ export async function createOrganization(_previousState: OnboardingState, formDa
   }
 
   const supabase = await createClient<DatabaseWithPendingOnboarding>();
-  const { data: trustedPhone, error: phoneSyncError } = await supabase.rpc("sync_my_verified_phone");
-  if (phoneSyncError || !trustedPhone) {
-    console.error("Administrator phone revalidation failed", {
-      code: phoneSyncError?.code,
-      message: phoneSyncError?.message,
-    });
-    return { error: "Verify your contact phone again before creating the organization." };
-  }
-  const { data: verifiedProfile, error: profileError } = await supabase.from("user_profiles")
+  const { data: profile, error: profileError } = await supabase.from("user_profiles")
     .update({ full_name: `${firstName} ${lastName}` })
     .eq("user_id", context.user.id)
-    .eq("verified_phone_e164", trustedPhone)
-    .not("phone_verified_at", "is", null)
     .select("user_id").maybeSingle();
-  if (profileError || !verifiedProfile) return { error: "Verify your contact phone before creating the organization." };
+  if (profileError || !profile) return { error: "Your name could not be saved. Sign in again and retry." };
   const { data, error } = await supabase.rpc("create_organization_with_admin_v2", {
     p_name: name,
     p_physical_address: address.value,
@@ -79,7 +69,7 @@ export async function createOrganization(_previousState: OnboardingState, formDa
     if (error.code === "PGRST202") return { error: "Organization setup is temporarily unavailable. Please try again shortly." };
     if (error.code === "23505") return { error: "That organization website is already in use." };
     if (error.code === "42501" && error.message.includes("verified administrator")) {
-      return { error: "Your administrator email and contact phone must both be verified. Sign in again, then verify the phone." };
+      return { error: "Confirm your administrator email or sign in with Google before creating the organization." };
     }
     return { error: "We could not create the organization. Please try again." };
   }

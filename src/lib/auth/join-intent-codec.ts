@@ -9,18 +9,20 @@ function encryptionKey(secret: string) {
   return createHmac("sha256", secret).update("movmak:member-join:v1").digest();
 }
 
-function tokenFromJoinPath(path: string) {
+function invitationFromPath(path: string) {
   try {
     const url = new URL(path, "http://movmak.local");
-    const token = url.pathname === "/join" ? url.searchParams.get("token") : null;
-    return token && isPlausibleInvitationToken(token) ? token : null;
+    if (url.origin !== "http://movmak.local" || !["/join", "/family/accept"].includes(url.pathname)) return null;
+    const token = url.searchParams.get("token");
+    if (!token || !isPlausibleInvitationToken(token)) return null;
+    return url.pathname === "/family/accept" ? `family:${token}` : token;
   } catch {
     return null;
   }
 }
 
 export function sealJoinIntentPath(path: string, secret: string) {
-  const token = tokenFromJoinPath(path);
+  const token = invitationFromPath(path);
   if (!token) return null;
   const nonce = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", encryptionKey(secret), nonce);
@@ -35,6 +37,9 @@ export function openJoinIntentPath(value: string, secret: string) {
     const decipher = createDecipheriv("aes-256-gcm", encryptionKey(secret), payload.subarray(0, 12));
     decipher.setAuthTag(payload.subarray(12, 28));
     const token = Buffer.concat([decipher.update(payload.subarray(28)), decipher.final()]).toString("utf8");
+    if (token.startsWith("family:") && isPlausibleInvitationToken(token.slice(7))) {
+      return `/family/accept?token=${encodeURIComponent(token.slice(7))}`;
+    }
     return isPlausibleInvitationToken(token) ? joinPath(token) : null;
   } catch {
     return null;

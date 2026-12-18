@@ -2,6 +2,12 @@
 
 **Product:** Movmak | **Company:** Zeerol | **Status:** Locked V1 scope; implementation in progress
 
+## Approved V1 authentication update — 18 December 2026
+
+- Residents and Security can register and sign in using Google or a phone number with SMS OTP. An estate invitation still determines the requested role. Administrators approve membership, and Security verifies resident locations before resident approval.
+- Administrators use email/password or Google. Phone verification is optional for all roles and is required when using phone authentication. Family invitations match the invited Google email or verified phone.
+- V2 will move Resident and Security sign-in to phone. Existing Google users need an account migration path that preserves their memberships before this change takes effect.
+
 ## Approved V1 visitor-credential separation — 14 December 2026
 
 - The resident four-digit visitor pass and public visitor invitation link are independent credentials. Creating or replacing one never creates, replaces, revokes, or changes the other.

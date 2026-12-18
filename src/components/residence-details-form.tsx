@@ -31,7 +31,7 @@ export function ResidenceDetailsForm({ residentStatus, occupancyType, areaZone, 
     {state.error ? <p className="alert-error mt-5" role="alert">{state.error}</p> : null}{state.message ? <p className="alert-success mt-5" role="status">{state.message}</p> : null}
     <div className="mt-5 grid gap-4 sm:grid-cols-2">
       <label className="text-sm font-semibold">Resident type<input className="field font-normal" value="Primary resident" readOnly disabled /><span className="mt-2 block text-xs font-normal text-slate-500">Family-member status is assigned through a family invitation.</span></label>
-      <label className="text-sm font-semibold">Occupancy status<select className="field font-normal" name="occupancyType" defaultValue={occupancyType ?? ""} required><option value="" disabled>Select one</option><option value="landlord">Landlord / homeowner</option><option value="tenant">Tenant</option></select></label>
+      <OccupancyStatusSelect key={occupancyType} savedValue={occupancyType} />
       <label className="text-sm font-semibold">Area or zone<input className="field font-normal" name="areaZone" defaultValue={areaZone ?? ""} minLength={2} maxLength={120} required /></label>
       <label className="text-sm font-semibold">House number or name<input className="field font-normal" name="houseNumber" defaultValue={houseNumber ?? ""} minLength={1} maxLength={80} required /></label>
       <label className="text-sm font-semibold">Flat or unit <span className="font-normal text-slate-500">(optional)</span><input className="field font-normal" name="flatUnit" defaultValue={flatUnit ?? ""} maxLength={80} /></label>
@@ -39,4 +39,19 @@ export function ResidenceDetailsForm({ residentStatus, occupancyType, areaZone, 
     </div>
     <button className="button-primary mt-6" disabled={pending}>{pending ? "Saving…" : "Save residence details"}</button>
   </form><ConfirmDialog open={confirmOpen} title="Save residence details?" description="If an approved address or occupancy status changed, resident access will pause until Security verifies it and an administrator approves it again." confirmLabel="Save residence details" onClose={() => setConfirmOpen(false)} onConfirm={() => { setConfirmOpen(false); confirmed.current = true; formRef.current?.requestSubmit(); }} /></>;
+}
+
+function OccupancyStatusSelect({ savedValue }: { savedValue: string | null }) {
+  const [value, setValue] = useState(savedValue === "landlord" || savedValue === "tenant" ? savedValue : "");
+
+  return (
+    <label className="text-sm font-semibold">
+      Occupancy status
+      <select className="field font-normal" name="occupancyType" value={value} onChange={(event) => setValue(event.target.value)} required>
+        <option value="" disabled>Select one</option>
+        <option value="landlord">Landlord / homeowner</option>
+        <option value="tenant">Tenant</option>
+      </select>
+    </label>
+  );
 }

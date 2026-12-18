@@ -9,7 +9,7 @@ const maximumAgeSeconds = 31 * 24 * 60 * 60;
 export async function rememberJoinIntent(path: string) {
   const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const sealedIntent = secret ? sealJoinIntentPath(path, secret) : null;
-  if (!sealedIntent) return;
+  if (!sealedIntent) return false;
   (await cookies()).set(cookieName, sealedIntent, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -17,6 +17,7 @@ export async function rememberJoinIntent(path: string) {
     path: "/",
     maxAge: maximumAgeSeconds,
   });
+  return true;
 }
 
 export async function resolvePostAuthPath(fallbackPath: string, userMetadata?: unknown) {
