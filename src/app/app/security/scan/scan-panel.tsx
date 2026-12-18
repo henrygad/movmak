@@ -1,20 +1,12 @@
 "use client";
 
 import type { IScannerError } from "@yudiel/react-qr-scanner";
-import dynamic from "next/dynamic";
 import { useRef, useState, useTransition } from "react";
-import { checkOutVisit, decideQrVisit, processQr, type GateDecision, type QrProcessResult, type VisitorArrivalMode } from "../actions";
+import { checkOutVisitByQr, decideQrVisit, processQr, type GateDecision, type QrProcessResult, type VisitorArrivalMode } from "../actions";
 import { cameraErrorMessage } from "@/lib/visits/camera-error";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-
-const Scanner = dynamic(
-  () => import("@yudiel/react-qr-scanner").then((module) => module.Scanner),
-  {
-    ssr: false,
-    loading: () => <p className="p-6 text-center text-sm text-white">Starting camera…</p>,
-  },
-);
+import { QrCameraScanner } from "@/components/qr-camera-scanner";
 
 const emptyResult: QrProcessResult = {
   error: null,
@@ -93,24 +85,7 @@ export function ScanPanel({ gates }: { gates: { gate_id: string; gate_name: stri
         {cameraEnabled ? (
           <div className="mt-6">
             <div className="overflow-hidden rounded-xl bg-slate-950">
-              <Scanner
-                key={cameraAttempt}
-                paused={pending || awaitingNextScan}
-                allowMultiple
-                scanDelay={1200}
-                formats={["qr_code"]}
-                constraints={{ facingMode: { ideal: "environment" } }}
-                components={{ finder: true }}
-                styles={{
-                  container: { minHeight: "18rem" },
-                  video: { minHeight: "18rem", objectFit: "cover" },
-                }}
-                onScan={(codes) => {
-                  const value = codes[0]?.rawValue;
-                  if (value) inspect(value);
-                }}
-                onError={handleCameraError}
-              />
+              <QrCameraScanner attempt={cameraAttempt} paused={pending || awaitingNextScan} onScan={inspect} onError={handleCameraError} />
             </div>
             <div className="mt-3 flex flex-wrap gap-3">
               {awaitingNextScan ? <button className="button-primary" type="button" disabled={pending} onClick={() => { setResult(emptyResult); setAwaitingNextScan(false); }}>Scan next QR</button> : null}
@@ -212,7 +187,7 @@ export function ScanPanel({ gates }: { gates: { gate_id: string; gate_name: stri
               <button className="button-secondary" type="button" disabled={pending} onClick={() => setDecision("contact_resident")}>Contact resident</button>
               <button className="button-secondary" type="button" disabled={pending} onClick={() => setDecision("denied")}>Deny entry</button>
             </> : null}
-            {result.visit.visit_status === "inside" && !result.resultingStatus ? <button className="button-primary" type="button" disabled={pending || !gateId} onClick={() => setDecision("checkout")}>Check visitor out</button> : null}
+            {result.visit.visit_status === "inside" && !result.resultingStatus ? <button className="button-primary" type="button" disabled={pending || !gateId} onClick={() => setDecision("checkout")}>Check visitor out by QR</button> : null}
             {pending ? <p className="self-center text-sm" role="status">Saving gate action…</p> : null}
             {result.resultingStatus ? <button className="button-primary" type="button" onClick={() => setResult(emptyResult)}>Done</button> : null}
           </div>
@@ -225,7 +200,7 @@ export function ScanPanel({ gates }: { gates: { gate_id: string; gate_name: stri
         if (!chosen || !activePayload || !result.visit) return;
         startTransition(async () => {
           if (chosen === "checkout") {
-            const outcome = await checkOutVisit(result.visit?.visit_id ?? "", gateId);
+            const outcome = await checkOutVisitByQr(activePayload, gateId);
             setResult((current) => ({ ...current, error: outcome.error, message: outcome.message, resultingStatus: outcome.error ? null : "left" }));
             return;
           }

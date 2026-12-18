@@ -1,20 +1,15 @@
 "use client";
 
-import type { IScannerError } from "@yudiel/react-qr-scanner";
-import dynamic from "next/dynamic";
 import { useRef, useState, useTransition } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { QrCameraScanner } from "@/components/qr-camera-scanner";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cameraErrorMessage } from "@/lib/visits/camera-error";
 import {
   previewResidentAccess,
   recordResidentAccess,
   type ResidentAccessPreview,
 } from "../actions";
-
-const Scanner = dynamic(
-  () => import("@yudiel/react-qr-scanner").then((module) => module.Scanner),
-  { ssr: false, loading: () => <p className="p-6 text-center text-sm text-white">Starting camera...</p> },
-);
 
 type Direction = "entry" | "exit" | "denied";
 
@@ -65,18 +60,7 @@ export function ResidentAccessPanel({
         {cameraEnabled ? (
           <div className="mt-6">
             <div className="overflow-hidden rounded-xl bg-slate-950">
-              <Scanner
-                key={cameraAttempt}
-                paused={pending}
-                allowMultiple
-                scanDelay={1200}
-                formats={["qr_code"]}
-                constraints={{ facingMode: { ideal: "environment" } }}
-                components={{ finder: true }}
-                styles={{ container: { minHeight: "18rem" }, video: { minHeight: "18rem", objectFit: "cover" } }}
-                onScan={(codes) => { const value = codes[0]?.rawValue; if (value) inspect(value); }}
-                onError={(scannerError: IScannerError) => { setCameraEnabled(false); setError(cameraErrorMessage(scannerError.kind)); }}
-              />
+              <QrCameraScanner attempt={cameraAttempt} paused={pending} onScan={inspect} onError={(scannerError) => { setCameraEnabled(false); setError(cameraErrorMessage(scannerError.kind)); }} />
             </div>
             <button className="button-secondary mt-3" type="button" onClick={() => setCameraEnabled(false)}>Close camera</button>
           </div>
@@ -96,11 +80,15 @@ export function ResidentAccessPanel({
       {error ? <p className="alert-error" role="alert">{error}</p> : null}
       {message ? <p className="alert-success" role="status">{message}</p> : null}
       {resident ? (
-        <section className="card">
+        <Dialog open onOpenChange={(open) => { if (!open && !pending) reset(); }}>
+        <DialogContent className="visit-scan-dialog">
+        <div className="shrink-0 border-b border-slate-200 p-4 sm:px-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div><p className="eyebrow">Verified resident account</p><h2 className="mt-2 text-2xl font-bold">{resident.resident_name}</h2></div>
+            <div><p className="eyebrow">Verified resident account</p><DialogTitle className="mt-2 text-2xl font-bold">{resident.resident_name}</DialogTitle><DialogDescription>Review the resident and select a gate action.</DialogDescription></div>
             <span className="status-badge status-active">Active</span>
           </div>
+        </div>
+        <div className="min-h-0 overflow-y-auto p-4 sm:px-6">
           <dl className="mt-5 grid gap-4 sm:grid-cols-2">
             <div><dt className="text-sm font-semibold text-slate-500">House or unit</dt><dd className="mt-1">{resident.resident_address}</dd></div>
             <div><dt className="text-sm font-semibold text-slate-500">Member type</dt><dd className="mt-1 capitalize">{resident.member_kind === "primary" ? "Primary resident" : "Family member"}</dd></div>
@@ -114,13 +102,15 @@ export function ResidentAccessPanel({
             <label className="text-sm font-semibold">Gate<select className="field font-normal" value={gateId} onChange={(event) => setGateId(event.target.value)}>{gates.map((gate) => <option value={gate.gate_id} key={gate.gate_id}>{gate.gate_name}</option>)}</select></label>
             <label className="text-sm font-semibold">Security review note <span className="font-normal text-slate-500">(required for denial, duplicate direction, or restriction warning)</span><textarea className="field min-h-24 font-normal" maxLength={1000} value={reviewNote} onChange={(event) => setReviewNote(event.target.value)} /></label>
           </div>
-          <div className="mt-6 flex flex-wrap gap-3">
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2 border-t border-slate-200 p-3 sm:px-6">
             <button className="button-primary" type="button" onClick={() => setDirection("entry")}>Record entering</button>
             <button className="button-secondary" type="button" onClick={() => setDirection("exit")}>Record leaving</button>
             <button className="button-secondary" type="button" onClick={() => setDirection("denied")}>Deny access</button>
             <button className="button-ghost" type="button" onClick={reset}>Cancel</button>
-          </div>
-        </section>
+        </div>
+        </DialogContent>
+        </Dialog>
       ) : null}
 
       <ConfirmDialog

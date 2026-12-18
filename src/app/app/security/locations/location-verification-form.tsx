@@ -2,6 +2,7 @@
 
 import { useActionState, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { useRouter } from "next/navigation";
 import { verifyHostLocation, type LocationVerificationState } from "../actions";
 
 const initial: LocationVerificationState = { error: null, message: null };
@@ -15,12 +16,13 @@ export function LocationVerificationForm({ targetId, targetType, occupancyType, 
   flatUnit: string | null;
 }) {
   const [state, action, pending] = useActionState(verifyHostLocation, initial);
+  const router = useRouter();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const confirmed = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
 
   return <>
-    <form ref={formRef} action={action} className="mt-5 grid gap-4" onSubmit={(event) => {
+    <form ref={formRef} action={async (formData) => { await action(formData); router.refresh(); }} className="mt-5 grid gap-4" onSubmit={(event) => {
       if (confirmed.current) { confirmed.current = false; return; }
       event.preventDefault();
       if (!formRef.current?.reportValidity()) return;

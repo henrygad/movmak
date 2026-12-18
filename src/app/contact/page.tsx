@@ -20,7 +20,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
         <div className="public-contact-details">
           <div><Mail aria-hidden="true" /><span><small>Email</small><a href={`mailto:${MOVMAK_CONTACT_EMAIL}`}>{MOVMAK_CONTACT_EMAIL}</a></span></div>
           <div><Phone aria-hidden="true" /><span><small>Phone</small><a href={`tel:${MOVMAK_CONTACT_PHONE}`}>{MOVMAK_CONTACT_PHONE_DISPLAY}</a></span></div>
-          <div><MapPin aria-hidden="true" /><span><small>Based in</small><b>Lagos, Nigeria</b></span></div>
+          <div><MapPin aria-hidden="true" /><span><small>Address</small><b>25, Road 808, Area 8, OPIC Estate, Agbara, Ogun State, Nigeria</b></span></div>
           <div><Clock3 aria-hidden="true" /><span><small>Response time</small><b>Within one business day</b></span></div>
           <p>For account-specific support, do not include OTPs, passwords, invitation secrets or QR values in your message.</p>
         </div>

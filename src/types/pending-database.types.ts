@@ -246,6 +246,10 @@ type PendingFunctions = Omit<
     Args: { p_visit_id: string; p_gate_id: string };
     Returns: { checked_out_visit_id: string; checked_out_visit_reference: string }[];
   };
+  check_out_visit_by_qr: {
+    Args: { p_qr_token_hash: string; p_gate_id: string };
+    Returns: { checked_out_visit_id: string; checked_out_visit_reference: string }[];
+  };
   list_access_restrictions: {
     Args: never;
     Returns: { restriction_id: string; full_name: string; normalized_phone: string | null; reason_category: string; confidential_note: string | null; restriction_status: string; starts_at: string; expires_at: string | null; created_at: string; created_by_name: string; approved_by_name: string | null }[];
@@ -359,7 +363,7 @@ type PendingFunctions = Omit<
     Args: never;
     Returns: {
       address: string | null; area_zone: string | null; flat_unit: string | null;
-      full_name: string | null; host_user_id: string; house_number: string | null;
+      contact_email: string | null; full_name: string | null; host_user_id: string; house_number: string | null;
       location_verified_at: string | null; location_verified_by_name: string | null;
       occupancy_type: string | null; phone: string | null; profile_photo_path: string | null; property_status: string | null;
       requested_at: string; verification_target_id: string; verification_target_type: string;

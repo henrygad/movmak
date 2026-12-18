@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { checkOutVisit } from "../actions";
 
-export function CheckoutButton({ visitId, gates }: { visitId: string; gates: { gate_id: string; gate_name: string }[] }) {
+export function CheckoutButton({ visitId, gates, disabled = false }: { visitId: string; gates: { gate_id: string; gate_name: string }[]; disabled?: boolean }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -17,7 +17,8 @@ export function CheckoutButton({ visitId, gates }: { visitId: string; gates: { g
         {gates.map((gate) => <option key={gate.gate_id} value={gate.gate_id}>{gate.gate_name}</option>)}
       </select>
     </label>
-    <button className="button-secondary" disabled={pending} onClick={() => setConfirmOpen(true)}>{pending ? "Checking out…" : "Check out"}</button>
+    <button className="button-secondary" disabled={pending || disabled} onClick={() => setConfirmOpen(true)}>{pending ? "Checking out…" : "Check out"}</button>
+    {disabled ? <p className="mt-2 max-w-56 text-sm text-slate-600">Scan this visitor’s QR pass to record their exit.</p> : null}
     {error ? <p className="mt-2 text-sm text-red-800" role="alert">{error}</p> : null}
     <ConfirmDialog
       open={confirmOpen}

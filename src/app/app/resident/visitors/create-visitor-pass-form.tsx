@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useActionState } from "react";
 import { registerResidentVisit, type ResidentVisitState } from "./new/actions";
+import { downloadQrImage, shareQrImage } from "@/lib/qr/share-image";
+import { useState } from "react";
 
 const empty: ResidentVisitState = { error: null, visitReference: null, qrDataUrl: null };
 
@@ -12,6 +14,7 @@ export function CreateVisitorPassForm({ idempotencyKey, allowedPurposes, maxAllo
   maxAllowedCompanions: number;
 }) {
   const [state, action, pending] = useActionState(registerResidentVisit, empty);
+  const [feedback, setFeedback] = useState<string | null>(null);
 
   if (state.visitReference && state.qrDataUrl) return <section className="card text-center">
     <p className="eyebrow">Visitor pass created</p>
@@ -19,9 +22,10 @@ export function CreateVisitorPassForm({ idempotencyKey, allowedPurposes, maxAllo
     <p className="copy mx-auto">Send this private QR pass to your visitor. They should show the pass to Security.</p>
     <Image unoptimized className="mx-auto mt-5 w-full max-w-sm" width={640} height={640} src={state.qrDataUrl} alt={`QR pass for ${state.visitReference}`} />
     <div className="mt-5 flex flex-wrap justify-center gap-3">
-      <a className="button-primary" href={state.qrDataUrl} download={`movmak-${state.visitReference}.png`}>Download pass</a>
-      <button className="button-secondary" type="button" onClick={() => navigator.share?.({ title: state.visitReference ?? "Movmak visitor pass", text: "Your Movmak visitor pass", url: state.qrDataUrl ?? undefined })}>Share pass</button>
+      <button className="button-primary" type="button" onClick={() => void downloadQrImage(state.qrDataUrl!, `movmak-${state.visitReference}.png`)}>Download pass</button>
+      <button className="button-secondary" type="button" onClick={async () => { try { const result = await shareQrImage(state.qrDataUrl!, `movmak-${state.visitReference}.png`, state.visitReference!); setFeedback(result === "shared" ? "Pass shared." : "Sharing is unavailable. The QR image was downloaded so you can share it."); } catch { setFeedback("Could not share the pass. Download the QR image and share it from your device."); } }}>Share pass</button>
     </div>
+    {feedback ? <p className="mt-3 text-sm text-slate-700" role="status">{feedback}</p> : null}
   </section>;
 
   return <form action={action} className="card">

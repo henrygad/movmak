@@ -8,11 +8,12 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { prepareGoogleInvitation } from "./prepare-google-invitation";
 
-export function GoogleAuthButton({ nextPath, label, invitation, accountType }: {
+export function GoogleAuthButton({ nextPath, label, invitation, accountType, mode }: {
   nextPath: string;
   label: string;
   invitation?: { token: string; kind: "organization" | "family" };
   accountType?: "admin" | "host" | "security";
+  mode?: "login" | "signup";
 }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -27,6 +28,7 @@ export function GoogleAuthButton({ nextPath, label, invitation, accountType }: {
       const callback = new URL("/auth/callback", window.location.origin);
       callback.searchParams.set("next", invitation ? "/app" : nextPath);
       if (accountType) callback.searchParams.set("role", accountType);
+      if (mode) callback.searchParams.set("mode", mode);
       const { error: authError } = await createClient().auth.signInWithOAuth({ provider: "google", options: { redirectTo: callback.toString() } });
       if (!authError) return;
     } catch {

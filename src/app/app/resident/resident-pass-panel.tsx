@@ -4,6 +4,7 @@ import Image from "next/image";
 import QRCode from "qrcode";
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { getResidentPass } from "./pass-actions";
+import { downloadQrImage, shareQrImage } from "@/lib/qr/share-image";
 import {
   emptyResidentPassState,
   type ResidentPassState,
@@ -22,6 +23,7 @@ export function ResidentPassPanel({
   const [qrResult, setQrResult] = useState<{ payload: string; image: string } | null>(null);
   const [countdownResult, setCountdownResult] = useState<{ expiresAt: string; seconds: number } | null>(null);
   const [pending, startTransition] = useTransition();
+  const [qrFeedback, setQrFeedback] = useState<string | null>(null);
 
   const load = useCallback((refresh: boolean) => {
     startTransition(async () => setState(await getResidentPass(refresh)));
@@ -87,6 +89,11 @@ export function ResidentPassPanel({
         <div className="mx-auto w-full max-w-52 rounded-xl border border-slate-200 bg-white p-2 text-center sm:max-w-64">
           {qrImage ? <Image unoptimized className="mx-auto h-auto w-full" src={qrImage} width={360} height={360} alt="Your temporary resident gate QR" /> : <div className="flex aspect-square items-center justify-center bg-slate-100 text-sm text-slate-500">{pending ? "Preparing secure QR..." : "QR unavailable"}</div>}
           <p className="mt-3 text-xs font-semibold text-slate-500">Temporary and one-time use</p>
+          {qrImage ? <div className="mt-3 flex flex-wrap justify-center gap-2">
+            <button className="button-secondary" type="button" onClick={() => void downloadQrImage(qrImage, "movmak-resident-pass.png")}>Download</button>
+            <button className="button-secondary" type="button" onClick={async () => { try { const result = await shareQrImage(qrImage, "movmak-resident-pass.png", "Movmak resident pass"); setQrFeedback(result === "shared" ? "Pass shared." : "Sharing is unavailable. The QR image was downloaded."); } catch { setQrFeedback("Could not share the pass. Try downloading the QR image."); } }}>Share</button>
+          </div> : null}
+          {qrFeedback ? <p className="mt-2 text-xs text-slate-600" role="status">{qrFeedback}</p> : null}
         </div>
         <details>
           <summary className="cursor-pointer text-sm font-semibold text-emerald-800">Pass details and renewal</summary>

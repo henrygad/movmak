@@ -117,6 +117,20 @@ export async function checkOutVisit(visitId: string, gateId: string): Promise<Ga
   return { error: null, message: `${data[0].checked_out_visit_reference} checked out.` };
 }
 
+export async function checkOutVisitByQr(payload: string, gateId: string): Promise<GateResult> {
+  const token = parseVisitQrPayload(payload);
+  if (!token) return { error: "Scan the visitor's valid QR pass to check them out.", message: null };
+  if (!gateId) return { error: "Choose the exit gate.", message: null };
+  const { supabase } = await securityClient();
+  const { data, error } = await supabase.rpc("check_out_visit_by_qr", {
+    p_qr_token_hash: hashVisitQrToken(token),
+    p_gate_id: gateId,
+  });
+  if (error || !data?.[0]) return { error: "This visitor could not be checked out with that QR pass.", message: null };
+  revalidatePath("/app/security/inside");
+  return { error: null, message: `${data[0].checked_out_visit_reference} checked out by QR.` };
+}
+
 export async function verifyHostCode(code: string): Promise<HostVerification> {
   if (!/^\d{4}$/.test(code)) return { error: "Enter the current four-digit Resident code.", hostMembershipId: null, hostName: null, purpose: null, attemptId: null };
   const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;

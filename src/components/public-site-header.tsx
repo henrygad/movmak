@@ -16,7 +16,7 @@ export function PublicSiteHeader() {
           <Link href="/contact">Contact</Link>
         </nav>
         <div className="public-site-actions">
-          <Link className="public-sign-in" href="/login">Sign in</Link>
+          <Link className="public-sign-in" href="/login">Login</Link>
           <Link className="public-demo-link" href="/contact?reason=demo">
             Request a demo <ArrowRight aria-hidden="true" />
           </Link>
