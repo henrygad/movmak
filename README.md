@@ -42,6 +42,19 @@ The existing server-only service-role key is domain-separated for temporary
 host-code hashes and encrypted short-lived browser cookies. No extra
 credential pepper is required.
 
+## Website contact form
+
+The public contact form sends messages through Resend from a verified sender
+address to `movmakapp@gmail.com`. Configure these server-only variables in
+local development and the production host:
+
+- `RESEND_API_KEY`: the Resend API key. Keep it private and server-only.
+- `RESEND_FROM_EMAIL`: a sender identity verified in Resend, for example
+  `Movmak <no-reply@movmak.com>` after the domain is verified.
+
+Until both values are configured, the form displays a message directing users
+to the public contact email instead of claiming that a message was sent.
+
 ## Checks
 
 ```powershell
