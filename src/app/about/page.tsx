@@ -17,7 +17,7 @@ const principles = [
 
 const capabilities = [
   "Resident visitor invitations through a link, a short code or a resident-created QR pass",
-  "Security review, QR scanning, walk-in registration and visitor checkout",
+  "Security review, QR scanning, code-verified visitor registration and visitor checkout",
   "Expected, inside and left visit records across configured estate gates",
   "Resident and Security membership workflows with organization approval",
   "Resident household, personal pass and vehicle-registration workflows",

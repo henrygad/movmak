@@ -96,7 +96,7 @@ The resident manages personal visitor invitations, resident access pass and regi
 
 ### Security
 
-Security scans visit and resident passes, reviews access information, registers walk-ins, records entry or departure, sees visitors currently inside and verifies resident vehicles.
+Security scans visit and resident passes, reviews access information, verifies a resident’s four-digit code before registering a visitor without a QR pass, records entry or departure, sees visitors currently inside and verifies resident vehicles. Security cannot register a visitor without first verifying the current code.
 
 ### Visitor
 

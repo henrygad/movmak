@@ -72,8 +72,8 @@ Implemented in code and migrated to Supabase Cloud:
 - Public invitation registration with name, phone, purpose, group size, atomic
   invitation consumption, unique Visit ID, and a separate opaque visit QR that
   can be displayed or downloaded.
-- Security/reception home, camera QR scanning, manual QR fallback, QR preview,
-  atomic check-in, host-code verification, direct/manual registration,
+- Security home, one camera for visitor and resident QR scanning, manual QR fallback, QR preview,
+  atomic check-in, required host-code verification for non-QR registration,
   Currently Inside with group headcount, and atomic checkout.
 - Administrator status totals, visit inventory, text/status/date filters,
   print-friendly reports, organization join links, and audit history.
@@ -164,7 +164,7 @@ Sees Expected/Inside/Left inventory, searches history, prints visitor reports, m
 Sees organization and own profile details, current invitation link, and current four-digit host code; can copy/share them. Does **not** see or manage visitor lists.
 
 ### Security / reception
-Scans visit QR codes, manually registers walk-ins and visitors without smartphones, verifies host codes when required, sees Currently Inside, and checks visitors out. Actions are tied to the authenticated security/reception user.
+Scans visit and resident QR codes, verifies the resident’s current four-digit visitor code before registering a visitor without a QR pass, sees Currently Inside, and checks visitors out. No visitor can be registered at the gate without a verified code. Actions are tied to the authenticated Security user.
 
 ## 4. Invitation flow
 1. Host opens a minimal home screen showing organization details, their profile, current invitation link and four-digit invitation code.
@@ -185,17 +185,13 @@ Scans visit QR codes, manually registers walk-ins and visitors without smartphon
 5. Security enters the code in Movmak.
 6. Movmak validates it server-side, identifies the host, and confirms the host is an active/authorized staff member, host, or resident in that organization.
 7. Movmak displays the verified host and records them against the visit.
-8. Security manually records visitor name, phone (or N/A), purpose and companions, then checks the visitor in.
+8. Only after successful verification, Security records the visitor’s name, phone number, arrival mode and companion count, then checks the visitor in. The resident-selected purpose is carried from the verified code and cannot be changed by Security.
 9. On departure, security finds the visit under **Currently Inside** and checks it out.
 
 The host code is temporary/rotating, not a permanent employee PIN. Apply rate limits and safe error messages. A code proves possession of a currently valid host code; it does not independently prove the physical identity of the person using the phone. The call-back procedure and gate officer's judgment remain important.
 
-## 6. Direct gate registration
-For organizations that do not want invitations:
-1. Visitor arrives.
-2. Security selects **New Visitor**.
-3. Security enters **Full Name, Phone Number or N/A, Person Being Visited, Purpose of Visit, Number of People Entering**.
-4. Security selects **Check In**.
+## 6. Gate registration requirement
+The four-digit resident code is mandatory for Security to register a visitor who does not present a visit QR. The code verification identifies the resident and provides the resident-selected visit purpose. Security then records visitor details and entry. There is no direct or unverified gate registration path.
 5. Movmak records the visit and the user who checked the visitor in.
 6. At departure, security opens **Currently Inside**, finds the visit and selects **Check Out**.
 
@@ -234,9 +230,9 @@ Every visit has a unique Visit ID, e.g. `VIS-2026-000184`. The actual ID must be
 - No visitor list.
 
 ### Security/reception screens
-- **Gate Home:** three primary actions—**Scan QR**, **New Visitor**, **Currently Inside**.
+- **Gate Home:** three primary actions—**Scan a pass**, **Verify code and register visitor**, **Currently Inside**.
 - **QR Result:** visitor/host/purpose/group details and the automatic check-in or checkout result.
-- **New Visitor:** manual registration.
+- **Verify code and register visitor:** required resident-code check, then visitor registration.
 - **Host Verification:** code entry and verified host display for no-smartphone flow.
 - **Currently Inside:** active visits, search and checkout action.
 - Helpful errors for invalid QR, expired invitation, duplicate check-in, already checked out and failed host-code validation.
@@ -275,7 +271,7 @@ Do not build without owner approval: facial recognition, biometrics, GPS trackin
 2. Visitor registers in a browser without account and receives visit-specific QR.
 3. Security scans a valid expected-visit QR to check in automatically, then scans the same QR later to check out automatically.
 4. Closed QR reuse is rejected.
-5. Security manually registers and checks out a visitor without a smartphone.
+5. Security verifies the resident’s four-digit code, registers and checks in a visitor without a QR, then checks the visitor out.
 6. No-smartphone flow requires current four-digit host code, identifies an active host, and records the host.
 7. Security sees current-inside visits and group count.
 8. Admin sees expected/inside/left and historical visits.
@@ -288,6 +284,6 @@ Do not build without owner approval: facial recognition, biometrics, GPS trackin
 ## 15. Locked V1 statement
 **Invitation:** Invite → Register → Get visit QR → Check In → Check Out.
 
-**No smartphone/direct gate:** Arrive → Call host when verification is required → Verify current host code → Register → Check In → Check Out.
+**Visitor without a visit QR:** Arrive → Provide resident’s current four-digit code → Security verifies code → Security records visitor details → Check In → Check Out.
 
 All routes feed the same authorized organization inventory and visit history. V1 focuses on host verification, entry/exit tracking, accountability, emergency visibility and operational simplicity.

@@ -149,16 +149,17 @@ export async function registerGateVisitor(_state: GateResult, formData: FormData
     purpose: formData.get("purpose")?.toString() ?? "",
     companionCount: Number(formData.get("companionCount") ?? 0),
   };
-  const noPhone = formData.get("phoneNotProvided") === "on";
-  const validationError = validateVisitorDetails({ ...details, phone: noPhone ? "+2348000000000" : details.phone });
+  const validationError = validateVisitorDetails(details);
   if (validationError) return { error: validationError, message: null };
   const hostId = formData.get("hostMembershipId")?.toString() ?? "";
   const attemptValue = formData.get("hostCodeAttemptId")?.toString();
   const attemptId = attemptValue ? Number(attemptValue) : null;
-  if (!hostId || (attemptId !== null && (!Number.isInteger(attemptId) || attemptId < 1))) return { error: "Select or verify a valid resident.", message: null };
+  if (!hostId || attemptId === null || !Number.isInteger(attemptId) || attemptId < 1) {
+    return { error: "Verify the resident’s current four-digit code before registering this visitor.", message: null };
+  }
   const idempotencyKey = formData.get("idempotencyKey")?.toString() ?? "";
   if (!idempotencyKeyPattern.test(idempotencyKey)) return { error: "Reload this form and try again.", message: null };
-  const phone = noPhone ? { ok: true as const, value: "" } : normalizePhoneNumber(details.phone);
+  const phone = normalizePhoneNumber(details.phone);
   if (!phone.ok) return { error: phone.error, message: null };
   const arrivalMode = formData.get("arrivalMode")?.toString();
   if (arrivalMode !== "on_foot" && arrivalMode !== "vehicle") {
@@ -170,13 +171,13 @@ export async function registerGateVisitor(_state: GateResult, formData: FormData
   const { supabase } = await securityClient();
   const { data, error } = await supabase.rpc("register_gate_visit_idempotent_v4", {
     p_full_name: details.fullName.trim(), p_group_size: totalGroupSize(details.companionCount),
-    p_host_code_attempt_id: attemptId ?? undefined, p_host_membership_id: hostId,
-    p_phone: phone.value, p_phone_not_provided: noPhone,
+    p_host_code_attempt_id: attemptId, p_host_membership_id: hostId,
+    p_phone: phone.value, p_phone_not_provided: false,
     p_purpose: details.purpose.trim(),
     p_arrival_mode: arrivalMode,
     p_gate_id: gateId,
     p_idempotency_key_hash: hashIdempotencyKey(idempotencyKey),
-    p_input_fingerprint: fingerprintGateVisitInput({ ...details, phone: phone.value, hostMembershipId: hostId, hostCodeAttemptId: attemptId, phoneNotProvided: noPhone, arrivalMode }),
+    p_input_fingerprint: fingerprintGateVisitInput({ ...details, phone: phone.value, hostMembershipId: hostId, hostCodeAttemptId: attemptId, phoneNotProvided: false, arrivalMode }),
   });
   if (error || !data?.[0]) return { error: "The visitor could not be registered. Check the resident and organization entry mode.", message: null };
   revalidatePath("/app/security/inside");

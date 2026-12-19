@@ -20,7 +20,7 @@ const problems = [
 const questions = [
   ["Does a QR automatically open the gate?", "No. A QR brings up the visit. Security reviews the details and manually records the gate decision."],
   ["Must visitors install an app?", "No. Invited visitors can register in a normal browser and present the resulting QR at the gate."],
-  ["What if someone has no smartphone?", "Security can use the controlled four-digit visitor flow or register a walk-in, depending on the organization's process."],
+  ["What if someone has no smartphone?", "The visitor gives Security the resident’s current four-digit code. Security verifies the code before entering the visitor’s name, phone number and companions or recording entry."],
   ["Can one organization use several gates?", "Yes. Authorized administrators can configure multiple gates so entry and exit records show where an action happened."],
 ];
 
@@ -38,7 +38,7 @@ export default function Home() {
             <Link className="landing-primary-action" href="/contact?reason=demo">Request a demo <ArrowRight aria-hidden="true" className="ml-2 size-4" /></Link>
             <a className="landing-text-action" href="#how-it-works">Follow a visit from start to finish <span aria-hidden="true">↓</span></a>
           </div>
-          <div className="landing-practical-note"><p>Built around how visits really happen</p><ul><li>Invited visitors</li><li>Walk-ins</li><li>Multiple gates</li><li>No-smartphone fallback</li></ul></div>
+          <div className="landing-practical-note"><p>Built around how visits really happen</p><ul><li>Invited visitors</li><li>Code-verified arrivals</li><li>Multiple gates</li><li>No-smartphone fallback</li></ul></div>
         </div>
 
         <div className="landing-gate-demo landing-float" aria-label="Example Movmak gate decision screen">

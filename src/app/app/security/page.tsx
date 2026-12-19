@@ -68,7 +68,7 @@ export default async function SecurityAccessPage() {
         <div className="flex items-center gap-3"><AppIcon name="gate" size={24} /><h2 className="text-lg font-bold">Scan a pass</h2></div>
         <p className="mt-1 text-sm text-emerald-50">Scan resident or visitor QR codes.</p>
       </Link>
-      <DeskLink href="/app/security/new" icon="user-plus" label="Register a walk-in" />
+      <DeskLink href="/app/security/new" icon="user-plus" label="Verify code and register visitor" />
       <DeskLink href="/app/security/inside" icon="inside" label="Visitors inside" />
     </section>
     <section className="mt-5 grid gap-3 sm:grid-cols-2" aria-labelledby="gate-records-heading">
