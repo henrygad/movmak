@@ -14,7 +14,7 @@ const settings = [
 
 const securityTools = [
   { title: "Visit history", description: "Search expected, inside and completed visits.", href: "/app/security/visits", icon: History },
-  { title: "Resident access", description: "Verify a temporary resident QR pass.", href: "/app/security/resident-access", icon: ScanLine },
+  { title: "Scan a pass", description: "Scan and verify resident or visitor QR passes.", href: "/app/security/scan", icon: ScanLine },
   { title: "Resident records", description: "Review restricted resident entry and exit records.", href: "/app/security/residents", icon: UsersRound },
   { title: "Resident vehicles", description: "Physically verify registered vehicles.", href: "/app/security/vehicles", icon: Car },
   { title: "Resident locations", description: "Verify household addresses before approval.", href: "/app/security/locations", icon: MapPinCheck },

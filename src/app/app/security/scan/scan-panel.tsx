@@ -1,12 +1,9 @@
 "use client";
 
-import type { IScannerError } from "@yudiel/react-qr-scanner";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { checkOutVisitByQr, decideQrVisit, processQr, type GateDecision, type QrProcessResult, type VisitorArrivalMode } from "../actions";
-import { cameraErrorMessage } from "@/lib/visits/camera-error";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { QrCameraScanner } from "@/components/qr-camera-scanner";
 
 const emptyResult: QrProcessResult = {
   error: null,
@@ -15,14 +12,8 @@ const emptyResult: QrProcessResult = {
   resultingStatus: null,
 };
 
-export function ScanPanel({ gates }: { gates: { gate_id: string; gate_name: string; is_active: boolean }[] }) {
-  const [cameraEnabled, setCameraEnabled] = useState(false);
-  const [cameraAttempt, setCameraAttempt] = useState(0);
-  const [manualValue, setManualValue] = useState("");
-  const [activePayload, setActivePayload] = useState("");
+export function ScanPanel({ gates, payload, onDismiss }: { gates: { gate_id: string; gate_name: string; is_active: boolean }[]; payload: string; onDismiss: () => void }) {
   const [result, setResult] = useState(emptyResult);
-  const [keepCameraReady, setKeepCameraReady] = useState(true);
-  const [awaitingNextScan, setAwaitingNextScan] = useState(false);
   const [decision, setDecision] = useState<GateDecision | "checkout" | null>(null);
   const [admittedCompanions, setAdmittedCompanions] = useState<number | "">(0);
   const [denialReason, setDenialReason] = useState("resident_unavailable");
@@ -32,40 +23,15 @@ export function ScanPanel({ gates }: { gates: { gate_id: string; gate_name: stri
   const [pending, startTransition] = useTransition();
   const scanLocked = useRef(false);
 
-  const startCamera = () => {
-    if (!window.isSecureContext) {
-      setResult({ ...emptyResult, error: cameraErrorMessage("insecure-context") });
-      return;
-    }
-
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setResult({ ...emptyResult, error: cameraErrorMessage("unsupported") });
-      return;
-    }
-
-    setResult(emptyResult);
-    setAwaitingNextScan(false);
-    setCameraAttempt((attempt) => attempt + 1);
-    setCameraEnabled(true);
-  };
-
-  const handleCameraError = (error: IScannerError) => {
-    setCameraEnabled(false);
-    setResult({ ...emptyResult, error: cameraErrorMessage(error.kind) });
-  };
-
-  const inspect = (value: string) => {
+  useEffect(() => {
     if (scanLocked.current) return;
     scanLocked.current = true;
-    setActivePayload(value);
-    if (!keepCameraReady) setCameraEnabled(false);
-    else setAwaitingNextScan(true);
     setReviewNote("");
     setDenialReason("resident_unavailable");
     setResult(emptyResult);
     startTransition(async () => {
       try {
-        const next = await processQr(value);
+        const next = await processQr(payload);
         setResult(next);
         setAdmittedCompanions(next.visit?.declared_companion_count ?? 0);
         setArrivalMode("");
@@ -75,62 +41,13 @@ export function ScanPanel({ gates }: { gates: { gate_id: string; gate_name: stri
         scanLocked.current = false;
       }
     });
-  };
+  }, [payload, startTransition]);
 
   return (
     <div className="grid gap-6">
-      <section className="card">
-        <h1 className="section-heading">Scan a visitor pass</h1>
-
-        {cameraEnabled ? (
-          <div className="mt-6">
-            <div className="overflow-hidden rounded-xl bg-slate-950">
-              <QrCameraScanner attempt={cameraAttempt} paused={pending || awaitingNextScan} onScan={inspect} onError={handleCameraError} />
-            </div>
-            <div className="mt-3 flex flex-wrap gap-3">
-              {awaitingNextScan ? <button className="button-primary" type="button" disabled={pending} onClick={() => { setResult(emptyResult); setAwaitingNextScan(false); }}>Scan next QR</button> : null}
-              <button className="button-secondary" type="button" onClick={() => setCameraEnabled(false)}>Close camera</button>
-            </div>
-          </div>
-        ) : (
-          <button className="button-primary mt-3" type="button" disabled={pending} onClick={startCamera}>
-            Start camera
-          </button>
-        )}
-
-        <p className="mt-3 text-sm text-slate-500">
-          Camera scanning needs a secure connection and camera permission. If it is unavailable, paste or type the QR value below.
-        </p>
-        <label className="mt-4 flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm font-semibold text-slate-800">
-          <input type="checkbox" checked={keepCameraReady} onChange={(event) => setKeepCameraReady(event.target.checked)} />
-          <span>Keep the camera open between visitors<span className="mt-1 block font-normal text-slate-500">Scanning pauses after each result. Select Scan next QR to avoid accidentally processing the same code twice.</span></span>
-        </label>
-
-        <form
-          className="mt-6"
-          onSubmit={(event) => {
-            event.preventDefault();
-            inspect(manualValue);
-          }}
-        >
-          <label className="font-semibold">
-            Manual QR value
-            <input
-              className="field font-normal"
-              value={manualValue}
-              onChange={(event) => setManualValue(event.target.value)}
-              autoComplete="off"
-            />
-          </label>
-          <button className="button-secondary mt-3" disabled={pending}>
-            {pending ? "Verifying and updating…" : "Verify QR"}
-          </button>
-        </form>
-      </section>
-
-      {!result.visit && result.error ? <p className="alert-error" role="alert">{result.error}</p> : null}
+      {!result.visit && result.error ? <div className="alert-error" role="alert">{result.error}<button className="link-button ml-3" type="button" onClick={onDismiss}>Try another pass</button></div> : null}
       {result.visit ? (
-        <Dialog open onOpenChange={(open) => { if (!open && !pending) { setResult(emptyResult); setDecision(null); } }}>
+        <Dialog open onOpenChange={(open) => { if (!open && !pending) { setResult(emptyResult); setDecision(null); onDismiss(); } }}>
         <DialogContent className="visit-scan-dialog">
           <div className="shrink-0 border-b border-slate-200 p-4 sm:px-6">
           <p className="eyebrow">Verified visit</p>
@@ -189,7 +106,7 @@ export function ScanPanel({ gates }: { gates: { gate_id: string; gate_name: stri
             </> : null}
             {result.visit.visit_status === "inside" && !result.resultingStatus ? <button className="button-primary" type="button" disabled={pending || !gateId} onClick={() => setDecision("checkout")}>Check visitor out by QR</button> : null}
             {pending ? <p className="self-center text-sm" role="status">Saving gate action…</p> : null}
-            {result.resultingStatus ? <button className="button-primary" type="button" onClick={() => setResult(emptyResult)}>Done</button> : null}
+            {result.resultingStatus ? <button className="button-primary" type="button" onClick={() => { setResult(emptyResult); onDismiss(); }}>Done</button> : null}
           </div>
         </DialogContent>
         </Dialog>
@@ -197,14 +114,14 @@ export function ScanPanel({ gates }: { gates: { gate_id: string; gate_name: stri
       <ConfirmDialog open={decision !== null} title={decision === "allowed" ? "Allow this visitor to enter?" : decision === "denied" ? "Deny this visitor entry?" : decision === "checkout" ? "Check this visitor out?" : "Contact the resident?"} description="This action will be recorded with your Security account." confirmLabel="Confirm action" onClose={() => setDecision(null)} onConfirm={() => {
         const chosen = decision;
         setDecision(null);
-        if (!chosen || !activePayload || !result.visit) return;
+        if (!chosen || !payload || !result.visit) return;
         startTransition(async () => {
           if (chosen === "checkout") {
-            const outcome = await checkOutVisitByQr(activePayload, gateId);
+            const outcome = await checkOutVisitByQr(payload, gateId);
             setResult((current) => ({ ...current, error: outcome.error, message: outcome.message, resultingStatus: outcome.error ? null : "left" }));
             return;
           }
-          setResult(await decideQrVisit({ payload: activePayload, decision: chosen, admittedCompanionCount: admittedCompanions === "" ? 0 : admittedCompanions, reasonCategory: chosen === "denied" ? denialReason : undefined, confidentialNote: reviewNote, arrivalMode: chosen === "allowed" ? arrivalMode || undefined : undefined, gateId }));
+          setResult(await decideQrVisit({ payload, decision: chosen, admittedCompanionCount: admittedCompanions === "" ? 0 : admittedCompanions, reasonCategory: chosen === "denied" ? denialReason : undefined, confidentialNote: reviewNote, arrivalMode: chosen === "allowed" ? arrivalMode || undefined : undefined, gateId }));
         });
       }} />
     </div>

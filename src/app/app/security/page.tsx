@@ -65,12 +65,8 @@ export default async function SecurityAccessPage() {
     <h1 className="sr-only">Gate desk</h1>
     <section className="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label="Gate actions">
       <Link className="col-span-2 rounded-2xl bg-emerald-700 p-4 text-white shadow-sm transition hover:bg-emerald-800 sm:col-span-1 sm:p-5" href="/app/security/scan">
-        <div className="flex items-center gap-3"><AppIcon name="gate" size={24} /><h2 className="text-lg font-bold">Scan visitor pass</h2></div>
-        <p className="mt-1 text-sm text-emerald-50">Check visitors in or out.</p>
-      </Link>
-      <Link className="col-span-2 rounded-2xl border border-stone-200 bg-white/80 p-4 text-slate-900 shadow-sm transition hover:border-emerald-300 hover:bg-white sm:col-span-1 sm:p-5" href="/app/security/resident-access">
-        <div className="flex items-center gap-3"><AppIcon name="resident-access" size={24} /><h2 className="text-lg font-bold">Scan resident pass</h2></div>
-        <p className="mt-1 text-sm text-slate-700">Record a resident’s entry or exit.</p>
+        <div className="flex items-center gap-3"><AppIcon name="gate" size={24} /><h2 className="text-lg font-bold">Scan a pass</h2></div>
+        <p className="mt-1 text-sm text-emerald-50">Scan resident or visitor QR codes.</p>
       </Link>
       <DeskLink href="/app/security/new" icon="user-plus" label="Register a walk-in" />
       <DeskLink href="/app/security/inside" icon="inside" label="Visitors inside" />
