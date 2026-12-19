@@ -11,6 +11,7 @@ export default async function HostLocationsPage() {
   if (error) throw new Error("Unable to load resident location requests.");
 
   return <main className="content-shell">
+    <BackLink className="mb-5" href="/app/security" label="Back to gate desk" />
     <section className="workspace-page-label">
       <h1 className="section-heading">Verify resident locations</h1>
       <p className="copy">Confirm each new or changed address in person. Correct inaccurate details before selecting Location Verify. Changed profiles still require administrator reapproval afterward.</p>
@@ -25,6 +26,5 @@ export default async function HostLocationsPage() {
       </article>)}
       {!requests.length ? <div className="card text-center"><h2 className="text-xl font-bold">No resident locations are waiting</h2><p className="copy mx-auto">New resident requests will appear here before administrator approval.</p></div> : null}
     </section>
-    <div className="mt-6"><BackLink href="/app/security" label="Back to gate desk" /></div>
   </main>;
 }

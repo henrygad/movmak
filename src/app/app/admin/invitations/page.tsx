@@ -5,8 +5,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { requireActiveMembership } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
-import { MemberForm } from "./member-form";
 import { JoinLinkActions, JoinLinkForm } from "./join-link-form";
+import { MemberDirectory } from "./member-directory";
 import { RequestReviewForm } from "./request-review-form";
 
 export default async function InvitationsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
@@ -30,12 +30,21 @@ export default async function InvitationsPage({ searchParams }: { searchParams: 
 
   const userIds = memberships.map((member) => member.user_id);
   const { data: profiles, error: profileError } = userIds.length
-    ? await supabase.from("user_profiles").select("user_id, full_name").in("user_id", userIds)
+    ? await supabase.from("user_profiles").select("user_id, full_name, phone, contact_email").in("user_id", userIds)
     : { data: [], error: null };
   if (profileError) throw new Error("Unable to load organization users.");
 
   const names = new Map(profiles.map((profile) => [profile.user_id, profile.full_name]));
   const memberNames = new Map(memberships.map((member) => [member.id, names.get(member.user_id) ?? "Organization user"]));
+  const profilesByUser = new Map(profiles.map((profile) => [profile.user_id, profile]));
+  const memberDirectory = memberships.map((member) => ({
+    ...member,
+    name: names.get(member.user_id) ?? "Organization user",
+    phone: profilesByUser.get(member.user_id)?.phone ?? null,
+    contact_email: profilesByUser.get(member.user_id)?.contact_email ?? null,
+    location_verifier_name: memberNames.get(member.location_verified_by_membership_id ?? "") ?? null,
+    approver_name: memberNames.get(member.approved_by_membership_id ?? "") ?? null,
+  }));
   const detailsByRequest = new Map(requestDetails.map((detail) => [detail.request_id, detail]));
   const requestPhotoEntries = await Promise.all(requestDetails.map(async (detail) => {
     if (!detail.profile_photo_path) return [detail.request_id, null] as const;
@@ -144,30 +153,9 @@ export default async function InvitationsPage({ searchParams }: { searchParams: 
         </TabsContent>
 
         <TabsContent value="members">
-      <section className="card">
-        <h2 className="section-heading">Organization members</h2>
-        <div className="mt-5 grid gap-4">
-          {memberships.map((member) => (
-            <article className="rounded-xl border border-slate-200 p-4" key={member.id}>
-              <div className="mb-4">
-                <p className="font-semibold">{names.get(member.user_id) ?? "Organization user"}</p>
-                <p className="text-sm capitalize text-slate-500">{displayRole(member.role)} · {member.status}</p>
-                {member.role === "host" && member.location_verified_at ? (
-                  <p className="mt-2 text-xs text-slate-600">Location verified by {memberNames.get(member.location_verified_by_membership_id ?? "") ?? "security"}.</p>
-                ) : null}
-                {member.approved_at ? (
-                  <p className="mt-1 text-xs text-slate-600">Approved by {memberNames.get(member.approved_by_membership_id ?? "") ?? "an administrator"}.</p>
-                ) : null}
-                {member.profile_reapproval_required_at ? (
-                  <p className="mt-2 text-sm font-semibold text-amber-800">Household details changed. {member.location_verified_at ? "Security verified the new details; administrator reapproval is required." : "Waiting for Security location verification, then administrator reapproval."}</p>
-                ) : null}
-              </div>
-              <MemberForm id={member.id} role={member.role} status={member.status} disabled={member.user_id === context.user.id} activationBlocked={Boolean(member.profile_reapproval_required_at && !member.location_verified_at)} />
-            </article>
-          ))}
-        </div>
-        <div className="mt-6"><BackLink href="/app/admin" label="Back to administrator dashboard" /></div>
-      </section>
+          <section className="card mb-4"><h2 className="section-heading">Organization members</h2><p className="copy">Browse members by account type or search by name, phone, email, or status.</p></section>
+          <MemberDirectory members={memberDirectory} currentUserId={context.user.id} />
+          <div className="mt-6"><BackLink href="/app/admin" label="Back to administrator dashboard" /></div>
         </TabsContent>
       </Tabs>
     </main>

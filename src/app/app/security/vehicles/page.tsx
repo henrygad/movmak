@@ -1,4 +1,5 @@
 import { requireActiveMembership } from "@/lib/auth/dal";
+import { BackLink } from "@/components/back-link";
 import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
 import { VehicleReviewForm } from "./vehicle-review-form";
@@ -9,7 +10,7 @@ export default async function SecurityVehiclesPage() {
   const { data: vehicles, error } = await supabase.rpc("list_resident_vehicle_inventory", { p_status: null });
   if (error) throw new Error("Unable to load resident vehicles.");
   return (
-    <main className="content-shell">
+    <main className="content-shell"><BackLink className="mb-5" href="/app/security" label="Back to gate desk" />
       <section className="workspace-page-label">
         <h1 className="section-heading">Resident vehicles</h1>
         <p className="copy">Compare the plate, colour, make, and model with the physical vehicle. Vehicle verification does not grant gate access in V1.</p>
