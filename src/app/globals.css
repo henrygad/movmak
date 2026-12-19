@@ -1567,3 +1567,26 @@ select.public-form-input:focus { border-color: var(--ring); box-shadow: 0 0 0 3p
     @apply font-sans;
   }
 }
+
+/* Admin Settings: light glass surfaces with one consistent, readable form system. */
+.admin-settings-topbar { width: 100%; padding: 18px clamp(14px, 2.6vw, 40px) 0; }
+.admin-settings-topbar-inner { display: grid; max-width: 1480px; margin-inline: auto; gap: 16px; }
+.admin-shell .admin-settings-topbar .back-icon-link { border-color: rgb(78 83 78 / 16%); background: rgb(255 255 255 / 78%); color: #34443a; box-shadow: 0 5px 18px rgb(43 47 43 / 6%); }
+.admin-shell .admin-settings-topbar .back-icon-link:hover { border-color: rgb(8 117 82 / 34%); background: white; color: #075f44; }
+.admin-settings-nav { display: flex; max-width: 100%; gap: 7px; overflow-x: auto; padding: 2px 1px 8px; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+.admin-settings-nav-link { display: inline-flex; min-height: 42px; flex: 0 0 auto; align-items: center; gap: 8px; border: 1px solid rgb(78 83 78 / 14%); border-radius: 12px; background: rgb(255 255 255 / 58%); padding: 0 13px; color: #4f5b53; font-size: .82rem; font-weight: 700; transition: border-color 150ms ease, background 150ms ease, color 150ms ease, box-shadow 150ms ease; }
+.admin-settings-nav-link:hover { border-color: rgb(8 117 82 / 28%); background: rgb(255 255 255 / 90%); color: #075f44; }
+.admin-settings-nav-link[aria-current="page"] { border-color: rgb(8 117 82 / 22%); background: #e3f3ea; color: #075f44; box-shadow: inset 0 0 0 1px rgb(8 117 82 / 5%); }
+.admin-settings-nav-link:focus-visible { outline: 3px solid rgb(8 117 82 / 24%); outline-offset: 2px; }
+.admin-settings-form [data-slot="input"]:not([type="file"]), .admin-settings-form select, .admin-settings-form textarea { min-height: 44px; border: 1px solid #cbd2cc !important; border-radius: 10px; background: white !important; color: #202521 !important; box-shadow: inset 0 1px 0 white, 0 4px 12px rgb(43 47 43 / 4%); }
+.admin-settings-form [data-slot="input"]::placeholder, .admin-settings-form textarea::placeholder { color: #7a827c !important; opacity: 1; }
+.admin-settings-form [data-slot="input"]:focus-visible, .admin-settings-form select:focus-visible, .admin-settings-form textarea:focus-visible { border-color: #15966a !important; outline: 3px solid rgb(21 150 106 / 16%); outline-offset: 1px; box-shadow: none; }
+.admin-settings-form textarea { padding: 11px 14px; line-height: 1.55; }
+.admin-settings-form legend { color: #303832 !important; }
+.admin-settings-form .text-emerald-200, .admin-settings-form .text-emerald-300 { color: #087552 !important; }
+
+@media (max-width: 640px) {
+  .admin-settings-topbar { padding-top: 12px; }
+  .admin-settings-topbar-inner { gap: 12px; }
+  .admin-settings-nav-link { min-height: 40px; padding-inline: 11px; font-size: .78rem; }
+}

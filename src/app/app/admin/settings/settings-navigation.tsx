@@ -2,23 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BackLink } from "@/components/back-link";
+import { Building2, Contact, LogOut, Settings, SlidersHorizontal } from "lucide-react";
 
 const items = [
-  ["/app/admin/settings", "Settings home"],
-  ["/app/admin/settings/organization", "Organization"],
-  ["/app/admin/settings/contact", "Contact details"],
-  ["/app/admin/settings/policies", "Policies"],
-  ["/app/admin/settings/account", "Account"],
+  { href: "/app/admin/settings", label: "Overview", icon: Settings },
+  { href: "/app/admin/settings/organization", label: "Organization", icon: Building2 },
+  { href: "/app/admin/settings/contact", label: "Contact", icon: Contact },
+  { href: "/app/admin/settings/policies", label: "Policies", icon: SlidersHorizontal },
+  { href: "/app/admin/settings/account", label: "Account", icon: LogOut },
 ] as const;
 
 export function SettingsNavigation() {
   const pathname = usePathname();
-  return <nav aria-label="Settings sections" className="flex items-center gap-2 overflow-x-auto pb-1">
-    <BackLink href="/app/admin" label="Back to administrator dashboard" />
-    {items.map(([href, label]) => {
-      const active = pathname === href;
-      return <Link aria-current={active ? "page" : undefined} className={`shrink-0 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${active ? "border-emerald-300 bg-emerald-300 text-emerald-950" : "border-white/15 bg-white/[0.055] text-emerald-50 hover:border-emerald-200/40 hover:bg-white/10"}`} href={href} key={href}>{label}</Link>;
+  return <nav aria-label="Settings sections" className="admin-settings-nav">
+    {items.map(({ href, label, icon: Icon }) => {
+      const active = href === "/app/admin/settings" ? pathname === href : pathname.startsWith(href);
+      return <Link aria-current={active ? "page" : undefined} className="admin-settings-nav-link" href={href} key={href}>
+        <Icon aria-hidden="true" className="size-4" />{label}
+      </Link>;
     })}
   </nav>;
 }
