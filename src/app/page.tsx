@@ -1,15 +1,18 @@
-import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BookOpenCheck, Eye, FileClock, ShieldCheck } from "lucide-react";
 import { LandingJourneyExplorer } from "@/components/landing-journey-explorer";
 import { LandingRoleExplorer } from "@/components/landing-role-explorer";
 import { PublicSiteFooter } from "@/components/public-site-footer";
 import { PublicSiteHeader } from "@/components/public-site-header";
+import { WebsiteStructuredData } from "@/components/website-structured-data";
+import { publicPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Visitor management that keeps every arrival accountable",
-  description: "Movmak helps estates and organizations manage invitations, gate decisions, entry, exit and visitor records in one simple system.",
-};
+export const metadata = publicPageMetadata({
+  title: "Estate visitor management software | Movmak",
+  description: "Manage estate visitor invitations, QR passes, gate decisions, and entry and exit records with Movmak visitor management software.",
+  path: "/",
+});
 
 const problems = [
   { icon: BookOpenCheck, title: "Stop searching paper registers", copy: "Find expected, inside and completed visits without turning through pages of handwriting." },
@@ -28,6 +31,7 @@ export default function Home() {
   return (
     <main className="landing-page">
       <PublicSiteHeader />
+      <WebsiteStructuredData />
 
       <section className="landing-hero">
         <div className="landing-hero-copy landing-rise">
@@ -41,17 +45,22 @@ export default function Home() {
           <div className="landing-practical-note"><p>Built around how visits really happen</p><ul><li>Invited visitors</li><li>Code-verified arrivals</li><li>Multiple gates</li><li>No-smartphone fallback</li></ul></div>
         </div>
 
-        <div className="landing-gate-demo landing-float" aria-label="Example Movmak gate decision screen">
-          <div className="landing-demo-topbar"><div><p className="landing-demo-place">Pine Court Estate</p><p>Main Gate · Security desk</p></div><div className="landing-demo-time"><span /> Live</div></div>
-          <div className="landing-demo-body">
-            <div className="landing-demo-label-row"><span>Visitor at the gate</span><span className="landing-expected">Expected</span></div>
-            <div className="landing-person-row"><div className="landing-avatar" aria-hidden="true">CO</div><div><h2>Chinedu Okafor</h2><p>Visiting Ada Nwosu · House 14B</p></div></div>
-            <dl className="landing-demo-details"><div><dt>Reason</dt><dd>Delivery</dd></div><div><dt>Arrival</dt><dd>In a vehicle</dd></div><div><dt>Companions</dt><dd>1 declared</dd></div></dl>
-            <div className="landing-demo-reminder"><ShieldCheck aria-hidden="true" className="size-5 shrink-0 text-emerald-800" /><p>The pass confirms an expected visit. Security still decides whether the person enters.</p></div>
-            <div className="landing-demo-actions" aria-hidden="true"><span className="landing-call-action">Contact resident</span><span className="landing-allow-action">Allow entry</span></div>
+        <figure className="landing-hero-image landing-float">
+          <div className="landing-hero-image-frame">
+            <Image
+              alt="A visitor presents a QR pass to Security at an estate gate while a resident follows the visit on her phone."
+              className="landing-hero-photo"
+              fill
+              preload
+              sizes="(max-width: 900px) 100vw, 48vw"
+              src="/images/movmak-estate-hero.png"
+            />
+            <figcaption className="landing-hero-image-note">
+              <ShieldCheck aria-hidden="true" className="size-5 shrink-0 text-emerald-800" />
+              <span><strong>Every pass gets a human review.</strong><small>Security confirms before recording entry.</small></span>
+            </figcaption>
           </div>
-          <p className="landing-demo-caption">A realistic product view. Scanning supports the decision; it does not replace Security judgment.</p>
-        </div>
+        </figure>
       </section>
 
       <section className="landing-proof-strip" aria-label="Product capabilities"><span>Visitor invitations</span><span>Manual gate decisions</span><span>Live inside list</span><span>Auditable records</span></section>

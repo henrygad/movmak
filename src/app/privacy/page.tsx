@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicSiteFooter, MOVMAK_CONTACT_EMAIL } from "@/components/public-site-footer";
 import { PublicSiteHeader } from "@/components/public-site-header";
+import { publicPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Privacy notice",
-  description: "How Movmak handles account, visitor and gate-operation information.",
-};
+export const metadata = publicPageMetadata({
+  title: "Movmak Privacy Notice",
+  description: "Read how Movmak handles account, visitor, household, vehicle, and gate-operation information.",
+  path: "/privacy",
+});
 
 const sections = [
   ["1. Who is responsible for information", "Movmak is a visitor-management service built by Zeerol. For account and service-operation information, Zeerol operates the Movmak platform. For visitor, household, gate, restriction and security-report records entered by an estate or organization, that organization decides why the information is collected and who may use it. It is generally the controller of those records; Movmak processes them to provide the service under the organization's instructions. The organization should give visitors and residents any additional notice required for its own procedures."],

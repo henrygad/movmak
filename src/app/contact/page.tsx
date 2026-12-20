@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
 import { Clock3, Mail, MapPin, Phone } from "lucide-react";
 import { PublicContactForm } from "@/components/public-contact-form";
 import { MOVMAK_CONTACT_EMAIL, MOVMAK_CONTACT_PHONE, MOVMAK_CONTACT_PHONE_DISPLAY, PublicSiteFooter } from "@/components/public-site-footer";
 import { PublicSiteHeader } from "@/components/public-site-header";
+import { publicPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Contact us",
-  description: "Request a Movmak demo, ask a product question or speak with us about your organization's visitor-management needs.",
-};
+export const metadata = publicPageMetadata({
+  title: "Contact Movmak",
+  description: "Contact Movmak to request a visitor management demo, ask a product question, or discuss your estate or organization's needs.",
+  path: "/contact",
+});
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ reason?: string | string[] }> }) {
   const params = await searchParams;

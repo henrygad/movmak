@@ -6,6 +6,9 @@ import { accountTypeFromMetadata, workspacePathForRole } from "@/lib/auth/signup
 import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
 import { phoneNumbersMatch } from "@/lib/phones/normalize";
+import { noIndexMetadata } from "@/lib/seo";
+
+export const metadata = noIndexMetadata;
 
 export default async function OnboardingPage() {
   const context = await requireUser();

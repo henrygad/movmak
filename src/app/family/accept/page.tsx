@@ -5,6 +5,9 @@ import { GoogleAuthButton } from "@/app/login/google-auth-button";
 import { acceptFamilyInvitation } from "@/app/app/resident/family/actions";
 import { getAccessContext } from "@/lib/auth/dal";
 import { isPlausibleInvitationToken } from "@/lib/auth/invitations";
+import { noIndexMetadata } from "@/lib/seo";
+
+export const metadata = { ...noIndexMetadata, referrer: "no-referrer" as const };
 
 export default async function AcceptFamilyInvitationPage({ searchParams }: { searchParams: Promise<{ token?: string; error?: string }> }) {
   const { token = "", error } = await searchParams;

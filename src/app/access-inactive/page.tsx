@@ -2,6 +2,9 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/dal";
 import { logout } from "@/app/login/actions";
 import { WorkspaceLiveRefresh } from "@/components/workspace-live-refresh";
+import { noIndexMetadata } from "@/lib/seo";
+
+export const metadata = noIndexMetadata;
 
 export default async function InactiveAccessPage() {
   const context = await requireUser();

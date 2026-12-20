@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/dal";
 import { logout } from "@/app/login/actions";
@@ -12,6 +13,9 @@ import { AdminShell } from "@/components/admin-shell";
 import { ActionToastBridge } from "@/components/action-toast-bridge";
 import { SecurityShell } from "@/components/security-shell";
 import { ResidentShell } from "@/components/resident-shell";
+import { noIndexMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = noIndexMetadata;
 
 export default async function ProtectedLayout({ children }: { children: ReactNode }) {
   const context = await requireUser();

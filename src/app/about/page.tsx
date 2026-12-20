@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Eye, ShieldCheck, UsersRound } from "lucide-react";
 import { PublicSiteFooter } from "@/components/public-site-footer";
 import { PublicSiteHeader } from "@/components/public-site-header";
+import { publicPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
   title: "About Movmak",
-  description: "The purpose, mission and product approach behind Movmak visitor management.",
-};
+  description: "Learn how Movmak helps estates manage visitor invitations, security reviews, and gate records with a simple, accountable workflow.",
+  path: "/about",
+});
 
 const principles = [
   { icon: UsersRound, title: "Designed for everyday people", text: "A resident should be able to prepare a visitor pass quickly. Security should see the information needed for a decision without digging through screens. Administrators should be able to understand what is happening across their organization." },

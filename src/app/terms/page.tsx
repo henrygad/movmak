@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { MOVMAK_CONTACT_EMAIL, PublicSiteFooter } from "@/components/public-site-footer";
 import { PublicSiteHeader } from "@/components/public-site-header";
+import { publicPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Terms of use",
-  description: "Terms for using Movmak visitor-management and gate-accountability services.",
-};
+export const metadata = publicPageMetadata({
+  title: "Movmak Terms of Use",
+  description: "Review the terms for using Movmak visitor management and gate accountability services.",
+  path: "/terms",
+});
 
 const sections = [
   ["1. About these terms", "These terms apply to access to and use of the Movmak website and service. Movmak is a visitor-management and front-desk operating system built by Zeerol. By creating an account, accepting an organization invitation or using the service, you agree to these terms and the Privacy Notice. If you use Movmak on behalf of an organization, you confirm that you are authorized to accept terms for that organization."],

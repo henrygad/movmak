@@ -6,6 +6,9 @@ import Link from "next/link";
 import { isPlausibleInvitationToken } from "@/lib/auth/invitations";
 import { getMyJoinRequest, previewJoinLink } from "@/lib/auth/join-status";
 import { invitedSignupPath } from "@/lib/auth/signup-flow";
+import { noIndexMetadata } from "@/lib/seo";
+
+export const metadata = { ...noIndexMetadata, referrer: "no-referrer" as const };
 
 export default async function JoinPage({ searchParams }: { searchParams: Promise<{ token?: string }> }) {
   const { token = "" } = await searchParams;
