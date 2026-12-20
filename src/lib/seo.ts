@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const MOVMAK_SITE_URL = "https://movmak.com";
+export const MOVMAK_SITE_URL = "https://www.movmak.com";
 export const MOVMAK_SOCIAL_IMAGE = "/images/movmak-estate-hero.png";
 
 type PublicPageMetadata = {
