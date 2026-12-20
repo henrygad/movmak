@@ -65,15 +65,12 @@ export default async function ProtectedLayout({ children }: { children: ReactNod
   }
   if (context.membership.role === "security") {
     const supabase = await createClient<DatabaseWithPendingOnboarding>();
-    const [{ data: locations }, { data: vehicles }] = await Promise.all([
-      supabase.rpc("list_pending_host_location_verifications"),
-      supabase.rpc("list_resident_vehicle_inventory", { p_status: "pending" }),
-    ]);
-    const notificationCount = (locations ?? []).filter((item) => !item.location_verified_at).length + (vehicles?.length ?? 0);
+    const { data: notificationCount, error: notificationError } = await supabase.rpc("get_security_notification_count");
+    if (notificationError) throw new Error("Unable to load Security notifications.");
     return <>
       <ActionToastBridge />
       <WorkspaceLiveRefresh />
-      <SecurityShell active organizationName={context.organization.name} notificationCount={notificationCount}>{children}</SecurityShell>
+      <SecurityShell active organizationName={context.organization.name} notificationCount={notificationCount ?? 0}>{children}</SecurityShell>
     </>;
   }
   if (context.membership.role === "host") {

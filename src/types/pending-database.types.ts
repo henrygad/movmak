@@ -442,6 +442,33 @@ type PendingFunctions = Omit<
     Args: { p_status?: string | null };
     Returns: ResidentVehicleInventory[];
   };
+  get_admin_dashboard_counts: {
+    Args: never;
+    Returns: {
+      pending_member_count: number;
+      pending_vehicle_count: number;
+      open_report_count: number;
+      active_gate_count: number;
+      first_active_gate_name: string | null;
+      active_security_count: number;
+    }[];
+  };
+  get_admin_recent_gate_activity: {
+    Args: never;
+    Returns: {
+      visit_id: string;
+      visitor_name: string;
+      visit_reference: string;
+      visit_status: PublicSchema["Enums"]["visit_status"];
+      registered_at: string;
+      checked_in_at: string | null;
+      checked_out_at: string | null;
+    }[];
+  };
+  get_security_notification_count: {
+    Args: never;
+    Returns: number;
+  };
   review_resident_vehicle: {
     Args: { p_vehicle_id: string; p_decision: "verified" | "rejected"; p_review_note?: string | null };
     Returns: boolean;
