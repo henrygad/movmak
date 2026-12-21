@@ -1,15 +1,16 @@
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BadgeCheck, Building2, CalendarDays, Mail, MapPin, Phone, ShieldCheck, UserRound } from "lucide-react";
+import { BadgeCheck, Building2, CalendarDays, Mail, MapPin, Phone, ShieldCheck, UserRound } from "lucide-react";
 import { AppIcon } from "@/components/app-icon";
+import { BackLink } from "@/components/back-link";
 import { MemberForm } from "@/app/app/admin/invitations/member-form";
 import { requireActiveMembership } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
 
-export default async function MemberDetailsPage({ params }: { params: Promise<{ membershipId: string }> }) {
-  const { membershipId } = await params;
+export default async function MemberDetailsPage({ params, searchParams }: { params: Promise<{ membershipId: string }>; searchParams: Promise<{ tab?: string }> }) {
+  const [{ membershipId }, query] = await Promise.all([params, searchParams]);
+  const returnTab = query.tab === "security" || query.tab === "admin" ? query.tab : "host";
   const context = await requireActiveMembership(["admin"]);
   const supabase = await createClient<DatabaseWithPendingOnboarding>();
   const { data: membership, error: membershipError } = await supabase.from("organization_memberships")
@@ -52,13 +53,13 @@ export default async function MemberDetailsPage({ params }: { params: Promise<{ 
   const activationBlocked = Boolean(membership.profile_reapproval_required_at && !membership.location_verified_at);
 
   return <main className="content-shell">
-    <Link className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 hover:underline" href="/app/admin/invitations?tab=members"><ArrowLeft aria-hidden="true" className="size-4" />Back to members</Link>
-    <section className="admin-glass-panel flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
-      <div className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl border border-stone-200 bg-white text-emerald-800">
-        {photoUrl ? <Image unoptimized src={photoUrl} alt="Member profile" width={64} height={64} className="size-full object-cover" /> : <UserRound aria-hidden="true" className="size-8" />}
+    <BackLink className="mb-4" href={`/app/admin/members?tab=${returnTab}`} label="Back to members" />
+    <section className="admin-glass-panel flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-7">
+      <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-2xl border border-emerald-900/10 bg-white text-emerald-800 shadow-sm">
+        {photoUrl ? <Image unoptimized src={photoUrl} alt="Member profile" width={80} height={80} className="size-full object-cover" /> : <UserRound aria-hidden="true" className="size-9" />}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="eyebrow">{context.organization.name}</p>
+        <p className="eyebrow">Organization member · {context.organization.name}</p>
         <h1 className="section-heading mt-1 break-words">{memberName}</h1>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <span className="status-badge">{roleLabel}</span>
@@ -69,7 +70,7 @@ export default async function MemberDetailsPage({ params }: { params: Promise<{ 
       <MemberForm id={membership.id} role={membership.role} status={membership.status} disabled={membership.user_id === context.user.id} activationBlocked={activationBlocked} />
     </section>
 
-    <section className="mt-5 grid gap-4 xl:grid-cols-2">
+    <section aria-label="Member information" className="mt-5 grid gap-4 xl:grid-cols-2">
       <DetailSection icon="members" title="Personal details" description="Contact information saved to the member profile.">
         <Detail icon={<UserRound />} label="Full name" value={memberName} />
         <Detail icon={<Phone />} label="Phone number" value={profile?.phone || "Not provided"} />

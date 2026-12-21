@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpenCheck, Eye, FileClock, ShieldCheck } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Eye, FileClock } from "lucide-react";
 import { LandingJourneyExplorer } from "@/components/landing-journey-explorer";
 import { LandingRoleExplorer } from "@/components/landing-role-explorer";
 import { PublicSiteFooter } from "@/components/public-site-footer";
@@ -34,6 +34,17 @@ export default function Home() {
       <WebsiteStructuredData />
 
       <section className="landing-hero">
+        <div className="landing-hero-image">
+          <Image
+            alt="A visitor presents a QR pass to Security at an estate gate while a resident follows the visit on her phone."
+            className="landing-hero-background"
+            fill
+            preload
+            sizes="100vw"
+            src="/images/movmak-estate-hero.png"
+          />
+        </div>
+        <div className="landing-hero-scrim" aria-hidden="true" />
         <div className="landing-hero-copy landing-rise">
           <p className="landing-kicker">Visitor management for real entrances</p>
           <h1>Every arrival, clearly accounted for.</h1>
@@ -45,22 +56,6 @@ export default function Home() {
           <div className="landing-practical-note"><p>Built around how visits really happen</p><ul><li>Invited visitors</li><li>Code-verified arrivals</li><li>Multiple gates</li><li>No-smartphone fallback</li></ul></div>
         </div>
 
-        <figure className="landing-hero-image landing-float">
-          <div className="landing-hero-image-frame">
-            <Image
-              alt="A visitor presents a QR pass to Security at an estate gate while a resident follows the visit on her phone."
-              className="landing-hero-photo"
-              fill
-              preload
-              sizes="(max-width: 900px) 100vw, 48vw"
-              src="/images/movmak-estate-hero.png"
-            />
-            <figcaption className="landing-hero-image-note">
-              <ShieldCheck aria-hidden="true" className="size-5 shrink-0 text-emerald-800" />
-              <span><strong>Every pass gets a human review.</strong><small>Security confirms before recording entry.</small></span>
-            </figcaption>
-          </div>
-        </figure>
       </section>
 
       <section className="landing-proof-strip" aria-label="Product capabilities"><span>Visitor invitations</span><span>Manual gate decisions</span><span>Live inside list</span><span>Auditable records</span></section>

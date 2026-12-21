@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireActiveMembership } from "@/lib/auth/dal";
 
 const tools = [
+  ["Join links", "Create organization links and review pending members.", "/app/admin/invitations"],
   ["Printable reports", "Filter and print visitor records.", "/app/admin/reports"],
   ["Security reports", "Review concerns submitted by residents.", "/app/admin/security-reports"],
   ["Audit history", "See important actions and who performed them.", "/app/admin/audit"],

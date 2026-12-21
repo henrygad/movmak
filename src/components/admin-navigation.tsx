@@ -7,7 +7,8 @@ import { AppIcon, type AppIconName } from "@/components/app-icon";
 const items: { href: string; label: string; icon: AppIconName; exact?: boolean }[] = [
   { href: "/app/admin", label: "Overview", icon: "overview", exact: true },
   { href: "/app/admin/visits", label: "Visitors", icon: "visitors" },
-  { href: "/app/admin/invitations", label: "Members", icon: "members" },
+  { href: "/app/admin/members", label: "Members", icon: "members" },
+  { href: "/app/admin/invitations", label: "Join links", icon: "user-plus" },
   { href: "/app/admin/resident-access", label: "Resident access", icon: "resident-access" },
   { href: "/app/admin/vehicles", label: "Vehicles", icon: "vehicles" },
   { href: "/app/admin/security-reports", label: "Security reports", icon: "security-reports" },

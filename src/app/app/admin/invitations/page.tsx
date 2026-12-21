@@ -1,12 +1,11 @@
 import Image from "next/image";
-import { AppIcon } from "@/components/app-icon";
 import { BackLink } from "@/components/back-link";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { HistoryTabs } from "@/components/history-tabs";
+import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { requireActiveMembership } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
 import { JoinLinkActions, JoinLinkForm } from "./join-link-form";
-import { MemberDirectory } from "./member-directory";
 import { RequestReviewForm } from "./request-review-form";
 
 export default async function InvitationsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
@@ -14,37 +13,13 @@ export default async function InvitationsPage({ searchParams }: { searchParams: 
   const context = await requireActiveMembership(["admin"]);
   const supabase = await createClient<DatabaseWithPendingOnboarding>();
   const [
-    { data: memberships, error: memberError },
     { data: access, error: accessError },
     { data: requestDetails, error: requestDetailError },
   ] = await Promise.all([
-    supabase
-      .from("organization_memberships")
-      .select("id, user_id, role, status, created_at, location_verified_at, location_verified_by_membership_id, approved_at, approved_by_membership_id, profile_reapproval_required_at")
-      .eq("organization_id", context.organization.id)
-      .order("created_at"),
     supabase.rpc("list_organization_join_access"),
     supabase.rpc("get_pending_member_review_details"),
   ]);
-  if (memberError || accessError || requestDetailError) throw new Error("Unable to load organization access.");
-
-  const userIds = memberships.map((member) => member.user_id);
-  const { data: profiles, error: profileError } = userIds.length
-    ? await supabase.from("user_profiles").select("user_id, full_name, phone, contact_email").in("user_id", userIds)
-    : { data: [], error: null };
-  if (profileError) throw new Error("Unable to load organization users.");
-
-  const names = new Map(profiles.map((profile) => [profile.user_id, profile.full_name]));
-  const memberNames = new Map(memberships.map((member) => [member.id, names.get(member.user_id) ?? "Organization user"]));
-  const profilesByUser = new Map(profiles.map((profile) => [profile.user_id, profile]));
-  const memberDirectory = memberships.map((member) => ({
-    ...member,
-    name: names.get(member.user_id) ?? "Organization user",
-    phone: profilesByUser.get(member.user_id)?.phone ?? null,
-    contact_email: profilesByUser.get(member.user_id)?.contact_email ?? null,
-    location_verifier_name: memberNames.get(member.location_verified_by_membership_id ?? "") ?? null,
-    approver_name: memberNames.get(member.approved_by_membership_id ?? "") ?? null,
-  }));
+  if (accessError || requestDetailError) throw new Error("Unable to load organization access.");
   const detailsByRequest = new Map(requestDetails.map((detail) => [detail.request_id, detail]));
   const requestPhotoEntries = await Promise.all(requestDetails.map(async (detail) => {
     if (!detail.profile_photo_path) return [detail.request_id, null] as const;
@@ -63,15 +38,15 @@ export default async function InvitationsPage({ searchParams }: { searchParams: 
   return (
     <main className="content-shell">
       <section className="workspace-page-label">
-        <h1 className="section-heading">Members</h1>
-        <p className="copy">Create access links, review applicants, and manage everyone who belongs to this organization.</p>
+        <BackLink className="mb-4" href="/app/admin" label="Go back" />
+        <h1 className="section-heading">Join links and pending members</h1>
+        <p className="copy">Create organization join links and review pending membership requests.</p>
       </section>
 
-      <Tabs key={initialTab} defaultValue={initialTab} className="mt-4">
+      <HistoryTabs initialValue={initialTab} queryKey="tab" className="mt-4">
         <TabsList aria-label="Member management sections">
-          <TabsTrigger value="links" className="gap-1 px-1 text-xs sm:gap-2 sm:text-sm"><AppIcon className="hidden sm:inline" name="user-plus" size={18} />Join links</TabsTrigger>
-          <TabsTrigger value="pending" className="gap-1 px-1 text-xs sm:gap-2 sm:text-sm"><AppIcon className="hidden sm:inline" name="pending" size={18} /><span>Pending<span className="hidden sm:inline"> members</span></span><span className="admin-tab-count">{requests.length}</span></TabsTrigger>
-          <TabsTrigger value="members" className="gap-1 px-1 text-xs sm:gap-2 sm:text-sm"><AppIcon className="hidden sm:inline" name="members" size={18} /><span><span className="hidden sm:inline">Organization </span>members</span></TabsTrigger>
+          <TabsTrigger value="links" className="gap-1 px-2 text-sm">Join links</TabsTrigger>
+          <TabsTrigger value="pending" className="gap-1 px-2 text-sm">Pending members <span className="admin-tab-count">{requests.length}</span></TabsTrigger>
         </TabsList>
 
         <TabsContent value="links" className="grid gap-6">
@@ -152,12 +127,7 @@ export default async function InvitationsPage({ searchParams }: { searchParams: 
       </section>
         </TabsContent>
 
-        <TabsContent value="members">
-          <section className="card mb-4"><h2 className="section-heading">Organization members</h2><p className="copy">Browse members by account type or search by name, phone, email, or status.</p></section>
-          <MemberDirectory members={memberDirectory} currentUserId={context.user.id} />
-          <div className="mt-6"><BackLink href="/app/admin" label="Back to administrator dashboard" /></div>
-        </TabsContent>
-      </Tabs>
+      </HistoryTabs>
     </main>
   );
 }

@@ -5,7 +5,8 @@ import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { AppIcon } from "@/components/app-icon";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { HistoryTabs } from "@/components/history-tabs";
+import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { MembershipStatus, OrganizationRole } from "@/lib/auth/access";
 import { MemberForm } from "./member-form";
 
@@ -30,7 +31,7 @@ const roles: { value: OrganizationRole; label: string; icon: "members" | "securi
   { value: "admin", label: "Administrators", icon: "building" },
 ];
 
-export function MemberDirectory({ members, currentUserId }: { members: DirectoryMember[]; currentUserId: string }) {
+export function MemberDirectory({ members, currentUserId, initialTab }: { members: DirectoryMember[]; currentUserId: string; initialTab: OrganizationRole }) {
   const [query, setQuery] = useState("");
   const normalizedQuery = query.trim().toLocaleLowerCase("en-NG");
   const byRole = useMemo(() => new Map(roles.map(({ value }) => [value, members.filter((member) => member.role === value)])), [members]);
@@ -46,7 +47,7 @@ export function MemberDirectory({ members, currentUserId }: { members: Directory
       <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-500" />
       <Input aria-label="Search members by name, phone, email, or status" className="h-11 pl-10" onChange={(event) => setQuery(event.target.value)} placeholder="Search name, phone, email, or status" type="search" value={query} />
     </div>
-    <Tabs defaultValue="host">
+    <HistoryTabs initialValue={initialTab} queryKey="tab">
       <TabsList aria-label="Filter organization members by account type" className="w-full justify-start overflow-x-auto">
         {roles.map(({ value, label, icon }) => <TabsTrigger className="gap-2" key={value} value={value}><AppIcon name={icon} size={17} />{label}<span className="admin-tab-count">{byRole.get(value)?.length ?? 0}</span></TabsTrigger>)}
       </TabsList>
@@ -57,7 +58,7 @@ export function MemberDirectory({ members, currentUserId }: { members: Directory
             {filtered.map((member) => <article className="card" key={member.id}>
               <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <Link className="break-words text-lg font-bold text-emerald-800 hover:underline" href={`/app/admin/members/${member.id}`}>{member.name}</Link>
+                  <Link className="break-words text-lg font-bold text-emerald-800 hover:underline" href={`/app/admin/members/${member.id}?tab=${value}`}>{member.name}</Link>
                   <p className="mt-1 text-sm text-slate-600">{memberRoleLabel(member.role)} · {member.status}</p>
                   <p className="mt-2 break-all text-sm text-slate-600">{member.phone || "Phone not provided"}{member.contact_email ? ` · ${member.contact_email}` : ""}</p>
                 </div>
@@ -66,13 +67,13 @@ export function MemberDirectory({ members, currentUserId }: { members: Directory
               {member.role === "host" && member.location_verified_at ? <p className="mb-2 text-xs text-slate-600">Location verified by {member.location_verifier_name ?? "Security"}.</p> : null}
               {member.approved_at ? <p className="mb-3 text-xs text-slate-600">Approved by {member.approver_name ?? "an administrator"}.</p> : null}
               <MemberForm id={member.id} role={member.role} status={member.status} disabled={member.user_id === currentUserId} activationBlocked={Boolean(member.profile_reapproval_required_at && !member.location_verified_at)} />
-              <Link className="mt-4 inline-flex text-sm font-semibold text-emerald-800 hover:underline" href={`/app/admin/members/${member.id}`}>View full details <span aria-hidden="true" className="ml-1">→</span></Link>
+              <Link className="mt-4 inline-flex text-sm font-semibold text-emerald-800 hover:underline" href={`/app/admin/members/${member.id}?tab=${value}`}>View full details <span aria-hidden="true" className="ml-1">→</span></Link>
             </article>)}
             {!filtered.length ? <div className="card py-8 text-center"><p className="font-semibold text-slate-800">{normalizedQuery ? "No matching members" : `No ${label.toLowerCase()} yet`}</p><p className="mt-1 text-sm text-slate-600">{normalizedQuery ? "Try a different name, phone number, email, or status." : "Approved members will appear here."}</p></div> : null}
           </div>
         </TabsContent>;
       })}
-    </Tabs>
+    </HistoryTabs>
   </section>;
 }
 

@@ -1,21 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, type MouseEvent } from "react";
 import { ArrowLeft } from "lucide-react";
 
-let lastKnownPath: string | null = null;
+let lastKnownUrl: string | null = null;
 let hasInternalNavigation = false;
 
 export function BackLink({ href, label = "Go back", className = "" }: { href: string; label?: string; className?: string }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const router = useRouter();
+  const currentUrl = searchParams.size ? `${pathname}?${searchParams}` : pathname;
 
   useEffect(() => {
-    if (lastKnownPath && lastKnownPath !== pathname) hasInternalNavigation = true;
-    lastKnownPath = pathname;
-  }, [pathname]);
+    if (lastKnownUrl && lastKnownUrl !== currentUrl) hasInternalNavigation = true;
+    lastKnownUrl = currentUrl;
+  }, [currentUrl]);
 
   function goBack(event: MouseEvent<HTMLAnchorElement>) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

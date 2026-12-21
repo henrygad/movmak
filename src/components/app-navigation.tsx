@@ -7,7 +7,7 @@ import type { OrganizationRole } from "@/lib/auth/access";
 type NavigationLink = readonly [label: string, href: string];
 
 const links = {
-  admin: [["Overview", "/app/admin"], ["Visitors", "/app/admin/visits"], ["Members", "/app/admin/invitations"], ["More", "/app/admin/more"]],
+  admin: [["Overview", "/app/admin"], ["Visitors", "/app/admin/visits"], ["Members", "/app/admin/members"], ["More", "/app/admin/more"]],
   host: [["Home", "/app/resident"], ["Visitors", "/app/resident/visitors/new"], ["Family", "/app/resident/family"], ["Settings", "/app/resident/settings"]],
   security: [["Gate home", "/app/security"], ["Scan QR", "/app/security/scan"], ["New visitor", "/app/security/new"], ["Inside", "/app/security/inside"], ["Settings", "/app/security/settings"]],
 } satisfies Record<OrganizationRole, readonly NavigationLink[]>;
