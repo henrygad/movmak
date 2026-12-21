@@ -24,7 +24,7 @@ export function UnifiedScanPanel({ gates }: { gates: Gate[] }) {
     scanLocked.current = true;
     setCameraError(null);
     setScannedPayload(value.trim());
-    if (!keepCameraReady) setCameraEnabled(false);
+    if (!keepCameraReady && !value.trim().startsWith(residentQrPrefix)) setCameraEnabled(false);
   }
 
   function dismissResult() {
@@ -60,9 +60,9 @@ export function UnifiedScanPanel({ gates }: { gates: Gate[] }) {
       <h1 className="section-heading">Scan a pass</h1>
       <p className="copy">Use this camera for resident and visitor QR passes. Movmak identifies the pass type and opens the correct review.</p>
       {!gates.length ? <p className="alert-error mt-5">No active gate is configured. Ask an administrator to activate a gate.</p> : null}
-      {cameraEnabled ? <div className="mt-5"><div className="overflow-hidden rounded-xl bg-slate-950"><QrCameraScanner attempt={cameraAttempt} paused={Boolean(scannedPayload)} onScan={acceptPayload} onError={handleCameraError} /></div><div className="mt-3 flex flex-wrap gap-3">{scannedPayload ? <button className="button-primary" type="button" onClick={dismissResult}>Scan next pass</button> : null}<button className="button-secondary" type="button" onClick={() => setCameraEnabled(false)}>Close camera</button></div></div> : <button className="button-primary mt-5" type="button" disabled={!gates.length} onClick={startCamera}>Open QR scanner</button>}
+      {cameraEnabled ? <div className="mt-5"><div className="overflow-hidden rounded-xl bg-slate-950"><QrCameraScanner attempt={cameraAttempt} paused={Boolean(scannedPayload)} onScan={acceptPayload} onError={handleCameraError} /></div><div className="mt-3 flex flex-wrap gap-3">{scannedPayload && !isResidentQr ? <button className="button-primary" type="button" onClick={dismissResult}>Scan next pass</button> : null}<button className="button-secondary" type="button" onClick={() => setCameraEnabled(false)}>Close camera</button></div></div> : <button className="button-primary mt-5" type="button" disabled={!gates.length} onClick={startCamera}>Open QR scanner</button>}
       <p className="mt-3 text-sm text-slate-600">Camera access requires a secure connection and permission. Allow camera access in your browser when prompted.</p>
-      <label className="mt-4 flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm font-semibold text-slate-800"><input type="checkbox" checked={keepCameraReady} onChange={(event) => setKeepCameraReady(event.target.checked)} /><span>Keep camera open between scans<span className="mt-1 block font-normal text-slate-500">The camera pauses while you review a pass, then resumes when you choose Scan next pass.</span></span></label>
+      <label className="mt-4 flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm font-semibold text-slate-800"><input type="checkbox" checked={keepCameraReady} onChange={(event) => setKeepCameraReady(event.target.checked)} /><span>Keep camera open between visitor scans<span className="mt-1 block font-normal text-slate-500">After you record a resident entering or leaving, the camera automatically readies for the next scan.</span></span></label>
       {cameraError ? <p className="alert-error mt-4" role="alert">{cameraError}</p> : null}
     </section>
 

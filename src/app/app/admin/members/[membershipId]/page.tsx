@@ -98,7 +98,7 @@ export default async function MemberDetailsPage({ params, searchParams }: { para
 
       {membership.profile_reapproval_required_at ? <section className="admin-glass-panel p-5 sm:p-6" aria-labelledby="reauthorization-heading">
         <h2 className="section-heading" id="reauthorization-heading">Residence change awaiting approval</h2>
-        <p className="mt-2 text-sm leading-6 text-slate-600">The resident changed protected residence details on {formatDate(membership.profile_reapproval_required_at)}. Their account remains restricted until Security verifies the location and an administrator approves it again.</p>
+        <p className="mt-2 text-sm leading-6 text-slate-600">The primary resident changed protected residence details on {formatDate(membership.profile_reapproval_required_at)}. All active accounts linked to this household are paused until Security verifies the location and an administrator approves the change. Accounts paused for this review are then restored.</p>
       </section> : null}
     </section>
   </main>;

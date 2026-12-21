@@ -43,9 +43,13 @@ export function MemberDirectory({ members, currentUserId, initialTab }: { member
   }
 
   return <section className="grid gap-4">
-    <div className="relative max-w-xl">
-      <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-500" />
-      <Input aria-label="Search members by name, phone, email, or status" className="h-11 pl-10" onChange={(event) => setQuery(event.target.value)} placeholder="Search name, phone, email, or status" type="search" value={query} />
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <label className="text-sm font-semibold text-slate-900" htmlFor="member-directory-search">Search members</label>
+      <p className="mt-1 text-sm text-slate-600">Find someone by name, phone number, email, or account status.</p>
+      <div className="relative mt-3 max-w-2xl">
+        <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-500" />
+        <Input id="member-directory-search" aria-label="Search members by name, phone, email, or status" className="h-12 border-slate-300 bg-white pl-10 text-slate-900 shadow-sm placeholder:text-slate-500 focus-visible:border-emerald-700 focus-visible:ring-emerald-600/20" onChange={(event) => setQuery(event.target.value)} placeholder="Search members" type="search" value={query} />
+      </div>
     </div>
     <HistoryTabs initialValue={initialTab} queryKey="tab">
       <TabsList aria-label="Filter organization members by account type" className="w-full justify-start overflow-x-auto">

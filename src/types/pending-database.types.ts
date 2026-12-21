@@ -87,6 +87,8 @@ type PendingFunctions = Omit<
   "create_organization_with_admin" | "preview_visit_by_qr" | "get_currently_inside" |
   "update_organization_settings" | "update_visit_companions" | "update_my_primary_resident_profile" |
   "list_pending_host_location_verifications" | "verify_pending_host_location"
+  | "report_my_lost_phone" | "report_lost_phone_for_member"
+  | "verify_and_restore_lost_phone_member" | "list_organization_lost_phone_verifications"
 > & {
   create_organization_with_admin: {
     Args: { p_name: string; p_website_url: string; p_timezone?: string };
@@ -305,6 +307,10 @@ type PendingFunctions = Omit<
   list_my_security_reports: { Args: never; Returns: { report_id: string; category: string; details: string; status: string; submitted_at: string; updated_at: string }[] };
   list_organization_security_reports: { Args: { p_status?: string | null }; Returns: { report_id: string; resident_name: string; category: string; details: string; status: string; submitted_at: string; updated_at: string }[] };
   update_security_report_status: { Args: { p_report_id: string; p_status: string }; Returns: boolean };
+  report_my_lost_phone: { Args: { p_details: string }; Returns: string };
+  report_lost_phone_for_member: { Args: { p_membership_id: string; p_details: string }; Returns: string };
+  verify_and_restore_lost_phone_member: { Args: { p_report_id: string; p_verified_in_person: boolean }; Returns: boolean };
+  list_organization_lost_phone_verifications: { Args: never; Returns: { report_id: string; verified_at: string; verified_by_name: string; access_restored: boolean }[] };
   register_resident_expected_visit: {
     Args: { p_full_name: string; p_phone: string; p_purpose: string; p_qr_token_hash: string; p_idempotency_key_hash: string; p_input_fingerprint: string; p_group_size: number };
     Returns: { registered_visit_id: string; registered_visit_reference: string; replayed: boolean }[];

@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { BackLink } from "@/components/back-link";
 import { HistoryTabs } from "@/components/history-tabs";
 import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { requireActiveMembership } from "@/lib/auth/dal";
@@ -38,7 +37,6 @@ export default async function InvitationsPage({ searchParams }: { searchParams: 
   return (
     <main className="content-shell">
       <section className="workspace-page-label">
-        <BackLink className="mb-4" href="/app/admin" label="Go back" />
         <h1 className="section-heading">Join links and pending members</h1>
         <p className="copy">Create organization join links and review pending membership requests.</p>
       </section>

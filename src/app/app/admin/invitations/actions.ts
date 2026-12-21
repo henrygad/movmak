@@ -40,6 +40,25 @@ export async function updateMembership(_state: MemberActionState, formData: Form
   const status = formData.get("status")?.toString() ?? "";
   if (!membershipId || !isOrganizationRole(role) || !isMembershipStatus(status)) return { error: "Choose a valid membership status.", message: null };
   const supabase = await createClient<DatabaseWithPendingOnboarding>();
+  if (formData.get("lostPhoneReport") === "on") {
+    const details = formData.get("lostPhoneDetails")?.toString().trim() ?? "";
+    if (role !== "host" || status !== "suspended") {
+      return { error: "Choose the resident role and suspended status to record a lost-phone report.", message: null };
+    }
+    if (details.length < 10 || details.length > 2000) {
+      return { error: "Enter between 10 and 2,000 characters about the reported loss.", message: null };
+    }
+    const { error } = await supabase.rpc("report_lost_phone_for_member", {
+      p_membership_id: membershipId,
+      p_details: details,
+    });
+    if (error) return { error: "The lost-phone report could not be recorded.", message: null };
+    revalidatePath("/app/admin/invitations");
+    revalidatePath("/app/admin/members");
+    revalidatePath("/app/admin/security-reports");
+    return { error: null, message: "Lost-phone report recorded. Only this resident's membership was suspended." };
+  }
+
   const { error } = await supabase.rpc("manage_organization_membership", {
     p_membership_id: membershipId, p_organization_id: context.organization.id,
     p_role: role, p_status: status,
@@ -47,6 +66,8 @@ export async function updateMembership(_state: MemberActionState, formData: Form
   if (error) {
     const message = error.message === "resident location must be verified before reapproval"
       ? "Security must verify the changed resident location before reapproval."
+      : error.message.includes("lost-phone recovery requires recorded in-person verification")
+        ? "Complete and record the in-person check on this resident's lost-phone security report before restoring access."
       : "The membership could not be updated. You cannot change your own access or remove the last active administrator.";
     return { error: message, message: null };
   }

@@ -16,6 +16,16 @@
 - The resident does not choose companions for a public invitation link. The visitor declares companions within the organization's configured limit.
 - The resident chooses the authorized companion count only when using **Create QR pass**, where the resident enters the visitor details and creates the QR directly.
 
+## Approved V1 account recovery and household isolation update — 21 December 2026
+
+- Every resident and family member has an independent authentication account and organization membership. Suspending or recovering one person's membership does not suspend or transfer another household member's account.
+- A signed-in resident can report a lost or stolen phone or number from Security reports. Movmak immediately suspends only that resident's membership, revokes their resident pass and unconsumed visitor issuance credentials, records an audit event, and signs out their sessions. An administrator must confirm an in-person identity check through the recovery action before restoring that membership; the database records who verified the resident and when, and blocks other reactivation paths until the check is recorded.
+- If the resident cannot sign in to report the loss, an administrator can record the report from member management and suspend only the affected membership. A family member must not recover or take over the primary resident's account.
+- If a lost-phone report overlaps a primary address reapproval, completing the identity check does not restore access early. The account stays paused until the household address review is approved; any family member with an unresolved phone-loss report stays paused after that review until their own identity check is recorded.
+- Recover the existing sign-in method before reactivation: restore the same number with the carrier or use an already-linked Google account. A replacement number must be verified while signed in. Do not create a second account or let an administrator bypass phone verification.
+- A primary resident address change pauses every active membership linked to that household while Security verifies the new address and an administrator reapproves it. After approval, the shared household address updates and memberships paused for that review are restored. Members who were already independently suspended remain suspended.
+- A lost phone or number suspends only the affected person's membership, whether they are the primary resident or a family member. It does not suspend or transfer other household accounts.
+
 ## Approved V1 resident-access and profile update — 11 December 2026
 
 These rules replace older conflicting resident-access and vehicle-scope text:

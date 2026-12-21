@@ -1191,8 +1191,10 @@ select.public-form-input:focus { border-color: var(--ring); box-shadow: 0 0 0 3p
 .admin-updated-note i { width: 7px; height: 7px; }
 .admin-stat-grid { display: grid; margin-top: 22px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
 .admin-overview > .admin-stat-grid { margin-top: 0; }
-.workspace-page-label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
-.workspace-page-label .copy { margin-top: .25rem; font-size: .875rem; line-height: 1.45; }
+.workspace-page-label { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .25rem 1rem; }
+.workspace-page-label > .section-heading { grid-column: 1; grid-row: 1; }
+.workspace-page-label > .copy { grid-column: 1; grid-row: 2; margin-top: 0; font-size: .875rem; line-height: 1.45; }
+.workspace-page-label > nav { grid-column: 1 / -1; grid-row: 3; }
 .workspace-page-label .admin-heading-icon { display: none; }
 .workspace-page-label + .mt-6 { margin-top: .75rem; }
 .visit-scan-dialog { width: min(42rem, calc(100% - 1rem)); max-height: calc(100dvh - 1rem); display: flex; flex-direction: column; padding: 0; overflow: hidden; }

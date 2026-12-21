@@ -1,7 +1,6 @@
 import { requireActiveMembership } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
-import { BackLink } from "@/components/back-link";
 import { MemberDirectory } from "../invitations/member-directory";
 
 export default async function MembersPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
@@ -36,7 +35,6 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
 
   return (
     <main className="content-shell">
-      <BackLink className="mb-4" href="/app/admin" label="Go back" />
       <section className="workspace-page-label">
         <h1 className="section-heading">Members</h1>
         <p className="copy">Browse organization members by account type or search by name, phone, email, or status.</p>
