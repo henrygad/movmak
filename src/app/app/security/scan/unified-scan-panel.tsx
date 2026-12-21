@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import type { IScannerError } from "@yudiel/react-qr-scanner";
-import { BackLink } from "@/components/back-link";
 import { QrCameraScanner } from "@/components/qr-camera-scanner";
 import { cameraErrorMessage } from "@/lib/visits/camera-error";
 import { ResidentAccessPanel } from "../resident-access/resident-access-panel";
@@ -54,7 +53,6 @@ export function UnifiedScanPanel({ gates }: { gates: Gate[] }) {
   const isResidentQr = scannedPayload?.startsWith(residentQrPrefix) ?? false;
 
   return <main className="content-shell">
-    <BackLink className="mb-5" href="/app/security" label="Back to gate desk" />
     <section className="card">
       <p className="eyebrow">One scanner for every pass</p>
       <h1 className="section-heading">Scan a pass</h1>

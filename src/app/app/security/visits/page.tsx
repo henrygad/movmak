@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { BackLink } from "@/components/back-link";
 import { requireActiveMembership } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database.types";
@@ -22,7 +21,6 @@ export default async function SecurityVisitsPage({ searchParams }: { searchParam
 
   return (
     <main className="content-shell">
-      <BackLink className="mb-5" href="/app/security" label="Back to gate desk" />
       <section className="card">
         <h1 className="section-heading">Visit history</h1>
         <p className="copy">Expected, inside, and departed visitors recorded since your security account was created.</p>

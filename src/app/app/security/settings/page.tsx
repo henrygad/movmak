@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Bell, Car, ChevronRight, CircleHelp, History, MapPinCheck, ScanLine, ShieldCheck, UserRound, UsersRound } from "lucide-react";
 import { requireActiveMembership } from "@/lib/auth/dal";
-import { BackLink } from "@/components/back-link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { SignOutControl } from "./sign-out-control";
 
@@ -23,7 +22,6 @@ const securityTools = [
 export default async function SecuritySettingsPage() {
   await requireActiveMembership(["security"]);
   return <main className="content-shell">
-    <BackLink className="mb-5" href="/app/security" label="Back to gate desk" />
     <section className="workspace-page-label"><h1 className="section-heading">Settings</h1><p className="copy">Manage your account, open additional Security tools, and control this device session.</p></section>
     <div className="mt-6"><p className="eyebrow">Security tools</p><h2 className="section-heading mt-2">Operations and records</h2></div>
     <section className="mt-4 grid gap-4 sm:grid-cols-2">

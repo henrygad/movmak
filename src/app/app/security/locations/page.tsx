@@ -1,4 +1,3 @@
-import { BackLink } from "@/components/back-link";
 import { requireActiveMembership } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
@@ -11,7 +10,6 @@ export default async function HostLocationsPage() {
   if (error) throw new Error("Unable to load resident location requests.");
 
   return <main className="content-shell">
-    <BackLink className="mb-5" href="/app/security" label="Back to gate desk" />
     <section className="workspace-page-label">
       <h1 className="section-heading">Verify resident locations</h1>
       <p className="copy">Confirm each new or changed address in person. Correct inaccurate details before selecting Location Verify. Changed profiles still require administrator reapproval afterward.</p>

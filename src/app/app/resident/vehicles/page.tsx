@@ -1,5 +1,4 @@
 import { requireActiveMembership } from "@/lib/auth/dal";
-import { BackLink } from "@/components/back-link";
 import { createClient } from "@/lib/supabase/server";
 import type { DatabaseWithPendingOnboarding } from "@/types/pending-database.types";
 import { changeResidentVehicleStatus } from "./actions";
@@ -11,7 +10,7 @@ export default async function ResidentVehiclesPage() {
   const { data: vehicles, error } = await supabase.rpc("list_my_resident_vehicles");
   if (error) throw new Error("Unable to load your vehicles.");
   return (
-    <main className="content-shell"><BackLink className="mb-5" href="/app/resident" label="Back to resident home" />
+    <main className="content-shell">
       <section className="workspace-page-label">
         <h1 className="section-heading">Your vehicles</h1>
         <p className="copy">Register vehicles used by you. Security verifies each vehicle physically. Vehicles do not grant automatic gate access in V1.</p>

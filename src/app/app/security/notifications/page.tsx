@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Bell, Car, ChevronRight, MapPinCheck } from "lucide-react";
-import { BackLink } from "@/components/back-link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireActiveMembership } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
@@ -20,7 +19,6 @@ export default async function SecurityNotificationsPage() {
   const formatTime = (value: string) => new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: context.organization.timezone }).format(new Date(value));
 
   return <main className="content-shell">
-    <BackLink className="mb-5" href="/app/security" label="Back to gate desk" />
     <section className="workspace-page-label">
       <div className="flex items-start justify-between gap-4"><div><h1 className="section-heading">Notifications</h1><p className="copy">Current verification work that needs Security attention.</p></div><span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700"><Bell className="size-6" /></span></div>
     </section>

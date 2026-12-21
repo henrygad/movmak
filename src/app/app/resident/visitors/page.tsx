@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { BackLink } from "@/components/back-link";
 import { requireActiveMembership } from "@/lib/auth/dal";
 import {
   emptyHostCodeState, emptyVisitorInvitationState, readCurrentHostCode, readCurrentVisitorInvitation,
@@ -31,7 +30,6 @@ export default async function ResidentVisitorsPage() {
   const policy = policyData?.[0];
 
   return <main className="content-shell">
-    <BackLink className="mb-5" href="/app/resident" label="Back to resident home" />
     <h1 className="sr-only">Visitor passes</h1>
     {ready ? <section><VisitorPassHub initialCode={initialCode} initialInvitation={initialInvitation} allowedPurposes={policy?.allowed_visitor_purposes ?? []} createPassForm={<CreateVisitorPassForm idempotencyKey={randomUUID()} allowedPurposes={policy?.allowed_visitor_purposes ?? []} maxAllowedCompanions={policy?.max_visitor_companions ?? 9} />} /></section> : <section className="card"><p className="eyebrow">Visitor passes locked</p><h2 className="section-heading mt-2">Location verification required</h2><p className="copy">Complete your personal and residence details, then ask Security to verify your location. Visitor passes unlock after approval.</p></section>}
   </main>;
