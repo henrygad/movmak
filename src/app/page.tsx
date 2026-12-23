@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowRight, BookOpenCheck, Eye, FileClock } from "lucide-react";
 import { LandingJourneyExplorer } from "@/components/landing-journey-explorer";
 import { LandingRoleExplorer } from "@/components/landing-role-explorer";
+import { LandingAnimatedHeadline } from "@/components/landing-animated-headline";
+import { LandingScrollReveal } from "@/components/landing-scroll-reveal";
 import { PublicSiteFooter } from "@/components/public-site-footer";
 import { PublicSiteHeader } from "@/components/public-site-header";
 import { WebsiteStructuredData } from "@/components/website-structured-data";
@@ -32,6 +34,7 @@ export default function Home() {
     <main className="landing-page">
       <PublicSiteHeader />
       <WebsiteStructuredData />
+      <LandingScrollReveal />
 
       <section className="landing-hero">
         <div className="landing-hero-image">
@@ -47,45 +50,48 @@ export default function Home() {
         <div className="landing-hero-scrim" aria-hidden="true" />
         <div className="landing-hero-copy landing-rise">
           <p className="landing-kicker">Visitor management for real entrances</p>
-          <h1>Every arrival, clearly accounted for.</h1>
+          <LandingAnimatedHeadline />
           <p className="landing-lede">Movmak connects residents, visitors, Security and administrators—from invitation to exit—without turning the gate into a complicated technology project.</p>
           <div className="landing-actions">
             <Link className="landing-primary-action" href="/contact?reason=demo">Request a demo <ArrowRight aria-hidden="true" className="ml-2 size-4" /></Link>
-            <a className="landing-text-action" href="#how-it-works">Follow a visit from start to finish <span aria-hidden="true">↓</span></a>
+            <a className="landing-text-action" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a>
           </div>
-          <div className="landing-practical-note"><p>Built around how visits really happen</p><ul><li>Invited visitors</li><li>Code-verified arrivals</li><li>Multiple gates</li><li>No-smartphone fallback</li></ul></div>
+          <div className="landing-practical-note">
+            <p>Built around how visits really happen</p>
+            <ul><li>Invited visitors</li><li>Code-verified arrivals</li><li>Multiple gates</li><li>No-smartphone fallback</li></ul>
+          </div>
         </div>
 
       </section>
 
-      <section className="landing-proof-strip" aria-label="Product capabilities"><span>Visitor invitations</span><span>Manual gate decisions</span><span>Live inside list</span><span>Auditable records</span></section>
+      <section className="landing-proof-strip" aria-label="Product capabilities" data-landing-reveal><span>Visitor invitations</span><span>Manual gate decisions</span><span>Live inside list</span><span>Auditable records</span></section>
 
-      <section className="landing-interactive-story" id="how-it-works">
+      <section className="landing-interactive-story" id="how-it-works" data-landing-reveal>
         <div className="landing-section-intro"><p className="landing-kicker">See the whole journey</p><h2>One visit. Four clear moments.</h2><p>Select each stage to see how Movmak keeps people informed without removing human control from the gate.</p></div>
         <LandingJourneyExplorer />
       </section>
 
-      <section className="landing-problem-section">
+      <section className="landing-problem-section" data-landing-reveal>
         <div className="landing-section-intro"><p className="landing-kicker">From uncertainty to a shared record</p><h2>The gate should not depend on guesswork.</h2><p>Movmak gives each authorized person the right view of the same visit.</p></div>
         <div className="landing-problem-grid">{problems.map(({ icon: Icon, title, copy }) => <article key={title}><Icon aria-hidden="true" /><h3>{title}</h3><p>{copy}</p></article>)}</div>
       </section>
 
-      <section className="landing-roles" id="roles">
+      <section className="landing-roles" id="roles" data-landing-reveal>
         <div className="landing-section-intro"><p className="landing-kicker">One system, focused experiences</p><h2>Simple for each person who uses it.</h2><p>Explore what Movmak looks like from every side of the entrance.</p></div>
         <LandingRoleExplorer />
       </section>
 
-      <section className="landing-accountability" id="accountability">
+      <section className="landing-accountability" id="accountability" data-landing-reveal>
         <div><p className="landing-kicker">Simple for people. Strict behind the scenes.</p><h2>Technology supports the gate. It does not replace judgment.</h2></div>
         <ul><li><span>01</span>A scan opens a review; Security chooses the next action.</li><li><span>02</span>Organization and role controls limit who can see or change records.</li><li><span>03</span>Check-in, checkout, denials and approved corrections remain attributable.</li><li><span>04</span>QR credentials are opaque and do not display personal details.</li></ul>
       </section>
 
-      <section className="landing-faq">
+      <section className="landing-faq" data-landing-reveal>
         <div className="landing-section-intro"><p className="landing-kicker">Straight answers</p><h2>What teams usually ask first.</h2></div>
         <div className="landing-faq-list">{questions.map(([question, answer]) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div>
       </section>
 
-      <section className="landing-final-cta"><p className="landing-kicker">Start with one entrance</p><h2>See how Movmak can fit your organization.</h2><p>We will walk through your current gate process and show you the parts Movmak can simplify.</p><div><Link className="landing-primary-action" href="/contact?reason=demo">Request a demo <ArrowRight aria-hidden="true" className="ml-2 size-4" /></Link><Link className="landing-text-action" href="/about">Read our story</Link></div></section>
+      <section className="landing-final-cta" data-landing-reveal><p className="landing-kicker">Start with one entrance</p><h2>See how Movmak can fit your organization.</h2><p>We will walk through your current gate process and show you the parts Movmak can simplify.</p><div><Link className="landing-primary-action" href="/contact?reason=demo">Request a demo <ArrowRight aria-hidden="true" className="ml-2 size-4" /></Link><Link className="landing-text-action" href="/about">Read our story</Link></div></section>
 
       <PublicSiteFooter />
     </main>

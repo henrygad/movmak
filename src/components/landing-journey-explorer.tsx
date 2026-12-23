@@ -60,6 +60,7 @@ export function LandingJourneyExplorer() {
           </button>
         ))}
       </div>
+      <div className="journey-scroll-track" aria-hidden="true"><span className="journey-scroll-token"><QrCode /></span></div>
       <div className="journey-panel" id="journey-panel" role="tabpanel">
         <div className="journey-panel-copy" key={`${active}-copy`}>
           <p className="landing-kicker">Step {active + 1} of {steps.length}</p>
